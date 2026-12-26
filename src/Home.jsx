@@ -45,7 +45,7 @@ function Now({ c, today, onFill, onFinish }) {
     return (
       <section className="ip-card ip-card--blue">
         <h2 className="ip-title2">{picks.length ? `Saved today: ${picks.map((e) => peso(e.amount)).join(', ')}` : 'Pick any open number'}</h2>
-        <p>Put that many pesos away, then tap the number on the board.</p>
+        <p>{picks.length ? 'You can pick another number any time.' : 'Put that many pesos away, then tap the number on the board.'}</p>
       </section>
     )
   }
