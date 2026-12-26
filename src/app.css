@@ -1,0 +1,75 @@
+/* Only what the design system doesn't have: page layout, the settings row, tappable circles and the coin drop. */
+html { background: var(--paper); }
+body { margin: 0; }
+#root { min-height: 100dvh; max-width: 480px; margin: 0 auto; }
+.screen { display: flex; flex-direction: column; gap: 20px; padding: calc(16px + env(safe-area-inset-top)) 16px 176px; }
+.screen > .ip-top { margin: -8px -8px -8px; }
+.ip h1:focus { outline: none; }
+.ip-stack.tight { gap: 8px; }
+.ip-stack.form { gap: 24px; }
+.top-notes:not(:empty) { padding: 16px 16px 0; display: grid; gap: 12px; }
+.ip-state .ip-btn--wide { margin-top: 8px; }
+
+.dock { position: fixed; inset: auto 0 0; max-width: 480px; margin: 0 auto; z-index: 1; }
+.dock .ip-toast { margin: 0 12px 10px; }
+.dock .ip-tabs { box-shadow: 0 -1px 0 var(--sand); }
+
+/* Pick a challenge */
+.kinds { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.kind { display: grid; grid-template-columns: 104px 1fr; align-items: center; gap: 16px; min-height: 112px; }
+.kind:active { background: var(--gold-tint); }
+.kind b { display: block; font: 700 1.25rem/1.5625rem var(--font-display); letter-spacing: -.01em; margin-bottom: 2px; }
+.kind__art { display: flex; align-items: center; justify-content: center; gap: 4px; }
+.kind__art img { width: 104px; display: block; }
+.kind__art b { width: 32px; height: 32px; margin: 0; display: grid; place-items: center; font: 700 .8125rem/1 var(--font-body); background: var(--sand); border-radius: 9px; }
+.kind__art b.on { border-radius: 50%; background: linear-gradient(135deg, var(--gold) 0 50%, var(--gold-deep) 50.5% 100%); }
+.coin { display: block; border-radius: 50%; flex: none; background: linear-gradient(135deg, var(--gold) 0 50%, var(--gold-deep) 50.5% 100%); }
+
+.facts { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 6px 16px; font-size: .9375rem; line-height: 1.25rem; }
+.facts dt { color: var(--ink-soft); }
+.facts dd { margin: 0; font-weight: 700; text-align: right; }
+
+/* The jar, with a coin that drops in after each save */
+.jar { gap: 4px; }
+.jar__pic { position: relative; overflow: hidden; width: 208px; }
+.jar__coin { position: absolute; width: 28px; height: 28px; left: 50%; top: 0; margin-left: -14px; opacity: 0; animation: drop .7s cubic-bezier(.5, 0, .9, .6); }
+@keyframes drop { 0% { transform: translateY(-28px); opacity: 1; } 85% { opacity: 1; } 100% { transform: translateY(170px); opacity: 0; } }
+
+.ip-card--blue .ghost { background: none; --t: #fff; text-decoration: underline; }
+.ip-msg .ip-btn { margin-bottom: 0; text-align: left; justify-content: flex-start; }
+.ip-msg div > .ip-btn:last-child { margin-bottom: -8px; }
+
+/* Circles you can tap, six across so each one is wide enough for a thumb */
+.ip-track li { display: grid; }
+.ip-track button.ip-cell { appearance: none; border: 0; padding: 0; cursor: pointer; width: 100%; touch-action: manipulation; }
+.ip-track button.ip-cell::after { content: ""; position: absolute; inset: -3px; }
+.ip-track button.ip-cell:active { background: var(--blue-tint); }
+.pager { display: grid; grid-template-columns: 44px 1fr 44px; align-items: center; text-align: center; font-weight: 600; }
+.pager .ip-btn:disabled { background: none; opacity: .35; }
+
+/* Rows that open something, for History and Settings */
+.ip-list.rows li { display: block; padding: 0; min-height: 0; }
+.row { appearance: none; border: 0; background: none; color: inherit; font: inherit; text-align: left; width: 100%; min-height: 64px; padding: 8px 0; display: grid; grid-template-columns: 40px 1fr auto; gap: 12px; align-items: center; }
+button.row, label.row { cursor: pointer; }
+.row small { display: block; }
+.row > .ip-ic { justify-self: center; }
+.row > .ip-ic:last-child { width: 16px; height: 16px; color: var(--stone); }
+.row--danger { color: var(--red); }
+label:has(> input[type=file]:focus-visible) { outline: 3px solid var(--ink); outline-offset: 3px; }
+
+/* Sheets and alerts are the browser's own dialog */
+dialog { border: 0; padding: 0; background: none; color: inherit; max-width: none; max-height: none; }
+dialog::backdrop { background: rgba(34, 29, 31, .55); }
+.sheet { width: 100%; max-width: 480px; margin: auto auto 0; max-height: calc(100dvh - 40px); overflow-y: auto; overscroll-behavior: contain; }
+.sheet .ip-sheet { padding-bottom: calc(24px + env(safe-area-inset-bottom)); }
+.sheet .ip-sheet::before { display: none; } /* the grab bar would promise a swipe that isn't built */
+.sheet .ip-top { margin: 0 -8px 8px; padding-top: 8px; }
+.sheet__body { gap: 16px; }
+.alert { width: calc(100% - 32px); max-width: 340px; margin: auto; }
+input[type=date], input[type=time] { appearance: none; -webkit-appearance: none; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .sheet[open] { animation: rise .22s ease-out; }
+  @keyframes rise { from { transform: translateY(40px); opacity: 0; } }
+}
+@media (prefers-reduced-motion: reduce) { .jar__coin { display: none; } }

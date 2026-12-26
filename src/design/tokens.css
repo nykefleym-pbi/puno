@@ -1,0 +1,56 @@
+/* Ipon challenge — generated from tokens.json */
+:root {
+  --paper: #fde8cf;
+  --card: #fff6e9;
+  --sand: #f3d9b8;
+  --stone: #8a7263;
+  --ink: #221d1f;
+  --ink-soft: #5b4a43;
+  --blue: #2459be;
+  --blue-deep: #173a8a;
+  --blue-tint: #dbe4f1;
+  --green: #287434;
+  --green-deep: #1f6037;
+  --green-tint: #dfe9bd;
+  --gold: #fbbd16;
+  --gold-deep: #ee8a12;
+  --gold-tint: #ffe6a0;
+  --red: #c52f15;
+  --red-deep: #a5231a;
+  --red-tint: #fcd5c2;
+  --art-skin: #fbb070;
+  --art-skin-shade: #ee7f36;
+  --art-red: #ea4326;
+  --art-leaf: #b4cf32;
+  --art-teal: #1793a5;
+  --art-glass: #cdd3e0;
+  --art-wood: #c58a55;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --radius-crisp: 5px;
+  --radius-md: 18px;
+  --radius-lg: 28px;
+  --radius-full: 999px;
+  --font-display: "Lexend", system-ui, sans-serif;
+  --font-body: "Reddit Sans", system-ui, sans-serif;
+}
+@font-face { font-family: "Lexend"; font-weight: 700; font-display: swap; src: url("fonts/Lexend-Bold.woff2") format("woff2"); }
+@font-face { font-family: "Lexend"; font-weight: 800; font-display: swap; src: url("fonts/Lexend-ExtraBold.woff2") format("woff2"); }
+@font-face { font-family: "Reddit Sans"; font-weight: 400; font-display: swap; src: url("fonts/RedditSans-Regular.woff2") format("woff2"); }
+@font-face { font-family: "Reddit Sans"; font-weight: 600; font-display: swap; src: url("fonts/RedditSans-SemiBold.woff2") format("woff2"); }
+@font-face { font-family: "Reddit Sans"; font-weight: 700; font-display: swap; src: url("fonts/RedditSans-Bold.woff2") format("woff2"); }
+.amount-xl { font-family: var(--font-display); font-size: 2.75rem; line-height: 3rem; font-weight: 800; letter-spacing: -0.02em; }
+.amount-lg { font-family: var(--font-display); font-size: 2.125rem; line-height: 2.5625rem; font-weight: 800; letter-spacing: -0.02em; }
+.amount-md { font-family: var(--font-display); font-size: 1.375rem; line-height: 1.75rem; font-weight: 800; letter-spacing: -0.02em; }
+.title { font-family: var(--font-display); font-size: 1.75rem; line-height: 2.125rem; font-weight: 800; letter-spacing: -0.015em; }
+.title-2 { font-family: var(--font-display); font-size: 1.25rem; line-height: 1.5625rem; font-weight: 700; letter-spacing: -0.01em; }
+.headline { font-family: var(--font-body); font-size: 1.0625rem; line-height: 1.375rem; font-weight: 700; }
+.body { font-family: var(--font-body); font-size: 1.0625rem; line-height: 1.375rem; font-weight: 400; }
+.subhead { font-family: var(--font-body); font-size: 0.9375rem; line-height: 1.25rem; font-weight: 600; }
+.footnote { font-family: var(--font-body); font-size: 0.8125rem; line-height: 1.125rem; font-weight: 400; }
+.caption { font-family: var(--font-body); font-size: 0.75rem; line-height: 1rem; font-weight: 600; }

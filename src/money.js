@@ -1,0 +1,114 @@
+// The money rules. No screens here: every function takes a challenge and returns a new one.
+// A circle counts as filled when a "drop" entry points at its number, so entries are the only record of money.
+
+const DAY = 864e5
+const parts = (s) => s.split('-').map(Number)
+const utc = (s) => { const [y, m, d] = parts(s); return Date.UTC(y, m - 1, d) }
+const iso = (t) => new Date(t).toISOString().slice(0, 10)
+const lastDay = (y, m) => new Date(Date.UTC(y, m + 1, 0)).getUTCDate()
+
+export const toISO = (d) => iso(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()))
+export const addDays = (s, n) => iso(utc(s) + n * DAY)
+
+export const COUNT = { daily: 365, weekly: 52, biweekly: 26, semi: 24, monthly: 12 }
+const DAYS = { daily: 1, weekly: 7, biweekly: 14 }
+
+// The k-th due date of a schedule, counting from 0. It has no end, so moved dates can run past the last one.
+export function dateAt(freq, start, k) {
+  if (DAYS[freq]) return addDays(start, DAYS[freq] * k)
+  const [y, m, d] = parts(start)
+  const half = (d <= 15 ? 0 : 1) + k
+  const months = m - 1 + (freq === 'semi' ? Math.floor(half / 2) : k)
+  const yy = y + Math.floor(months / 12)
+  const mm = months % 12
+  const end = lastDay(yy, mm)
+  const day = freq === 'semi' ? (half % 2 ? end : 15) : Math.min(d, end)
+  return iso(Date.UTC(yy, mm, day))
+}
+
+const sum = (amounts) => Math.round(amounts.reduce((a, b) => a + b * 100, 0)) / 100
+
+export function makeChallenge({ name, kind, freq, amount, bigFirst, start }, id = Date.now()) {
+  const dated = kind === 'same' || kind === 'growing'
+  const count = dated ? COUNT[freq] : 100
+  const circles = Array.from({ length: count }, (_, i) => ({
+    n: i + 1,
+    amount: { same: amount, bill: amount, board: i + 1, growing: sum([amount * (bigFirst ? count - i : i + 1)]) }[kind],
+    slot: dated ? i : null,
+  }))
+  return {
+    id, name, kind, freq, amount: kind === 'board' ? null : amount, bigFirst: !!bigFirst, start,
+    goal: sum(circles.map((c) => c.amount)), status: 'active', circles, entries: [],
+  }
+}
+
+export const signed = (e) => (e.type === 'out' ? -e.amount : e.amount)
+export const total = (c) => sum(c.entries.map(signed))
+export const filled = (c) => new Set(c.entries.filter((e) => e.type === 'drop').map((e) => e.n))
+export const dueOf = (c, circle) => (circle.slot === null ? null : dateAt(c.freq, c.start, circle.slot))
+export const endDate = (c) => (c.circles[0].slot === null ? null : dateAt(c.freq, c.start, Math.max(...c.circles.map((x) => x.slot))))
+
+// Once the jar has been full it stays full, so spending the money afterwards doesn't undo the win.
+export function isFull(c) {
+  let run = 0
+  return c.entries.some((e) => (run = sum([run, signed(e)])) >= c.goal)
+}
+
+const openCircles = (c) => {
+  const done = filled(c)
+  return c.circles.filter((x) => !done.has(x.n)).sort((a, b) => a.slot - b.slot || a.n - b.n)
+}
+export const openCount = (c) => openCircles(c).length
+export const missed = (c, today) => openCircles(c).filter((x) => x.slot !== null && dueOf(c, x) < today)
+
+// The circle the main button fills: due today or next, then whatever is still open from before.
+export function target(c, today) {
+  if (c.kind === 'board') return null
+  const open = openCircles(c)
+  return open.find((x) => x.slot === null || dueOf(c, x) >= today) ?? open[0] ?? null
+}
+
+const nextId = (c) => Math.max(0, ...c.entries.map((e) => e.id)) + 1
+const withEntries = (c, entries) => {
+  const next = { ...c, entries }
+  if (total(next) < 0) throw new Error('You’ve already taken out more than that would leave in the jar.')
+  return next
+}
+
+export function fill(c, n, date) {
+  const circle = c.circles.find((x) => x.n === n)
+  if (!circle || filled(c).has(n)) return c
+  return withEntries(c, [...c.entries, { id: nextId(c), date, type: 'drop', amount: circle.amount, n }])
+}
+export const addMoney = (c, type, amount, date) =>
+  withEntries(c, [...c.entries, { id: nextId(c), date, type, amount, n: null }])
+export const editEntry = (c, id, change) =>
+  withEntries(c, c.entries.map((e) => (e.id === id ? { ...e, ...change } : e)))
+export const removeEntry = (c, id) => withEntries(c, c.entries.filter((e) => e.id !== id))
+
+// Oldest missed circle goes to the next due date and the rest line up behind it. Nothing moves earlier.
+export function moveDates(c, today) {
+  if (!missed(c, today).length) return c
+  let next = 0
+  while (dateAt(c.freq, c.start, next) < today) next++
+  const slots = new Map()
+  for (const x of openCircles(c)) {
+    const slot = Math.max(x.slot, next)
+    slots.set(x.n, slot)
+    next = slot + 1
+  }
+  return { ...c, circles: c.circles.map((x) => (slots.has(x.n) ? { ...x, slot: slots.get(x.n) } : x)) }
+}
+
+// The most money needed in a row: about a month of drops, or a week when saving daily.
+const STRETCH = { daily: 7, weekly: 4, biweekly: 2, semi: 2, monthly: 1 }
+export function heaviest(c) {
+  const size = STRETCH[c.freq]
+  let best = { sum: 0 }
+  for (let i = 0; i + size <= c.circles.length; i++) {
+    const run = c.circles.slice(i, i + size)
+    const s = sum(run.map((x) => x.amount))
+    if (s > best.sum) best = { sum: s, from: dueOf(c, run[0]), to: dueOf(c, run[size - 1]) }
+  }
+  return best
+}
