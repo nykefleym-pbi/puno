@@ -44,6 +44,7 @@ export default function App() {
   const first = useRef(true)
   useEffect(() => {
     if (first.current) { first.current = false; return }
+    setCoin(0) // so the last coin doesn't drop again each time Home opens
     scrollTo(0, 0)
     document.querySelector('h1')?.focus({ preventScroll: true })
   }, [view])
