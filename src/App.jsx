@@ -211,7 +211,7 @@ function Settings({ c, today, settings, onOpen, onBackUp, onRestore, onStop }) {
         {add && <Row icon="home" title="Add to home screen" sub="Opens like an app, even offline" onClick={add} />}
       </ul>
       {add === undefined && <p className="ip-note"><b>Add to home screen.</b> {BY_HAND}</p>}
-      <p className="ip-note">Puno only keeps count. Your money stays in your own alkansya, bank or e-wallet, and nothing you enter leaves this phone. Clearing your browser’s data, or losing the phone, erases the record unless you have a backup.</p>
+      <p className="ip-note">Puno only keeps count. Your money stays in your own alkansya, bank or e-wallet, and your record never leaves this phone. Clearing your browser’s data, or losing the phone, erases the record unless you have a backup.</p>
     </main>
   )
 }
