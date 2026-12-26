@@ -20,7 +20,7 @@ export function Home({ c, today, tips, onFill, onOpen, onFinish, coin }) {
       <section className="ip-state jar" aria-label="Your jar">
         <div className="jar__pic">
           <img className="ip-jar" src={jar} alt="" />
-          {coin && <i key={coin} className="coin jar__coin" />}
+          {coin > 0 && <i key={coin} className="coin jar__coin" />}
         </div>
         <span className="ip-amt ip-amt--xl">{peso(saved)}</span>
         <span className="ip-of">of {peso(c.goal)}, {peso(c.goal - saved)} to go</span>
@@ -52,7 +52,7 @@ function Now({ c, today, onFill, onFinish }) {
   if (!next) {
     return (
       <section className="ip-card ip-card--blue">
-        <h2 className="ip-title2">Every circle is filled</h2>
+        <h2 className="ip-title2">Every drop is in</h2>
         <p>You took some money out, so the jar isn’t full yet. Add extra to fill it, or finish here.</p>
         <Button wide onClick={onFinish}>Finish with {peso(total(c))}</Button>
       </section>
@@ -78,7 +78,7 @@ function Missed({ c, today, onFill, onOpen }) {
   const shown = target(c, today).n === oldest.n // the blue card already offers this one
   return (
     <Message kind="missed" icon="clock" title={`${open.length} open, ${peso(open.reduce((a, x) => a + x.amount, 0))}`}>
-      Fill it any day. Nothing starts over.
+      You can still save it, any day. Nothing starts over.
       {!shown && <Button look="quiet" small onClick={() => onFill(oldest.n)}>Mark {unitOf(c).toLowerCase()} {oldest.n} as saved, {peso(oldest.amount)}</Button>}
       <Button look="quiet" small onClick={() => onOpen({ type: 'move' })}>Move my dates</Button>
     </Message>
@@ -105,16 +105,16 @@ function Tracker({ c, today, onFill, onOpen }) {
   const state = (x) => (done.has(x.n) ? 'is-done' : x.n === next?.n ? 'is-today' : late.has(x.n) ? 'is-missed' : '')
 
   return (
-    <section className="ip-stack" aria-label="Your circles">
+    <section className="ip-stack" aria-label="Your drops">
       <div className="ip-split">
-        <h2 className="ip-title2">{done.size} of {plural(c.circles.length, 'circle')}</h2>
+        <h2 className="ip-title2">{done.size} of {plural(c.circles.length, 'drop')}</h2>
         <span className="ip-of">{c.kind === 'bill' ? `${peso(c.amount)} each` : c.kind === 'board' ? '₱1 to ₱100' : HOW_OFTEN[c.freq]}</span>
       </div>
       {paged && (
         <div className="pager">
-          <Button look="quiet" className="ip-btn--icon" aria-label="Earlier circles" disabled={at === 0} onClick={() => setPage(at - 1)}><Icon name="back" /></Button>
+          <Button look="quiet" className="ip-btn--icon" aria-label="Earlier drops" disabled={at === 0} onClick={() => setPage(at - 1)}><Icon name="back" /></Button>
           <span aria-live="polite">{unit}s {cells[0].n} to {cells.at(-1).n}</span>
-          <Button look="quiet" className="ip-btn--icon" aria-label="Later circles" disabled={(at + 1) * PAGE >= c.circles.length} onClick={() => setPage(at + 1)}><Icon name="next" /></Button>
+          <Button look="quiet" className="ip-btn--icon" aria-label="Later drops" disabled={(at + 1) * PAGE >= c.circles.length} onClick={() => setPage(at + 1)}><Icon name="next" /></Button>
         </div>
       )}
       <ul className="ip-track ip-track--6">
@@ -127,7 +127,7 @@ function Tracker({ c, today, onFill, onOpen }) {
           </li>
         ))}
       </ul>
-      <p className="ip-note">Tap an open circle once the money is put away. Tap a filled one to change it.</p>
+      <p className="ip-note">Tap a number once that money is put away. Tap a coin to change it.</p>
     </section>
   )
 }
@@ -140,7 +140,7 @@ function Finished({ c, onFinish, onOpen }) {
         <div className="ip-state__pic"><img src={lola} alt="A grandmother hugging a full jar" /></div>
         <h1 className="ip-title" tabIndex={-1}>Your jar is full</h1>
         <span className="ip-amt ip-amt--xl">{peso(total(c))}</span>
-        <p>Saved for {c.name}{left ? `, with ${plural(left, 'circle')} still open` : ''}. You started on {fullDay(c.start)}.</p>
+        <p>Saved for {c.name}{left ? `, with ${plural(left, 'drop')} still open` : ''}. You started on {fullDay(c.start)}.</p>
         <Button wide onClick={onFinish}>Finish this challenge</Button>
         <Button look="quiet" onClick={() => onOpen({ type: 'money' })}>Add extra or take out</Button>
       </section>

@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { endDate, heaviest, makeChallenge } from './money.js'
+import { dueOf, endDate, heaviest, makeChallenge } from './money.js'
 import { HOW_OFTEN, UNIT, day, fullDay, peso, plural, readAmount } from './format.js'
 import { Button, Chips, Choice, Field, Icon, Top } from './ui.jsx'
 import daily from './design/pics/daily.webp'
@@ -16,7 +16,7 @@ export const KINDS = {
 }
 
 export const Pick = () => (
-  <main className="screen">
+  <main className="screen screen--alone">
     <Top title="Pick a challenge" onBack={() => history.back()} />
     <ul className="kinds">
       {Object.entries(KINDS).map(([kind, k]) => (
@@ -56,7 +56,7 @@ export function Setup({ kind, today, onStart }) {
   const plan = ok && makeChallenge({ name: name.trim() || 'My ipon', kind, freq, amount, bigFirst, start })
 
   return (
-    <main className="screen">
+    <main className="screen screen--alone">
       <Top title={KINDS[kind].title} onBack={() => history.back()} />
       <form className="ip-stack form" noValidate onSubmit={(e) => { e.preventDefault(); if (ok) onStart(plan) }}>
         <Field label="What is it for?" placeholder="Beach trip" maxLength={40} value={name} onChange={(e) => setName(e.target.value)} />
@@ -110,6 +110,7 @@ function Preview({ c }) {
     <section className="ip-card" aria-label="Your plan" aria-live="polite">
       <div><span className="ip-of">You’ll have</span><br /><span className="ip-amt ip-amt--lg">{peso(c.goal)}</span></div>
       <dl className="facts">
+        {end && dueOf(c, c.circles[0]) !== c.start && <><dt>First {UNIT[c.freq].toLowerCase()}</dt><dd>{fullDay(dueOf(c, c.circles[0]))}</dd></>}
         {end && <><dt>Last {UNIT[c.freq].toLowerCase()}</dt><dd>{fullDay(end)}</dd></>}
         {end && <><dt>Drops</dt><dd>{c.circles.length}, {HOW_OFTEN[c.freq]}</dd></>}
         {c.kind === 'growing' && <><dt>Heaviest stretch</dt><dd>{peso(most.sum)}{most.from === most.to ? ` on ${day(most.to)}` : `, ${day(most.from)} to ${day(most.to)}`}</dd></>}

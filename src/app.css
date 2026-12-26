@@ -3,8 +3,9 @@ html { background: var(--paper); }
 body { margin: 0; }
 #root { min-height: 100dvh; max-width: 480px; margin: 0 auto; }
 .screen { display: flex; flex-direction: column; gap: 20px; padding: calc(16px + env(safe-area-inset-top)) 16px 176px; }
+.screen--alone { padding-bottom: calc(32px + env(safe-area-inset-bottom)); }
 .screen > .ip-top { margin: -8px -8px -8px; }
-.ip h1:focus { outline: none; }
+.ip h1:focus, .ip .ip-field input:focus-visible { outline: none; } /* the field's box shows the focus */
 .ip-stack.tight { gap: 8px; }
 .ip-stack.form { gap: 24px; }
 .top-notes:not(:empty) { padding: 16px 16px 0; display: grid; gap: 12px; }

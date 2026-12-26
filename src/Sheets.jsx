@@ -22,7 +22,7 @@ export function Money({ c, today, onChange, onClose }) {
     <Sheet title="Add extra or take out" onDone={save} onClose={onClose}>
       <Choice label="What happened?" value={type} onPick={pick(setType)} options={[['extra', 'Extra saved'], ['out', 'Taken out']]} />
       <Field peso label="Amount" value={text} onChange={(e) => pick(setText)(e.target.value)} error={error}
-        hint={type === 'extra' ? 'Counts in your total and fills no circle.' : 'Your filled circles stay filled.'}>
+        hint={type === 'extra' ? 'Counts in your total, on top of your drops.' : 'Your saved drops stay saved.'}>
         <Chips label="Quick amounts" value={amount} onPick={(v) => pick(setText)(String(v))} options={[20, 50, 100, 500].map((v) => [v, peso(v)])} />
       </Field>
     </Sheet>

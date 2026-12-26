@@ -90,7 +90,7 @@ test('extra, too much out, and money out', async () => {
   await tap('Cancel')
   await money('Taken out', '100.50')
   expect(jar().getByText('₱399.50')).toBeTruthy()
-  expect(screen.getByText('0 of 52 circles')).toBeTruthy()
+  expect(screen.getByText('0 of 52 drops')).toBeTruthy()
   await go('history')
   expect(screen.getByText('−₱100.50')).toBeTruthy()
 })
@@ -128,12 +128,12 @@ test('the number board: any number, never late', async () => {
   expect(screen.queryByText(/ open, ₱/)).toBeNull()
 })
 
-test('daily saving shows 30 circles at a time, starting where you are', async () => {
+test('daily saving shows 30 drops at a time, starting where you are', async () => {
   await go('same')
   await tap('Start')
   await open('2027-02-10')
   expect(screen.getByText('Days 31 to 60')).toBeTruthy()
-  await tap('Earlier circles')
+  await tap('Earlier drops')
   expect(button('Day 1, ₱20, open, due Sat, Jan 2')).toBeTruthy()
   expect(screen.getByText('39 open, ₱780')).toBeTruthy()
 })

@@ -201,7 +201,7 @@ function Settings({ c, today, settings, onOpen, onBackUp, onRestore, onStop }) {
       <h1 className="ip-title" tabIndex={-1}>Settings</h1>
       {c && <ul className="ip-list rows" aria-label={c.name}>
         <Row icon="bell" title="Reminder" sub="Adds a repeating event to your calendar" onClick={() => onOpen({ type: 'reminder' })} />
-        {missed(c, today).length > 0 && <Row icon="calendar" title="Move my dates" sub="Gives open circles a new date" onClick={() => onOpen({ type: 'move' })} />}
+        {missed(c, today).length > 0 && <Row icon="calendar" title="Move my dates" sub="Gives open drops a new date" onClick={() => onOpen({ type: 'move' })} />}
         <Row icon="minus" title="Stop this challenge" sub="Keeps the total and history" onClick={onStop} />
         <Row icon="trash" title="Delete this challenge" danger onClick={() => onOpen({ type: 'delete', id: c.id })} />
       </ul>}
