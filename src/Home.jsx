@@ -61,7 +61,7 @@ function Now({ c, today, onFill, onFinish }) {
   }
   const due = dueOf(c, next)
   const over = due && endDate(c) < today
-  const when = !due ? `Got a ${peso(next.amount)} bill? Hide it` : due === today ? 'Due today' : due > today ? `Next: ${day(due)}` : `Open since ${day(due)}`
+  const when = !due ? `Hide a ${peso(next.amount)} bill` : due === today ? 'Due today' : due > today ? `Next: ${day(due)}` : `Open since ${day(due)}`
   return (
     <section className="ip-card ip-card--blue">
       <div className="ip-split"><h2 className="ip-title2">{when}</h2><span className="ip-of">{unitOf(c)} {next.n}</span></div>
