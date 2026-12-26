@@ -63,7 +63,7 @@ export function Move({ c, today, onChange, onClose }) {
   return (
     <Sheet title="Move my dates" done="Move" onDone={() => onChange(moved, 'Dates moved')} onClose={onClose}>
       <p>{unitOf(c)} {oldest.n}, {peso(oldest.amount)}, becomes due on <b>{fullDay(dueOf(moved, moved.circles[oldest.n - 1]))}</b>. The rest line up after it.</p>
-      <p>Your last {unit} is now <b>{fullDay(endDate(moved))}</b>. The goal stays {peso(c.goal)}.</p>
+      <p>Your last {unit} becomes <b>{fullDay(endDate(moved))}</b>. The goal stays {peso(c.goal)}.</p>
     </Sheet>
   )
 }

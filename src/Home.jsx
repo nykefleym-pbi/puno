@@ -3,6 +3,7 @@ import { dueOf, endDate, filled, isFull, missed, openCount, target, total } from
 import { HOW_OFTEN, day, fullDay, peso, plural, unitOf } from './format.js'
 import { Button, Icon, Message } from './ui.jsx'
 import jar0 from './design/pics/jar_0.webp'
+import jar5 from './design/pics/jar_5.webp'
 import jar25 from './design/pics/jar_25.webp'
 import jar50 from './design/pics/jar_50.webp'
 import jar75 from './design/pics/jar_75.webp'
@@ -13,7 +14,7 @@ export function Home({ c, today, tips, onFill, onOpen, onFinish, coin }) {
 
   const saved = total(c)
   const percent = Math.min(100, (saved / c.goal) * 100)
-  const jar = [jar0, jar25, jar50, jar75][Math.min(3, Math.round(percent / 25))]
+  const jar = !saved ? jar0 : [jar5, jar25, jar50, jar75][Math.min(3, Math.round(percent / 25))] // the first coin shows at once
   return (
     <main className="screen">
       <h1 className="ip-title" tabIndex={-1}>{c.name}</h1>

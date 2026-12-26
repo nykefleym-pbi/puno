@@ -131,7 +131,7 @@ const Tabs = ({ tab }) => (
 
 const FilePick = ({ className, onFile, children }) => (
   <label className={className}>
-    <input className="ip-sr" type="file" accept=".json,application/json" onChange={(e) => { if (e.target.files[0]) onFile(e.target.files[0]); e.target.value = '' }} />
+    <input className="ip-sr" type="file" onChange={(e) => { if (e.target.files[0]) onFile(e.target.files[0]); e.target.value = '' }} />
     {children}
   </label>
 )
