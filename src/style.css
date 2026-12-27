@@ -5,7 +5,7 @@
   --papel: #feecd6; --papel-dim: #f3dabd; --krema: #fff6e6; --ink: #1d191b; --ink-soft: #5b4d4d; --linya: rgba(29, 25, 27, .18);
   --dilaw: #ffc21c; --pula: #b1230d;
   --display: "Puno Slot", "Familjen Grotesk", system-ui, sans-serif; --text: "Familjen Grotesk", system-ui, sans-serif;
-  --wide: min(100vw, 480px); --dock: calc(120px + env(safe-area-inset-bottom)); --taas: calc(336px + var(--wide) * .27 + env(safe-area-inset-top) + env(safe-area-inset-bottom));
+  --wide: min(100vw, 480px); --dock: calc(120px + env(safe-area-inset-bottom)); --taas: calc(354px + var(--wide) * .27 + env(safe-area-inset-top) + env(safe-area-inset-bottom));
 }
 .kulay--same { --body: #c92f13; --lit: #ee5429; --deep: #8f1c0c; }
 .kulay--growing { --body: #2d7327; --lit: #64a031; --deep: #154f2c; }
