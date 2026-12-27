@@ -4,6 +4,7 @@ const at = (s) => new Date(s + 'T00:00:00Z')
 const short = { month: 'short', day: 'numeric', timeZone: 'UTC' }
 export const day = (s) => at(s).toLocaleDateString('en-US', { weekday: 'short', ...short })
 export const fullDay = (s) => at(s).toLocaleDateString('en-US', { weekday: 'short', ...short, year: 'numeric' })
+export const month = (s) => at(s + '-01').toLocaleDateString('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' })
 
 // "1,250.50" or "₱1,250.50" to 1250.5. Anything else, or an amount outside 1 to 1,000,000, gives null.
 export function readAmount(text) {

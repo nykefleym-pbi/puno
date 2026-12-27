@@ -9,8 +9,9 @@ An ipon challenge tracker for the phone. It only keeps count: the money stays wi
 - `src/calendar.js` makes the reminder event.
 - `src/words.js` holds every caption in the app. Change the wording there.
 - `src/pics/` holds the pictures and `src/art.js` says which is which. An alkansya on the home screen is one picture for the top (`*-top`), a hand that holds the next hulog (`hand-*`), and a flat color below, so it grows with what is on it. `light-lit` and `light-deep` are the light and shade that fall over every colored surface.
-- `src/fonts/` holds two typefaces: Puno Slot, drawn for this app, for money and big titles (it only has the letters our own titles use, so what people type never goes in it), and Familjen Grotesk for everything else.
-- `src/style.css` holds every color, font and part. Two rules keep the look together: each alkansya has one color that fills the screen, and yellow is only for money.
+- `src/fonts/` holds two typefaces, both free to use (the license is beside them): Special Gothic Condensed One for money, titles and names, and Special Gothic for everything else.
+- The coins are pictures of one solid coin: `barya-*` lie in the pile, `hulog` is the same coin in twelve turns for the drop, `patong` is stacked in the Listahan, and `*-open` are the full alkansyas.
+- `src/style.css` holds every color, font and part. Two rules keep the look together: each alkansya has one color that fills the screen, and yellow is only for money and for the button that drops it.
 
 Earlier looks are kept on branches: `v1-jar` is the first version, `v2-lata` is the one with the printed cans.
 

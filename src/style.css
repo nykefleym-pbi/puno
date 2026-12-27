@@ -4,20 +4,21 @@
 :root {
   --papel: #feecd6; --papel-dim: #f3dabd; --krema: #fff6e6; --ink: #1d191b; --ink-soft: #5b4d4d; --linya: rgba(29, 25, 27, .18);
   --dilaw: #ffc21c; --pula: #b1230d;
-  --display: "Puno Slot", "Familjen Grotesk", system-ui, sans-serif; --text: "Familjen Grotesk", system-ui, sans-serif;
-  --wide: min(100vw, 480px); --dock: calc(120px + env(safe-area-inset-bottom)); --taas: calc(354px + var(--wide) * .27 + env(safe-area-inset-top) + env(safe-area-inset-bottom));
+  --display: "Special Gothic Condensed One", "Special Gothic", system-ui, sans-serif; --text: "Special Gothic", system-ui, sans-serif;
+  --bilog: 14px;
+  --wide: min(100vw, 480px); --dock: calc(130px + env(safe-area-inset-bottom)); --taas: calc(408px + var(--wide) * .27 + env(safe-area-inset-top) + env(safe-area-inset-bottom));
 }
 .kulay--same { --body: #c92f13; --lit: #ee5429; --deep: #8f1c0c; }
 .kulay--growing { --body: #2d7327; --lit: #64a031; --deep: #154f2c; }
 .kulay--board { --body: #0c6c6d; --lit: #2b938b; --deep: #063f4e; }
 .kulay--bill { --body: #2453c2; --lit: #5087e8; --deep: #142c78; }
-@font-face { font-family: "Puno Slot"; font-display: swap; src: url("fonts/PunoSlot.woff2") format("woff2"); }
-@font-face { font-family: "Familjen Grotesk"; font-weight: 400 700; font-display: swap; src: url("fonts/FamiljenGrotesk.woff2") format("woff2"); }
+@font-face { font-family: "Special Gothic Condensed One"; font-display: swap; src: url("fonts/SpecialGothicCondensedOne.woff2") format("woff2"); }
+@font-face { font-family: "Special Gothic"; font-weight: 400 700; font-display: swap; src: url("fonts/SpecialGothic.woff2") format("woff2"); }
 
 /* ---------- page ---------- */
 *, *::before, *::after { box-sizing: border-box; }
 html { background: var(--papel); }
-body { margin: 0; font: 450 1.0625rem/1.4 var(--text); color: var(--ink); -webkit-text-size-adjust: 100%; }
+body { margin: 0; font: 400 1.0625rem/1.4 var(--text); color: var(--ink); -webkit-text-size-adjust: 100%; }
 #root { min-height: 100dvh; max-width: 480px; margin: 0 auto; overflow-x: clip; }
 p, h1, h2, ul, dl, dd { margin: 0; padding: 0; }
 ul { list-style: none; }
@@ -30,12 +31,12 @@ h1:focus { outline: none; }
 .top-notes:not(:empty) { padding: 16px; display: grid; gap: 12px; }
 .top-notes .note { margin: 0; }
 
-/* ---------- type: words in one plain face, money and the few big moments in our own, where every hole is a coin slot ---------- */
-.ip-title { font: 400 2.375rem/1 var(--display); text-wrap: balance; }
-.ip-title--xl { font-size: 4.25rem; line-height: .95; }
+/* ---------- type: one family. Tall and narrow for money and titles, like a price painted on a sign, so big amounts stay big ---------- */
+.ip-title { font: 400 3rem/.98 var(--display); letter-spacing: -.005em; text-wrap: balance; overflow-wrap: anywhere; }
+.ip-title--xl { font-size: 5.5rem; line-height: .9; }
 .ip-title2 { font: 700 1.125rem/1.35 var(--text); }
-.pangalan { font: 700 1.625rem/1.12 var(--text); letter-spacing: -.01em; overflow-wrap: anywhere; }
-.halaga { display: block; font: 400 1rem/1 var(--display); white-space: nowrap; font-size: min(4.875rem, calc((var(--wide) - 54px) / (var(--n) * .6))); }
+.pangalan { font: 400 2.125rem/1 var(--display); overflow-wrap: anywhere; }
+.halaga { display: block; font: 400 1rem/.88 var(--display); letter-spacing: -.01em; white-space: nowrap; font-size: min(6rem, calc((var(--wide) - 54px) / (var(--n) * .45))); }
 .ip-label { display: block; padding: 0; font: 700 1.0625rem/1.35 var(--text); }
 .ip-note { font-size: .9375rem; color: var(--ink-soft); }
 small { font-size: .9375rem; }
@@ -47,13 +48,15 @@ small { font-size: .9375rem; }
 .hugis > * { position: relative; z-index: 2; }
 
 /* ---------- buttons ---------- */
-.ip-btn { appearance: none; border: 0; cursor: pointer; min-height: 56px; padding: 14px 20px; display: inline-flex; align-items: center; justify-content: center; text-align: center; text-decoration: none; font: 700 1.1875rem/1.2 var(--text); color: var(--krema); background: var(--ink); border-radius: 3px; }
+.ip-btn { appearance: none; border: 0; cursor: pointer; min-height: 56px; padding: 14px 20px; display: inline-flex; align-items: center; justify-content: center; text-align: center; text-decoration: none; font: 700 1.1875rem/1.2 var(--text); color: var(--krema); background: var(--ink); border-radius: var(--bilog); }
 .ip-btn:active { background: #4a4043; }
 .ip-btn--second { color: var(--ink); background: var(--papel-dim); }
 .ip-btn--second:active { background: #e5c6a2; }
 .ip-btn--quiet, .ip-btn--danger { background: none; color: inherit; padding: 12px 0; font-size: 1.0625rem; text-decoration: underline 2px; text-underline-offset: 4px; }
 .ip-btn--quiet:active, .ip-btn--danger:active { background: none; opacity: .6; }
 .ip-btn--danger { color: var(--pula); }
+.ip-btn--pill { min-height: 44px; padding: 8px 16px; font-size: 1.0625rem; background: none; color: inherit; border-radius: 99px; box-shadow: inset 0 0 0 2px rgba(255, 246, 230, .55); }
+.ip-btn--pill:active { background: rgba(255, 246, 230, .18); }
 .ip-btn--wide { width: 100%; }
 .ip-btn--small { min-height: 44px; padding-block: 8px; }
 .ip-btn--icon { width: 44px; min-height: 44px; padding: 0; }
@@ -72,19 +75,18 @@ small { font-size: .9375rem; }
 /* The hand is only there when a drop is due. The coin goes in at the dark line, and is cut off by it. */
 .alk__slot { position: absolute; inset: 0; clip-path: inset(-800px -60px calc(100% - var(--y)) -60px); }
 .kamay { position: absolute; width: 58%; left: calc(var(--x) - 16.24%); bottom: calc(100% - var(--y) + 5%); transform-origin: 28% 98%; }
-.is-in { position: absolute; width: 13%; left: calc(var(--x) - 6.5%); bottom: calc(100% - var(--y) + 5%); transform: translateY(140%); }
+.is-in { position: absolute; width: 16.7%; left: calc(var(--x) - 8.35%); bottom: calc(100% - var(--y) + 1.6%); transform: translateY(125%); }
+.is-in--piso { aspect-ratio: 1; background: url("pics/hulog.webp") 100% 0 / 1200% 100%; } /* twelve turns of the same coin, side by side */
 
 .bahay { min-height: calc(100svh + 116px); display: flex; flex-direction: column; padding-bottom: var(--dock); }
 .itaas { flex: 1 0 auto; padding: calc(20px + env(safe-area-inset-top)) 16px 6px; }
-.itaas > p { max-width: 13.5rem; margin-top: 6px; line-height: 1.3; color: var(--ink-soft); }
+.itaas > p { max-width: calc(var(--wide) * .5); margin-top: 5px; line-height: 1.3; color: var(--ink-soft); }
 .itaas > .pangalan { max-width: 58%; }
-.laman { display: grid; grid-template-columns: 1fr auto auto; align-items: center; gap: 0 10px; padding: 0 13px 2px 10px; }
-.laman .halaga { grid-column: 1 / 3; font-size: min(4.875rem, calc((var(--wide) - 132px) / (var(--n) * .55))); }
-.laman .target { align-self: end; padding: 0 0 13px; text-align: right; line-height: 1.15; }
-.target span { display: block; font-weight: 500; font-size: 1.0625rem; }
-.target + p, .target ~ .ip-btn { margin-top: -6px; }
-.laman p { padding-left: 4px; font-weight: 700; font-size: 1.1875rem; }
-.laman .ip-btn { grid-column: 2 / 4; justify-self: end; white-space: nowrap; }
+.laman { display: grid; grid-template-columns: 1fr auto; column-gap: 12px; padding: 0 13px 12px 12px; }
+.laman .halaga { grid-area: 1 / 1 / 2 / 3; margin-bottom: 4px; }
+.laman > p { grid-area: 2 / 1; padding-left: 2px; font-weight: 700; font-size: min(1.1875rem, calc(var(--wide) * .042)); line-height: 1.25; }
+.laman .target { grid-area: 3 / 1; font-weight: 500; }
+.laman .ip-btn { grid-area: 2 / 2 / 4 / 3; align-self: center; padding-inline: 13px; font-size: .9375rem; white-space: nowrap; }
 .sabi { padding: 2px 13px 14px; }
 .sabi h2 { text-wrap: balance; font-size: 1.3125rem; line-height: 1.2; }
 .sabi .ip-btn { margin-top: 14px; }
@@ -97,25 +99,30 @@ small { font-size: .9375rem; }
 /* It shrinks to stay above the thumb, down to coins that are still easy to tap. */
 .tumpok { position: relative; margin: 0 auto 10px; width: min(100% - 22px, max(var(--min, 41px) * var(--across), (100svh - var(--taas) - var(--pager, 0px) - var(--note, 0px)) * var(--across) / var(--high))); }
 .tumpok li { position: absolute; width: var(--w); aspect-ratio: 1; }
-.tumpok button, .tumpok span, .tabla button { appearance: none; position: relative; border: 0; padding: 0; width: 100%; height: 100%; display: grid; place-items: center; cursor: pointer; font: 700 calc(6.6rem / var(--across)) / 1 var(--text); color: var(--krema); background: none; }
+.tumpok button, .tumpok span, .tabla button { appearance: none; position: relative; border: 0; padding: 0; width: 100%; height: 100%; display: grid; place-items: center; cursor: pointer; font: 700 calc(6.9rem / var(--across)) / 1 var(--text); color: var(--krema); background: none; }
 .tumpok b, .tabla b { position: relative; }
-.tumpok button::before, .tumpok span::before, .tabla button::before { content: ""; position: absolute; inset: 2px; border-radius: 50%; background: color-mix(in srgb, var(--deep) 72%, transparent); }
-.is-done b { color: #4d2a00; }
-.tumpok .is-done::before { background: linear-gradient(118deg, var(--dilaw) 64%, #f3a80c 64.6%); }
+.tumpok button::before, .tumpok span::before, .tabla button::before { content: ""; position: absolute; inset: 3px; border-radius: 50%; background: color-mix(in srgb, var(--deep) 72%, transparent); box-shadow: inset 0 3px 3px -1px rgba(20, 4, 2, .42), 0 1px 0 rgba(255, 240, 214, .2); }
+/* A saved coin lies on the ones below it: a real edge, its own tilt, and a shadow. */
+.tumpok .is-done::before, .tabla .is-done::before { inset: -9%; border-radius: 0; box-shadow: none; background: url("pics/barya-1.webp") 50% / 100% 100%; }
+:not(.tumpok--papel) > li:nth-child(4n + 2) > .is-done::before { background-image: url("pics/barya-2.webp"); }
+:not(.tumpok--papel) > li:nth-child(4n + 3) > .is-done::before { background-image: url("pics/barya-3.webp"); }
+:not(.tumpok--papel) > li:nth-child(4n) > .is-done::before { background-image: url("pics/barya-4.webp"); }
+.is-done b { color: #4d2a00; text-shadow: 0 1px 0 rgba(255, 244, 196, .75); }
 .is-today b { color: var(--ink); }
 .tumpok .is-today::before { background: var(--krema); }
 .tumpok .is-missed::before { background: var(--deep); border: 2.5px dashed var(--krema); }
 .tumpok button:active::before, .tabla button:active::before { background: var(--krema); }
 .tumpok button:active b, .tabla button:active b { color: var(--ink); }
 .tumpok--papel button::before, .tumpok--papel span::before { inset: 13% 2px; border-radius: 2px; }
-.tumpok--papel .is-done::before { background: linear-gradient(118deg, #ff8a3c 64%, #f0742a 64.6%); }
-.tumpok--papel .is-done b { color: #4a1800; }
+.tumpok--papel .is-done::before { inset: -8%; background-image: url("pics/lilibuhin-1.webp"); }
+.tumpok--papel li:nth-child(3n + 2) > .is-done::before { background-image: url("pics/lilibuhin-2.webp"); }
+.tumpok--papel li:nth-child(3n) > .is-done::before { background-image: url("pics/lilibuhin-3.webp"); }
+.tumpok--papel .is-done b { color: #fff6e6; text-shadow: none; }
 .tumpok li:has(.is-fresh) { z-index: 1; }
 .tumpok button:focus-visible, .tabla button:focus-visible { z-index: 3; outline-offset: -2px; }
 .tabla { --across: 7; display: grid; grid-template-columns: repeat(7, 1fr); margin: 0 11px 10px; }
 .tabla li { aspect-ratio: 1; }
 .tabla button::before { border-radius: 3px; }
-.tabla .is-done::before { border-radius: 50%; background: linear-gradient(118deg, var(--dilaw) 64%, #f3a80c 64.6%); }
 .pager ~ .tumpok { --pager: 56px; }
 .note ~ .mga-hulog { --note: 122px; }
 .note:has(.ip-btn--wide) ~ .mga-hulog { --note: 164px; }
@@ -123,21 +130,21 @@ small { font-size: .9375rem; }
 .pager { position: relative; z-index: 2; display: grid; grid-template-columns: 44px 1fr 44px; align-items: center; margin: -8px 6px 0; text-align: center; font-weight: 700; }
 
 /* ---------- tansan: the badges ---------- */
-.susunod { display: flex; align-items: center; gap: 12px; min-height: 64px; margin-top: 10px; color: inherit; text-decoration: none; line-height: 1.25; }
+.susunod { display: flex; align-items: center; gap: 12px; min-height: 64px; margin-top: 14px; padding: 8px 12px; color: inherit; text-decoration: none; line-height: 1.25; background: rgba(20, 4, 2, .2); border-radius: var(--bilog); }
 .susunod img { width: 56px; flex: none; }
-.susunod b { display: block; }
+.susunod b { display: block; font-size: 1.1875rem; }
 .banda .susunod { margin-top: 0; }
-.banda .halaga ~ p { margin: 2px 0 14px; }
+.banda .halaga ~ p { margin: 6px 0 16px; }
 .tansan { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px 12px; margin-top: 16px; text-align: center; line-height: 1.2; }
 .tansan img { width: min(100%, 104px); margin: 0 auto 8px; }
 .tansan b { display: block; }
 .tansan small { display: block; margin-top: 3px; color: var(--ink-soft); }
 .tipid { display: flex; flex-wrap: wrap; gap: 8px; padding-top: 8px; }
-.tipid button { appearance: none; border: 0; cursor: pointer; min-height: 48px; padding: 0 14px; font: 600 1.0625rem/1.2 var(--text); color: var(--ink); background: var(--papel-dim); }
+.tipid button { appearance: none; border: 0; cursor: pointer; min-height: 48px; padding: 0 16px; font: 500 1.0625rem/1.2 var(--text); color: var(--ink); background: var(--papel-dim); border-radius: 99px; }
 .tipid button[aria-pressed=true] { background: var(--ink); color: var(--krema); }
 
 /* a slip of paper: something to know or decide */
-.note { margin: 0 13px 14px; padding: 13px 14px 6px; background: var(--krema); color: var(--ink); line-height: 1.3; border-radius: 2px; }
+.note { margin: 0 13px 14px; padding: 13px 14px 6px; background: var(--krema); color: var(--ink); line-height: 1.3; border-radius: var(--bilog); }
 .note > b { display: block; font-size: 1.125rem; }
 .note__acts { display: flex; flex-wrap: wrap; column-gap: 16px; }
 .note__acts .ip-btn { font-size: .9375rem; }
@@ -146,16 +153,19 @@ small { font-size: .9375rem; }
 
 /* ---------- under the thumb ---------- */
 .dock { position: fixed; inset: auto 0 0; max-width: 480px; margin: 0 auto; z-index: 4; }
-.ibaba { background: var(--papel); padding-bottom: env(safe-area-inset-bottom); }
-.hulog { appearance: none; border: 0; cursor: pointer; width: 100%; min-height: 64px; padding: 8px 16px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0 12px; text-align: left; color: var(--ink); background: var(--dilaw); font-family: var(--text); }
-.hulog:active { background: #f2ab00; }
-.hulog b { font-size: 1.5625rem; line-height: 1.15; letter-spacing: -.01em; }
-.hulog small { font-weight: 600; }
-.hulog:focus-visible, .ip-tab:focus-visible { outline-offset: -5px; }
+.ibaba { background: var(--papel); padding: 1px 0 env(safe-area-inset-bottom); }
+/* The one thing to press on this screen. It has an edge like the coin beside it, and goes down when pressed. */
+.hulog { appearance: none; border: 0; cursor: pointer; width: calc(100% - 24px); min-height: 60px; margin: 8px 12px 6px; padding: 6px 16px 6px 10px; display: flex; align-items: center; gap: 10px; text-align: left; color: var(--ink); background: var(--dilaw); border-radius: 16px; box-shadow: 0 4px 0 #c27a06; font-family: var(--text); line-height: 1.15; }
+.hulog:active { transform: translateY(3px); box-shadow: 0 1px 0 #c27a06; }
+.hulog img { width: 48px; height: 48px; object-fit: contain; flex: none; }
+.hulog b { display: block; font: 400 1.75rem/1 var(--display); }
+.hulog small { font-weight: 500; }
+.ip-tab:focus-visible { outline-offset: -5px; }
 .ip-tabs { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; }
-.ip-tab { position: relative; display: grid; place-items: center; min-height: 56px; color: var(--ink-soft); text-decoration: none; font-weight: 500; }
+.ip-tab { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-height: 56px; color: var(--ink-soft); text-decoration: none; font-weight: 500; font-size: .875rem; line-height: 1; }
+.ip-tab .ip-ic { width: 25px; height: 25px; opacity: .62; }
 .ip-tab[aria-current=page] { color: var(--ink); font-weight: 700; }
-.ip-tab[aria-current=page]::before { content: ""; position: absolute; top: 0; width: 44px; height: 5px; background: var(--ink); }
+.ip-tab[aria-current=page] .ip-ic { opacity: 1; }
 /* at the top, so it never covers the coin that just landed */
 .ip-toast { position: fixed; inset: 0 0 auto; max-width: 480px; margin: 0 auto; display: flex; align-items: center; gap: 16px; padding: calc(4px + env(safe-area-inset-top)) 16px 4px; min-height: 52px; background: var(--ink); color: var(--krema); line-height: 1.25; }
 .ip-toast span { flex: 1; }
@@ -166,17 +176,19 @@ small { font-size: .9375rem; }
 /* ---------- full, then opened ---------- */
 .puno { min-height: 100dvh; }
 .puno .itaas > p { color: var(--ink); max-width: 14rem; margin-top: 10px; }
+/* the heap has room above it for its highest coins */
+.bukas { margin-top: -36px; }
 .puno .hugis > .ip-btn { width: calc(100% - 26px); margin: 4px 13px 16px; }
 
 /* ---------- welcome ---------- */
 .simula { min-height: 100dvh; display: flex; flex-direction: column; }
-.simula > img { width: 100%; flex: 1 1 0; min-height: 44dvh; object-fit: cover; object-position: 50% 0; }
+.simula > img { width: 100%; flex: 1 1 0; min-height: 44dvh; object-fit: contain; object-position: 100% 100%; } /* the paper goes on around the picture, so nothing is ever cut off */
 .simula > div { padding: 18px 16px calc(18px + env(safe-area-inset-bottom)); }
-.simula h1 { font-size: 6.5rem; line-height: .82; margin-left: -4px; }
+.simula h1 { font-size: 8rem; line-height: .8; margin-left: -4px; }
 .simula p { margin: 14px 0 18px; max-width: 24rem; font-size: 1.1875rem; line-height: 1.3; }
 .simula .ip-note { margin: 4px 0 0; font-size: .9375rem; }
 .simula--ulit > div { padding-bottom: calc(var(--dock) - 40px); }
-.simula--ulit h1 { font-size: 4.75rem; }
+.simula--ulit h1 { font-size: 6rem; }
 
 /* ---------- choosing: four alkansyas, one in front of the next ---------- */
 .balik { justify-content: flex-start; margin: -6px 0 2px -2px; }
@@ -187,44 +199,59 @@ small { font-size: .9375rem; }
 .pila li + li { margin-top: -13%; }
 .pila a { display: block; color: inherit; text-decoration: none; }
 .pila img { position: relative; z-index: 3; width: 100%; }
-.pila .hugis { display: block; margin: calc(-1 * var(--lap)) 0 0 3.59%; padding: var(--lap) 16px 13.5%; line-height: 1.25; }
+.pila .hugis { display: block; text-wrap: balance; margin: calc(-1 * var(--lap)) 0 0 3.59%; padding: var(--lap) 16px 13.5%; line-height: 1.25; }
 .pila .alk--growing .hugis { padding-bottom: 21%; }
 .pila .alk--board { margin-top: -20.5%; } /* its lid is open at the back corners */
 .pila li:last-child .hugis { padding-bottom: calc(40px + env(safe-area-inset-bottom)); }
-.pila b { display: block; font: 400 2.25rem/1.05 var(--display); margin-bottom: 3px; }
+.pila b { display: block; font: 400 2.75rem/1 var(--display); margin-bottom: 3px; }
 .pila a:focus-visible { outline-offset: -6px; }
 
-/* ---------- setting one up ---------- */
+/* ---------- setting one up: its name is written on the alkansya, and what it will hold stays in sight below ---------- */
 .setup .itaas { min-height: 128px; padding-top: calc(12px + env(safe-area-inset-top)); }
 .setup .itaas h1 { max-width: 12rem; }
-.setup .alk__body { height: calc(var(--wide) * .22); }
-.form { display: grid; gap: 28px; padding: 28px 16px 32px; }
-.ip-field { display: grid; gap: 6px; min-width: 0; }
-.ip-field__box { display: flex; align-items: center; min-height: 54px; border-bottom: 3px solid var(--ink); }
-.ip-field__box:focus-within { background: var(--krema); outline: 3px solid var(--ink); }
-.ip-field input { flex: 1; min-width: 0; width: 100%; min-height: 54px; border: 0; border-radius: 0; background: none; outline: none; padding: 0; font: 500 1.375rem/1.2 var(--text); color: var(--ink); }
+.setup .alk__body { padding-bottom: 20px; }
+.setup .alk__body .ip-field { padding: 6px 16px 0 12px; }
+.alk__body .ip-field__box { min-height: 60px; border-radius: 0; background: none; box-shadow: none; border-bottom: 3px solid rgba(255, 246, 230, .7); padding: 0; }
+.alk__body .ip-field input { color: var(--krema); font: 400 2.5rem/1.1 var(--display); }
+.alk__body .ip-field input::placeholder { color: var(--krema); opacity: .6; }
+.alk__body .ip-field__box:focus-within { background: none; outline: none; border-color: var(--krema); }
+.form { display: grid; gap: 30px; padding: 28px 16px 28px; }
+.ip-field { display: grid; gap: 8px; min-width: 0; }
+.ip-field__box { display: flex; align-items: center; min-height: 58px; padding: 0 16px; background: var(--krema); border-radius: var(--bilog); box-shadow: inset 0 0 0 1.5px var(--linya); }
+.ip-field__box:focus-within { outline: 3px solid var(--ink); }
+.ip-field input { flex: 1; min-width: 0; width: 100%; min-height: 54px; border: 0; border-radius: 0; background: none; outline: none; padding: 0; font: 500 1.25rem/1.2 var(--text); color: var(--ink); }
 .ip-field input::placeholder { color: var(--ink-soft); opacity: .7; }
-.ip-field--amount .ip-peso, .ip-field--amount input { font: 400 2.875rem/1.1 var(--display); }
-.ip-field.is-error .ip-field__box { border-color: var(--pula); }
+.ip-field--amount .ip-field__box { min-height: 76px; }
+.ip-field--amount .ip-peso, .ip-field--amount input { font: 400 3.5rem/1.1 var(--display); }
+.ip-field.is-error .ip-field__box { box-shadow: inset 0 0 0 3px var(--pula); }
 .ip-field__msg { display: flex; gap: 6px; align-items: center; color: var(--ink-soft); }
 .ip-field.is-error .ip-field__msg { color: var(--pula); font-weight: 700; }
 input[type=date], input[type=time] { appearance: none; -webkit-appearance: none; }
-.coins { display: flex; flex-wrap: wrap; gap: 8px; padding-top: 6px; }
-.coin-pick { appearance: none; border: 0; cursor: pointer; width: 64px; height: 64px; padding: 0; border-radius: 50%; font: 700 1.125rem/1 var(--text); color: var(--ink); background: var(--papel-dim); }
-.coin-pick[aria-pressed=true] { background: var(--dilaw); }
+/* quick amounts are the coins themselves */
+.coins { display: flex; flex-wrap: wrap; gap: 10px; padding-top: 2px; }
+.coin-pick { appearance: none; border: 0; cursor: pointer; width: 72px; height: 72px; padding: 0 0 3px; border-radius: 50%; font: 700 1.125rem/1 var(--text); color: #4d2a00; text-shadow: 0 1px 0 rgba(255, 244, 196, .75); background: url("pics/barya-1.webp") 50% / 100% 100%; }
+.coin-pick:nth-child(2) { background-image: url("pics/barya-2.webp"); }
+.coin-pick:nth-child(3) { background-image: url("pics/barya-3.webp"); }
+.coin-pick:nth-child(4) { background-image: url("pics/barya-4.webp"); }
+.coin-pick[aria-pressed=true] { box-shadow: 0 0 0 3px var(--papel), 0 0 0 6px var(--ink); }
+.kulay--bill .coin-pick { width: 88px; height: 60px; padding: 0; border-radius: 6px; color: #fff6e6; text-shadow: none; background: url("pics/lilibuhin-1.webp") 50% / 100% auto; }
 .pili { border: 0; margin: 0; padding: 0; min-width: 0; }
-.pili__row { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(max-content, 1fr); gap: 2px; margin: 6px 0; }
-.pili__row label { position: relative; min-height: 50px; padding: 0 6px; display: grid; place-items: center; white-space: nowrap; cursor: pointer; font-weight: 600; background: var(--papel-dim); }
+.pili__row { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(max-content, 1fr); gap: 0; margin: 8px 0; padding: 4px; background: var(--papel-dim); border-radius: var(--bilog); }
+.pili__row label { position: relative; min-height: 48px; padding: 0 6px; display: grid; place-items: center; white-space: nowrap; cursor: pointer; font-weight: 500; border-radius: 11px; }
 .pili__row input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
 .pili__row label:has(input:checked) { background: var(--ink); color: var(--krema); font-weight: 700; }
 .pili__row label:has(input:focus-visible) { outline: 3px solid var(--ink); outline-offset: 2px; z-index: 1; }
-.usapan { padding: 26px 16px calc(28px + env(safe-area-inset-bottom)); }
-.usapan .halaga { margin-left: -3px; }
-.usapan p { font-weight: 700; font-size: 1.1875rem; margin-top: 4px; }
-.usapan dl + p { font-weight: 450; font-size: 1.0625rem; margin-top: 14px; }
-.usapan .ip-btn { margin-top: 22px; }
-.facts { display: grid; grid-template-columns: auto 1fr; gap: 7px 16px; margin-top: 18px; }
+.usapan { padding: 16px; background: var(--krema); border-radius: 18px; }
+.usapan p { margin-top: 12px; color: var(--ink-soft); }
+.facts { display: grid; grid-template-columns: auto 1fr; gap: 9px 16px; margin-top: 10px; }
+.facts dt { color: var(--ink-soft); }
 .facts dd { font-weight: 700; text-align: right; text-wrap: balance; }
+.bayad { position: sticky; bottom: 0; z-index: 4; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 10px 16px calc(12px + env(safe-area-inset-bottom)); background: var(--body); color: var(--krema); }
+.bayad p { min-width: 0; line-height: 1.1; }
+.bayad .halaga { font-size: min(2.75rem, calc((var(--wide) - 196px) / (var(--n) * .43))); margin-bottom: 3px; }
+.bayad .ip-btn { flex: none; margin-left: auto; color: var(--ink); background: var(--dilaw); box-shadow: 0 4px 0 #c27a06; border-radius: 16px; }
+.bayad .ip-btn:active { transform: translateY(3px); box-shadow: 0 1px 0 #c27a06; }
+.bayad .ip-btn:disabled { background: rgba(255, 246, 230, .25); color: var(--krema); box-shadow: none; transform: none; }
 
 /* ---------- listahan and settings ---------- */
 .screen { padding: calc(26px + env(safe-area-inset-top)) 16px calc(var(--dock) + 32px); }
@@ -232,21 +259,47 @@ input[type=date], input[type=time] { appearance: none; -webkit-appearance: none;
 .screen > section { margin-top: 28px; }
 .screen > section > h2 { font-size: 1.3125rem; }
 .listahan + .ip-note { margin-top: 18px; }
+.screen > section + .ip-note { margin-top: 20px; }
 .ip-note + .ip-note { margin-top: 10px; }
+.screen > .buwan:first-child { margin-top: 0; }
 .banda { appearance: none; border: 0; font: inherit; line-height: 1.25; text-align: left; margin: 0 -16px; padding: 18px 16px 16px; }
 .banda h2, .banda b { font: 700 1.3125rem/1.2 var(--text); overflow-wrap: anywhere; }
-.banda .halaga { margin: 6px 0 0 -3px; }
-.dati { margin-top: 10px; }
-.dati .banda { display: grid; width: calc(100% + 32px); min-height: 84px; align-content: center; gap: 2px; cursor: pointer; }
+.banda .halaga { margin: 8px 0 0 -2px; }
+.dati { margin-top: 12px; display: grid; gap: 8px; }
+.dati .banda { display: grid; width: 100%; margin: 0; min-height: 76px; padding: 12px 16px; align-content: center; gap: 2px; cursor: pointer; border-radius: 18px; overflow: hidden; }
 .dati .banda:focus-visible { outline-offset: -5px; }
-.listahan > li { border-bottom: 1.5px solid var(--linya); }
-.row { appearance: none; border: 0; background: none; color: inherit; font: inherit; line-height: 1.3; text-align: left; width: 100%; min-height: 64px; padding: 10px 0; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+/* a stack of coins for each month */
+.patong { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 58px); gap: 4px; align-items: end; margin-top: 16px; }
+.patong li { display: grid; justify-items: center; text-align: center; line-height: 1.15; }
+.patong span { display: flex; flex-direction: column-reverse; padding-top: 18px; }
+.patong i { display: block; width: 44px; height: 8px; position: relative; }
+.patong i::before { content: ""; position: absolute; left: 0; bottom: 0; width: 44px; height: 26px; background: url("pics/patong.webp") 0 100% / 100% auto no-repeat; }
+.patong i:nth-child(3n + 2) { left: 1.5px; }
+.patong i:nth-child(4n + 3) { left: -1.5px; }
+.patong b { font: 700 .9375rem/1.15 var(--text); margin-top: 6px; white-space: nowrap; }
+.buwan { margin: 24px 0 2px; font: 700 1.0625rem/1.3 var(--text); color: var(--ink-soft); }
+.listahan > li + li { border-top: 1.5px solid var(--linya); }
+.row { appearance: none; border: 0; background: none; color: inherit; font: inherit; line-height: 1.25; text-align: left; width: 100%; min-height: 66px; padding: 9px 0; display: flex; align-items: center; gap: 12px; }
 button.row, label.row { cursor: pointer; }
+.row > span:not([class]) { flex: 1; min-width: 0; }
 .row b, .row small { display: block; }
 .row small { color: var(--ink-soft); }
 .row--danger { color: var(--pula); }
-.tala { font-weight: 700; font-size: 1.1875rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.row > .ip-ic { width: 16px; height: 16px; opacity: .45; }
+.tala { font: 400 1.625rem/1 var(--display); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .tala--out { color: var(--pula); }
+/* the same numbered coin as on the alkansya; a hole where money was taken out */
+.barya { flex: none; width: 48px; height: 48px; display: grid; place-items: center; padding-bottom: 2px; font: 700 .9375rem/1 var(--text); color: #4d2a00; background: url("pics/barya-1.webp") 50% / 100% 100%; }
+li:nth-child(3n + 2) .barya { background-image: url("pics/barya-3.webp"); }
+li:nth-child(3n) .barya { background-image: url("pics/barya-2.webp"); }
+.listahan li .barya--papel { background-image: url("pics/lilibuhin-1.webp"); color: var(--krema); }
+.listahan li .barya--wala { width: 40px; height: 40px; margin: 4px; padding: 0; background: var(--papel-dim); border-radius: 50%; box-shadow: inset 0 3px 3px -1px rgba(90, 50, 20, .35); color: var(--pula); font-size: 1.25rem; }
+/* settings: grouped rows, each marked in a place for a coin like the ones in the Listahan */
+.grupo { margin-top: 12px; padding: 0 14px; background: var(--krema); border-radius: 18px; }
+.grupo > li + li { border-top: 1.5px solid var(--linya); }
+.tile { flex: none; width: 40px; height: 40px; display: grid; place-items: center; background: var(--papel-dim); border-radius: 50%; box-shadow: inset 0 3px 3px -1px rgba(90, 50, 20, .35); }
+.tile .ip-ic { width: 21px; height: 21px; }
+.screen .banda + .grupo { margin-top: 12px; }
 .wala { padding: 24px 0; font-size: 1.1875rem; }
 label:has(> input[type=file]:focus-visible) { outline: 3px solid var(--ink); outline-offset: 3px; }
 
@@ -254,41 +307,46 @@ label:has(> input[type=file]:focus-visible) { outline: 3px solid var(--ink); out
 dialog { border: 0; padding: 0; background: none; color: inherit; max-width: none; max-height: none; }
 dialog::backdrop { background: rgba(29, 25, 27, .66); }
 .sheet { width: 100%; max-width: 480px; margin: auto auto 0; max-height: calc(100dvh - 40px); overflow-y: auto; overscroll-behavior: contain; }
-.ip-sheet { display: grid; gap: 22px; padding: 18px 16px calc(20px + env(safe-area-inset-bottom)); background: var(--papel); }
+.ip-sheet { display: grid; gap: 22px; padding: 22px 16px calc(20px + env(safe-area-inset-bottom)); background: var(--papel); border-radius: 22px 22px 0 0; }
 .ip-sheet header { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; }
-.ip-sheet header .ip-title { font-size: 2rem; }
+.ip-sheet header .ip-title { font-size: 2.5rem; }
 .ip-sheet header .ip-btn { margin-top: -4px; }
 .alert { width: calc(100% - 32px); max-width: 360px; margin: auto; }
-.ip-alert { display: grid; gap: 12px; padding: 22px 18px 10px; background: var(--papel); }
+.ip-alert { display: grid; gap: 12px; padding: 22px 18px 10px; background: var(--papel); border-radius: 22px; }
 .ip-alert .ip-btn--second { margin-top: 6px; }
 
 /* ---------- a short screen, like a phone browser with its bars showing: everything still fits above the thumb ---------- */
 @media (max-height: 769px) {
-  :root { --dock: calc(108px + env(safe-area-inset-bottom)); --taas: calc(252px + var(--wide) * .27 + env(safe-area-inset-top) + env(safe-area-inset-bottom)); }
-  .hulog { min-height: 58px; }
-  .ip-tab { min-height: 50px; }
+  :root { --dock: calc(118px + env(safe-area-inset-bottom)); --taas: calc(280px + var(--wide) * .27 + env(safe-area-inset-top) + env(safe-area-inset-bottom)); }
+  .hulog { min-height: 54px; margin: 8px 12px 6px; }
+  .hulog img { width: 42px; height: 42px; }
+  .ip-tab { min-height: 50px; gap: 2px; }
   .bahay .itaas { padding-top: 14px; }
   .bahay:not(.puno) .itaas .kalog { display: none; }
   .paa .kalog { display: block; margin-bottom: 8px; }
-  .pangalan { font-size: 1.4375rem; }
-  .bahay .halaga { font-size: min(3.5rem, calc((var(--wide) - 196px) / (var(--n) * .57))); }
-  .bahay .laman .halaga { grid-column: 1; grid-row: 1 / 4; }
-  .bahay .laman > :not(.halaga) { grid-column: 2 / 4; margin: 0; padding: 0; text-align: right; font-size: 1rem; line-height: 1.2; }
-  .target span { display: inline; font-size: 1rem; }
-  .bahay .laman .ip-btn { position: relative; min-height: 36px; }
-  .laman .ip-btn::after { content: ""; position: absolute; inset: -4px -13px -6px; }
+  .bahay .pangalan { font-size: 1.875rem; }
+  .bahay .halaga { font-size: min(4.5rem, calc((var(--wide) - 196px) / (var(--n) * .43))); }
+  .bahay .laman .halaga { grid-area: 1 / 1 / 4 / 2; margin: 0; }
+  .bahay .laman > :not(.halaga) { grid-area: 1 / 2; margin: 0; padding: 0; text-align: right; font-size: 1rem; line-height: 1.2; }
+  .bahay .laman > .target { grid-row: 2; }
+  .bahay .laman > .ip-btn { grid-row: 3; justify-self: end; }
+  .bahay .laman .ip-btn { position: relative; min-height: 34px; margin-top: 4px; padding: 4px 14px; }
+  .laman .ip-btn::after { content: ""; position: absolute; inset: -5px -13px -6px; }
   /* the first coin must be seen landing, so the tips wait under the pile */
   .bahay .alk__body { display: flex; flex-direction: column; }
   .note--tips { order: 1; }
   .paa { order: 2; }
   .note--tips ~ .mga-hulog { --note: 0px; }
-  .simula h1 { font-size: 5rem; }
+  .simula h1 { font-size: 6.5rem; }
   .simula p { margin-block: 10px 14px; font-size: 1.0625rem; }
 }
 
+@media (max-height: 659px) { :root { --min: 38px; } }
+
 /* ---------- motion ---------- */
 @media (prefers-reduced-motion: no-preference) {
-  .is-in { animation: pasok .45s .05s cubic-bezier(.5, 0, .9, .6) backwards; }
+  .is-in { animation: pasok .5s .05s cubic-bezier(.45, 0, .85, .6) backwards; }
+  .is-in--piso { animation: pasok .5s .05s cubic-bezier(.45, 0, .85, .6) backwards, ikot .5s .05s steps(11) backwards; }
   .is-next { animation: balik .5s .9s backwards cubic-bezier(.2, .8, .3, 1); }
   .is-waiting { animation: balik .55s .15s backwards cubic-bezier(.2, .8, .3, 1); }
   .is-fresh { animation: bagsak .5s .42s backwards cubic-bezier(.45, 0, .85, .55); }
@@ -298,8 +356,9 @@ dialog::backdrop { background: rgba(29, 25, 27, .66); }
 }
 @media (prefers-reduced-motion: reduce) { .is-in { display: none; } }
 @keyframes pasok { from { transform: none; } }
+@keyframes ikot { from { background-position-x: 0; } }
 @keyframes balik { from { transform: translate(70%, -60%); } }
-@keyframes bagsak { from { transform: translateY(calc(var(--up, 3) * -100% - 90px)); opacity: 0; } 8% { opacity: 1; } }
+@keyframes bagsak { from { transform: translateY(calc(var(--up, 3) * -100%)); opacity: 0; } 8% { opacity: 1; } }
 @keyframes siksik { 0%, 64%, 100% { transform: none; } 70%, 84% { transform: translateY(-5px) rotate(-1.4deg); } 77%, 91% { transform: none; } }
 @keyframes kalansing { from { transform: translateY(-70px) rotate(-200deg); } }
 @keyframes angat { from { transform: translateY(40px); opacity: 0; } }

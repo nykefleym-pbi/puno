@@ -14,7 +14,7 @@ export const APP = {
   heroAlt: 'Babaeng naghuhulog ng piso sa lata ng alkansya',
   lolaAlt: 'Lolang yakap ang puno niyang alkansya',
 }
-export const TABS = [['home', 'Alkansya'], ['tansan', 'Tansan'], ['history', 'Listahan'], ['settings', 'Settings']]
+export const TABS = [['home', 'Alkansya', 'alkansya'], ['tansan', 'Tansan', 'tansan'], ['history', 'Listahan', 'listahan'], ['settings', 'Settings', 'ayos']]
 
 // ---------- the four alkansyas ----------
 export const PICK = 'Pumili ng alkansya'
@@ -39,11 +39,11 @@ export const SETUP = {
   mixed: (c) => `Parang bunutan sa tindahan: ${peso(c.amount)} hanggang ${peso(Math.max(...c.circles.map((x) => x.amount)))}, hindi sunod-sunod.`,
   bill: 'Anong papel ang itatago mo?',
   start: 'Kailan ang simula?', startError: 'Pumili ng petsa mula ngayon.',
-  plan: 'Ang usapan', total: 'kapag napuno mo',
+  plan: 'Ang usapan',
   firstDrop: 'Unang hulog', lastDrop: 'Huling hulog', count: 'Ilang hulog', heaviest: 'Pinakamabigat', most: (s) => `Pinakamarami sa ${s}`,
   countOf: (n, often) => `${n}, ${often}`, countBoard: '100 numero, walang late', countBill: (a) => `100 piraso ng ${peso(a)}, tuwing may dumaan`,
   december: 'Disyembre ang pinakamabigat. Kasabay ng mga inaanak.',
-  go: 'Simulan na!',
+  go: 'Simulan na!', full: 'Kapag napuno mo',
 }
 export const STRETCH = { daily: '7 araw', weekly: '4 na linggo', biweekly: '4 na linggo', semi: 'isang buwan', monthly: 'isang buwan' }
 export const HOW_OFTEN = { daily: 'araw-araw', weekly: 'linggo-linggo', biweekly: 'kada 2 linggo', semi: 'tuwing 15 at katapusan', monthly: 'buwan-buwan' }
@@ -80,7 +80,7 @@ export const dropped = (a, n, row) => `${peso(a)}, pasok!${row > 2 && row % 5 ==
 // ---------- tansan, the badges: name, how to get it, and what is left when saving more brings it closer ----------
 export const TANSAN = {
   title: 'Tansan', line: 'Dati, pinupulot sa kalsada. Ngayon, sa ipon.', count: (n, all) => `${n} sa ${all} ang nakuha mo`,
-  fresh: (ids) => `Bagong tansan: ${ids.map((id) => BADGES[id].name).join(', ')}!`, next: (name) => `Susunod na tansan: ${name}`, got: 'Nakuha na', not: 'Hindi pa',
+  fresh: (ids) => `Bagong tansan: ${ids.map((id) => BADGES[id].name).join(', ')}!`, next: 'Susunod na tansan:', got: 'Nakuha na', not: 'Hindi pa',
   row: (n) => `${n} sunod`, rowLine: 'Walang laktaw. Tuloy lang!',
 }
 const drops = (n) => `${n} hulog na lang`, pesos = (a) => `${peso(a)} na lang`
@@ -137,11 +137,11 @@ export const TIPS = {
 export const LIST = {
   title: 'Listahan', line: 'Walang utang dito. Puro ipon.', saved: (a) => `${peso(a)} ang naipon`, empty: 'Wala pang laman. Buena mano na!',
   earlier: 'Mga dating alkansya', status: { finished: 'tapos na', stopped: 'nakapahinga' }, of: (a, goal) => `${peso(a)} sa ${peso(goal)}`,
-  resume: 'Ituloy ang hulog', busy: 'Para ituloy ito, ipahinga muna ang alkansya mo ngayon.', delete: 'Burahin ang challenge',
+  each: 'Naipon kada buwan', resume: 'Ituloy ang hulog', busy: 'Para ituloy ito, ipahinga muna ang alkansya mo ngayon.', delete: 'Burahin ang challenge',
 }
 export const SETTINGS = {
   title: 'Settings', stop: 'Ipahinga ang challenge', stopSub: 'Naka-save ang total at listahan', delete: 'Burahin ang challenge',
-  record: 'Ang record mo', backup: 'Mag-backup', backupSub: 'I-save ang record mo bilang file', lastBackup: (d) => `Huling backup: ${fullDay(d)}`, restore: 'Ibalik ang backup', restoreSub: 'Magbukas ng backup file',
+  record: 'Ang record mo', backup: 'Mag-backup', backupSub: 'Wala pang backup. I-save bilang file.', lastBackup: (d) => `Huling backup: ${fullDay(d)}`, restore: 'Ibalik ang backup', restoreSub: 'Magbukas ng backup file',
   note: 'Tagabilang lang si Puno. Nasa ’yo ang pera, at hindi lumalabas sa phone na ito ang record mo. Kapag na-clear ang browser o nawala ang phone, mawawala ang record kung walang backup.',
 }
 export const DONE = { finished: 'Tapos na ang challenge!', stopped: 'Nakapahinga na ang alkansya.', resumed: 'Balik-hulog na!', restored: 'Naibalik na ang backup.' }

@@ -1,13 +1,14 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
-import { fill, missed, streak, toISO, total } from './money.js'
-import { APP, BADGES, COMMON, DONE, KINDS, LIST, MOVE, REMIND, SETTINGS, TABS, TANSAN, TIPS, WARN, dropped } from './words.js'
+import { fill, filled, missed, streak, toISO, total } from './money.js'
+import { APP, BADGES, COMMON, DONE, HOME, KINDS, LIST, MOVE, REMIND, SETTINGS, TABS, TANSAN, TIPS, WARN, dropped } from './words.js'
+import { month, peso } from './format.js'
 import { HERO, LOLA, tansanPic } from './art.js'
 import { download, forget, load, parse, resume, save, shelve, start } from './store.js'
 import { freshTansan, nextTansan, tansan } from './tansan.js'
 import { Alert, Button, Icon, Note } from './ui.jsx'
 import { Pick, Setup } from './Setup.jsx'
 import { Amount, Drop, Home, Next } from './Home.jsx'
-import { Earlier, Entries, Entry, Money, Move, Reminder } from './Sheets.jsx'
+import { Earlier, Entries, Entry, Money, Move, Reminder, byMonth } from './Sheets.jsx'
 
 const listen = (event, target = window) => (run) => { target.addEventListener(event, run); return () => target.removeEventListener(event, run) }
 const onHash = listen('hashchange')
@@ -128,9 +129,9 @@ export default function App() {
 
 const Tabs = ({ tab }) => (
   <nav className="ip-tabs" aria-label="Menu">
-    {TABS.map(([id, label]) => (
+    {TABS.map(([id, label, icon]) => (
       <a key={id} className="ip-tab" href={`#${id}`} aria-current={tab === id ? 'page' : undefined} onClick={(e) => { e.preventDefault(); location.replace(`#${id}`) }}>
-        {label}
+        <Icon name={icon} />{label}
       </a>
     ))}
   </nav>
@@ -200,12 +201,29 @@ function Caps({ c, today, caps }) {
   )
 }
 
+// A stack of coins for each of the last months, tallest where the most went in.
+function Stacks({ c }) {
+  const months = byMonth(c).slice(0, 6).reverse().map(([key, list]) => [key, list.reduce((a, e) => a + (e.type === 'out' ? 0 : e.amount), 0)]).filter(([, sum]) => sum)
+  const most = Math.max(...months.map(([, sum]) => sum))
+  if (!months.length) return null
+  return (
+    <ul className="patong" aria-label={LIST.each}>
+      {months.map(([key, sum]) => (
+        <li key={key}>
+          <span aria-hidden="true">{Array.from({ length: Math.max(1, Math.round((sum / most) * 8)) }, (_, i) => <i key={i} />)}</span>
+          <b>{peso(sum)}</b><small>{month(key).slice(0, 3)}</small>
+        </li>
+      ))}
+    </ul>
+  )
+}
+
 const History = ({ c, past, onOpen }) => (
   <main className="screen">
     <h1 className="ip-title" tabIndex={-1}>{LIST.title}</h1>
     <p>{LIST.line}</p>
     {c && <section aria-label={c.name}>
-      <header className={`banda hugis kulay--${c.kind}`}><h2>{c.name}</h2><Amount n={total(c)} /></header>
+      <header className={`banda hugis kulay--${c.kind}`}><h2>{c.name}</h2><Amount n={total(c)} /><Stacks c={c} /></header>
       <Entries c={c} onPick={(id) => onOpen({ type: 'entry', id })} />
     </section>}
     {past.length > 0 && <section aria-label={LIST.earlier}>
@@ -223,13 +241,15 @@ const History = ({ c, past, onOpen }) => (
   </main>
 )
 
-const Row = ({ title, sub, danger, onClick }) => (
+const Row = ({ icon, title, sub, danger, onClick }) => (
   <li>
     <button type="button" className={`row ${danger ? 'row--danger' : ''}`} onClick={onClick}>
-      <span><b>{title}</b>{sub && <small>{sub}</small>}</span>{!danger && <Icon name="next" />}
+      <Tile icon={icon} /><span><b>{title}</b>{sub && <small>{sub}</small>}</span>{!danger && <Icon name="next" />}
     </button>
   </li>
 )
+
+const Tile = ({ icon }) => <span className="tile"><Icon name={icon} /></span>
 
 function Settings({ c, today, settings, onOpen, onBackUp, onRestore, onStop }) {
   const add = useAddToHome()
@@ -237,20 +257,20 @@ function Settings({ c, today, settings, onOpen, onBackUp, onRestore, onStop }) {
     <main className="screen">
       <h1 className="ip-title" tabIndex={-1}>{SETTINGS.title}</h1>
       {c && <section>
-        <h2 className="ip-title2">{c.name}</h2>
-        <ul className="listahan">
-          <Row title={REMIND.title} sub={REMIND.row} onClick={() => onOpen({ type: 'reminder' })} />
-          {missed(c, today).length > 0 && <Row title={MOVE.title} sub={MOVE.row} onClick={() => onOpen({ type: 'move' })} />}
-          <Row title={SETTINGS.stop} sub={SETTINGS.stopSub} onClick={onStop} />
-          <Row title={SETTINGS.delete} danger onClick={() => onOpen({ type: 'delete', id: c.id })} />
+        <header className={`banda hugis kulay--${c.kind}`}><h2>{c.name}</h2><p>{LIST.of(total(c), c.goal)}. {HOME.count(filled(c).size, c.circles.length)}.</p></header>
+        <ul className="grupo">
+          <Row icon="bell" title={REMIND.title} sub={REMIND.row} onClick={() => onOpen({ type: 'reminder' })} />
+          {missed(c, today).length > 0 && <Row icon="usog" title={MOVE.title} sub={MOVE.row} onClick={() => onOpen({ type: 'move' })} />}
+          <Row icon="pahinga" title={SETTINGS.stop} sub={SETTINGS.stopSub} onClick={onStop} />
+          <Row icon="bura" title={SETTINGS.delete} danger onClick={() => onOpen({ type: 'delete', id: c.id })} />
         </ul>
       </section>}
       <section>
         <h2 className="ip-title2">{SETTINGS.record}</h2>
-        <ul className="listahan">
-          <Row title={SETTINGS.backup} sub={settings.lastBackup ? SETTINGS.lastBackup(settings.lastBackup) : SETTINGS.backupSub} onClick={onBackUp} />
-          <li><FilePick className="row" onFile={onRestore}><span><b>{SETTINGS.restore}</b><small>{SETTINGS.restoreSub}</small></span><Icon name="next" /></FilePick></li>
-          {add && <Row title={TIPS.add} sub={TIPS.addRow} onClick={add} />}
+        <ul className="grupo">
+          <Row icon="save" title={SETTINGS.backup} sub={settings.lastBackup ? SETTINGS.lastBackup(settings.lastBackup) : SETTINGS.backupSub} onClick={onBackUp} />
+          <li><FilePick className="row" onFile={onRestore}><Tile icon="balik" /><span><b>{SETTINGS.restore}</b><small>{SETTINGS.restoreSub}</small></span><Icon name="next" /></FilePick></li>
+          {add && <Row icon="phone" title={TIPS.add} sub={TIPS.addRow} onClick={add} />}
         </ul>
       </section>
       {add === undefined && <p className="ip-note"><b>{TIPS.add}.</b> {BY_HAND}</p>}

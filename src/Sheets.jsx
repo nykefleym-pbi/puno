@@ -1,6 +1,6 @@
-import { useState } from 'react'
+import { Fragment, useState } from 'react'
 import { addMoney, dueOf, editEntry, endDate, missed, moveDates, removeEntry, total } from './money.js'
-import { fullDay, peso, readAmount } from './format.js'
+import { day, fullDay, month, peso, readAmount } from './format.js'
 import { ENTRY, LIST, MONEY, MOVE, REMIND, SETUP } from './words.js'
 import { googleLink, icsFile, schedule } from './calendar.js'
 import { download } from './store.js'
@@ -94,7 +94,7 @@ export function Reminder({ c, today, time, onTime, onClose }) {
 
 export function Earlier({ c, busy, onResume, onDelete, onClose }) {
   return (
-    <Sheet title={c.name} named onClose={onClose}>
+    <Sheet title={c.name} onClose={onClose}>
       <div><Amount n={total(c)} /><p>{LIST.of(total(c), c.goal)}, {LIST.status[c.status]}</p></div>
       <Entries c={c} />
       {c.status === 'stopped' && (busy ? <p className="ip-note">{LIST.busy}</p> : <Button wide onClick={onResume}>{LIST.resume}</Button>)}
@@ -103,22 +103,34 @@ export function Earlier({ c, busy, onResume, onDelete, onClose }) {
   )
 }
 
+// Money that went in, by month, newest month first.
+export const byMonth = (c) => {
+  const months = new Map()
+  for (const e of [...c.entries].sort((a, b) => b.date.localeCompare(a.date) || b.id - a.id)) {
+    const key = e.date.slice(0, 7)
+    if (!months.has(key)) months.set(key, [])
+    months.get(key).push(e)
+  }
+  return [...months]
+}
+
 export function Entries({ c, onPick }) {
-  const list = [...c.entries].sort((a, b) => b.date.localeCompare(a.date) || b.id - a.id)
-  if (!list.length) return <p className="wala">{LIST.empty}</p>
-  return (
-    <ul className="listahan">
-      {list.map((e) => {
-        const Row = onPick ? 'button' : 'div'
-        return (
+  const Row = onPick ? 'button' : 'div'
+  if (!c.entries.length) return <p className="wala">{LIST.empty}</p>
+  return byMonth(c).map(([key, list]) => (
+    <Fragment key={key}>
+      <h3 className="buwan">{month(key)}</h3>
+      <ul className="listahan">
+        {list.map((e) => (
           <li key={e.id}>
             <Row className="row" type={onPick && 'button'} onClick={onPick && (() => onPick(e.id))}>
-              <span><b>{ENTRY.title(c, e)}</b><small>{fullDay(e.date)}</small></span>
+              <span className={`barya ${e.type === 'out' ? 'barya--wala' : c.kind === 'bill' ? 'barya--papel' : ''}`} aria-hidden="true">{e.type === 'drop' ? e.n : e.type === 'out' ? '−' : '+'}</span>
+              <span><b>{ENTRY.title(c, e)}</b><small>{day(e.date)}</small></span>
               <span className={`tala ${e.type === 'out' ? 'tala--out' : ''}`}>{e.type === 'out' ? '−' : '+'}{peso(e.amount)}</span>
             </Row>
           </li>
-        )
-      })}
-    </ul>
-  )
+        ))}
+      </ul>
+    </Fragment>
+  ))
 }

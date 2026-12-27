@@ -18,7 +18,7 @@ export function Alkansya({ kind, waiting, coin = 0, opened, className = '', chil
       <div className="alk__top">
         <img src={(opened ? OPEN : TOP)[kind]} alt="" />
         <div className="alk__slot" aria-hidden="true">
-          {coin > 0 && <img key={coin} className="is-in" src={kind === 'bill' ? PAPEL : PISO} alt="" />}
+          {coin > 0 && (kind === 'bill' ? <img key={coin} className="is-in" src={PAPEL} alt="" /> : <span key={coin} className="is-in is-in--piso" />)}
           {waiting && <img key={`w${coin}`} className={`kamay ${coin ? 'is-next' : 'is-waiting'}`} src={HAND[kind]} alt="" />}
         </div>
       </div>
@@ -33,7 +33,7 @@ export const Amount = ({ n, className = '' }) => { const text = peso(n); return 
 // What to aim for: the next badge and how little is left.
 export const Next = ({ t }) => (
   <a className="susunod" href="#tansan">
-    <img src={tansanPic(t.id)} alt="" /><span><b>{TANSAN.next(BADGES[t.id].name)}</b>{BADGES[t.id].left(t.left)}</span>
+    <img src={tansanPic(t.id)} alt="" /><span>{TANSAN.next} <b>{BADGES[t.id].name}</b> {BADGES[t.id].left(t.left)}</span>
   </a>
 )
 
@@ -59,7 +59,7 @@ export function Home({ c, today, tips, coin, goal, onFill, onOpen, onFinish }) {
           <Amount n={saved} />
           <p className="target"><span>{HOME.goal}</span> {peso(c.goal)}</p>
           <p>{HOME.left(c.goal - saved)}</p>
-          <Button look="quiet" small onClick={() => onOpen({ type: 'money' })}>{HOME.more}</Button>
+          <Button look="pill" onClick={() => onOpen({ type: 'money' })}>{HOME.more}</Button>
           <progress className="ip-sr" aria-label={HOME.meter} max="100" value={Math.floor(percent)} />
         </section>
         {board && <div className="sabi">
@@ -92,7 +92,8 @@ export function Drop({ c, today, onFill }) {
   const when = !due ? HOME.bill : due === today ? HOME.today : HOME.on(due)
   return (
     <button type="button" className="hulog" onClick={() => onFill(next.n)}>
-      <b>{(due ? HOME.drop : HOME.hide)(next.amount)}</b> <small>{unitOf(c)} {next.n}, {when}</small>
+      <img src={c.kind === 'bill' ? PAPEL : PISO} alt="" />
+      <span><b>{(due ? HOME.drop : HOME.hide)(next.amount)}</b> <small>{unitOf(c)} {next.n}, {when}</small></span>
     </button>
   )
 }
@@ -188,7 +189,7 @@ function Full({ c, onFinish, onOpen }) {
         <ul className={`tumpok ${c.kind === 'bill' ? 'tumpok--papel' : ''}`} style={shape(lay)} aria-hidden="true">
           {lay.spots.map((_, i) => <li key={i} style={place(lay, i)}><span className="is-done" /></li>)}
         </ul>
-        <div className="paa"><Button look="quiet" small onClick={() => onOpen({ type: 'money' })}>{HOME.more}</Button></div>
+        <div className="paa"><Button look="pill" onClick={() => onOpen({ type: 'money' })}>{HOME.more}</Button></div>
       </Alkansya>
     </main>
   )
