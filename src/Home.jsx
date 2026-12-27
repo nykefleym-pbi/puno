@@ -145,7 +145,7 @@ function Tracker({ c, today, coin, onFill, onOpen }) {
         {cells.map((x, i) => (
           <li key={x.n} style={lay && place(lay, i)}>
             <button type="button" className={state(x)} aria-label={describe(x)}
-              onClick={() => (done.has(x.n) ? onOpen({ type: 'entry', id: c.entries.find((e) => e.type === 'drop' && e.n === x.n).id }) : onFill(x.n))}>{x.n}</button>
+              onClick={() => (done.has(x.n) ? onOpen({ type: 'entry', id: c.entries.find((e) => e.type === 'drop' && e.n === x.n).id }) : onFill(x.n))}><b>{x.n}</b></button>
           </li>
         ))}
       </ul>
