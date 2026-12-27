@@ -143,7 +143,7 @@ small { font-size: .9375rem; }
 .ip-tab[aria-current=page] { color: var(--ink); font-weight: 700; }
 .ip-tab[aria-current=page]::before { content: ""; position: absolute; top: 0; width: 44px; height: 5px; background: var(--ink); }
 /* at the top, so it never covers the coin that just landed */
-.ip-toast { position: fixed; inset: 0 0 auto; max-width: 480px; margin: 0 auto; display: flex; align-items: center; gap: 16px; padding: calc(6px + env(safe-area-inset-top)) 16px 6px; min-height: 60px; background: var(--ink); color: var(--krema); line-height: 1.25; }
+.ip-toast { position: fixed; inset: 0 0 auto; max-width: 480px; margin: 0 auto; display: flex; align-items: center; gap: 16px; padding: calc(4px + env(safe-area-inset-top)) 16px 4px; min-height: 52px; background: var(--ink); color: var(--krema); line-height: 1.25; }
 .ip-toast span { flex: 1; }
 
 /* ---------- full, then opened ---------- */
@@ -279,6 +279,6 @@ dialog::backdrop { background: rgba(29, 25, 27, .66); }
 @media (prefers-reduced-motion: reduce) { .is-in { display: none; } }
 @keyframes pasok { from { transform: none; } }
 @keyframes balik { from { transform: translate(70%, -60%); } }
-@keyframes bagsak { from { transform: translateY(calc(var(--up, 3) * -100% - 90px)); } }
+@keyframes bagsak { from { transform: translateY(calc(var(--up, 3) * -100% - 90px)); opacity: 0; } 8% { opacity: 1; } }
 @keyframes siksik { 0%, 64%, 100% { transform: none; } 70%, 84% { transform: translateY(-5px) rotate(-1.4deg); } 77%, 91% { transform: none; } }
 @keyframes angat { from { transform: translateY(40px); opacity: 0; } }
