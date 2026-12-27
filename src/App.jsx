@@ -163,7 +163,7 @@ function Tips({ onRemind, onDone }) {
   const add = useAddToHome()
   return (
     <Note kind="tips" title={TIPS.title}>
-      <p>{add === null ? TIPS.remindOnly : TIPS.both}{add === undefined && ` ${BY_HAND}`}</p>
+      <p>{add === null ? TIPS.remindOnly : TIPS.both}{add === undefined && ` ${TIPS.how}`}</p>
       <div className="note__acts">
         <Button look="quiet" small onClick={onRemind}>{TIPS.remind}</Button>
         {add && <Button look="quiet" small onClick={add}>{TIPS.add}</Button>}

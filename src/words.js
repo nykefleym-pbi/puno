@@ -103,7 +103,7 @@ export const REMIND = {
   event: (c) => `Hulog para sa ${c.name}`, details: (url) => `Ilagay sa alkansya, bangko o e-wallet, tapos i-tap ang Ihulog sa Puno: ${url}`,
 }
 export const TIPS = {
-  title: 'Para hindi makalimutan', both: 'Magpalagay ng paalala, at itabi si Puno sa home screen.', remindOnly: 'Magpalagay ng paalala para sa susunod na hulog.',
+  title: 'Para hindi makalimutan', both: 'Magpalagay ng paalala, at itabi si Puno sa home screen.', how: 'Nasa Settings kung paano.', remindOnly: 'Magpalagay ng paalala para sa susunod na hulog.',
   remind: 'Maglagay ng paalala', add: 'Ilagay sa home screen', hide: 'Itago ito',
   iphone: 'Sa Safari, i-tap ang Share, tapos Add to Home Screen.', android: 'Sa menu ng browser, i-tap ang Add to home screen o Install app.', addRow: 'Bubukas na parang app, kahit walang signal',
 }

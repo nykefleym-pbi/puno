@@ -95,7 +95,7 @@ small { font-size: .9375rem; }
 
 /* Money piles up from the bottom. Every coin gets the same light, so a dropped one looks dropped anywhere in the pile. */
 /* It shrinks to stay above the thumb, down to coins that are still easy to tap. */
-.tumpok { position: relative; margin: 0 auto 10px; width: min(100% - 22px, max(41px * var(--across), (100svh - var(--taas) - var(--pager, 0px) - var(--note, 0px)) * var(--across) / var(--high))); }
+.tumpok { position: relative; margin: 0 auto 10px; width: min(100% - 22px, max(var(--min, 41px) * var(--across), (100svh - var(--taas) - var(--pager, 0px) - var(--note, 0px)) * var(--across) / var(--high))); }
 .tumpok li { position: absolute; width: var(--w); aspect-ratio: 1; }
 .tumpok button, .tumpok span, .tabla button { appearance: none; position: relative; border: 0; padding: 0; width: 100%; height: 100%; display: grid; place-items: center; cursor: pointer; font: 700 calc(6.6rem / var(--across)) / 1 var(--text); color: var(--krema); background: none; }
 .tumpok b, .tabla b { position: relative; }
@@ -117,7 +117,8 @@ small { font-size: .9375rem; }
 .tabla .is-done::before { border-radius: 50%; background: linear-gradient(118deg, var(--dilaw) 64%, #f3a80c 64.6%); }
 .pager ~ .tumpok { --pager: 56px; }
 .note ~ .mga-hulog { --note: 122px; }
-.note--tips ~ .mga-hulog, .note:has(.ip-btn--wide) ~ .mga-hulog { --note: 164px; }
+.note:has(.ip-btn--wide) ~ .mga-hulog { --note: 164px; }
+.note--tips ~ .mga-hulog { --note: 142px; --min: 36px; }
 .pager { position: relative; z-index: 2; display: grid; grid-template-columns: 44px 1fr 44px; align-items: center; margin: -8px 6px 0; text-align: center; font-weight: 700; }
 
 /* a slip of paper: something to know or decide */
@@ -208,6 +209,9 @@ input[type=date], input[type=time] { appearance: none; -webkit-appearance: none;
 .screen { padding: calc(26px + env(safe-area-inset-top)) 16px calc(var(--dock) + 32px); }
 .screen > p { margin-top: 6px; }
 .screen > section { margin-top: 28px; }
+.screen > section > h2 { font-size: 1.3125rem; }
+.listahan + .ip-note { margin-top: 18px; }
+.ip-note + .ip-note { margin-top: 10px; }
 .banda { appearance: none; border: 0; font: inherit; line-height: 1.25; text-align: left; margin: 0 -16px; padding: 18px 16px 16px; }
 .banda h2, .banda b { font: 700 1.3125rem/1.2 var(--text); overflow-wrap: anywhere; }
 .banda .halaga { margin: 6px 0 0 -3px; }
@@ -251,6 +255,11 @@ dialog::backdrop { background: rgba(29, 25, 27, .66); }
   .bahay .laman > :not(.halaga) { grid-column: 2 / 4; margin: 0; padding: 0; text-align: right; font-size: 1rem; line-height: 1.2; }
   .target span { display: inline; font-size: 1rem; }
   .bahay .laman .ip-btn { min-height: 36px; }
+  /* the first coin must be seen landing, so the tips wait under the pile */
+  .bahay .alk__body { display: flex; flex-direction: column; }
+  .note--tips { order: 1; }
+  .paa { order: 2; }
+  .note--tips ~ .mga-hulog { --note: 0px; }
   .simula h1 { font-size: 5rem; }
   .simula p { margin-block: 10px 14px; font-size: 1.0625rem; }
 }
