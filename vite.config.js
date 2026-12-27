@@ -30,6 +30,5 @@ self.addEventListener('fetch', (e) => {
 
 export default defineConfig({
   plugins: [react(), offline()],
-  build: { rollupOptions: { input: ['index.html', 'check/index.html', 'check/frame.html'] } }, // the check page is for the branch only
   test: { environment: 'jsdom', setupFiles: './src/test-setup.js' },
 })
