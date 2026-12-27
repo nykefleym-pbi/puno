@@ -29,16 +29,19 @@ export function dateAt(freq, start, k) {
 
 const sum = (amounts) => Math.round(amounts.reduce((a, b) => a + b * 100, 0)) / 100
 
-export function makeChallenge({ name, kind, freq, amount, bigFirst, start }, id = Date.now()) {
+// order: small first, big first, or mix. A mix deals every step out once, in the order of the luck numbers.
+export function makeChallenge({ name, kind, freq, amount, order = 'small', luck, start }, id = Date.now()) {
   const dated = kind === 'same' || kind === 'growing'
   const count = dated ? COUNT[freq] : 100
+  const steps = Array.from({ length: count }, (_, i) => (order === 'big' ? count - i : i + 1))
+  if (order === 'mix') steps.sort((a, b) => luck[a - 1] - luck[b - 1])
   const circles = Array.from({ length: count }, (_, i) => ({
     n: i + 1,
-    amount: { same: amount, bill: amount, board: i + 1, growing: sum([amount * (bigFirst ? count - i : i + 1)]) }[kind],
+    amount: { same: amount, bill: amount, board: i + 1, growing: sum([amount * steps[i]]) }[kind],
     slot: dated ? i : null,
   }))
   return {
-    id, name, kind, freq, amount: kind === 'board' ? null : amount, bigFirst: !!bigFirst, start,
+    id, name, kind, freq, amount: kind === 'board' ? null : amount, order, start,
     goal: sum(circles.map((c) => c.amount)), status: 'active', circles, entries: [],
   }
 }

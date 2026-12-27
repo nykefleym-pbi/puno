@@ -104,13 +104,34 @@ test('extra, too much out, and money out', async () => {
   expect(screen.getByText('−₱100.50')).toBeTruthy()
 })
 
+test('the 365-day challenge in a mixed order keeps its amounts', async () => {
+  const next = () => screen.getByRole('button', { name: /^Ihulog ang ₱/ }).textContent
+  await go('growing')
+  await user.click(screen.getByLabelText('Daily'))
+  await user.click(screen.getByLabelText('Halo-halo'))
+  expect(screen.getByText(/₱1 hanggang ₱365, hindi sunod-sunod/)).toBeTruthy()
+  await tap('Simulan na!')
+  await go('')
+  const amount = next()
+  expect(amount).toContain('Day 1, ngayon')
+  await open() // the record is read back and checked
+  expect(next()).toBe(amount)
+  expect(screen.getByText('0 sa 365 hulog')).toBeTruthy()
+  await drop()
+  expect(screen.getByText('1 sa 365 hulog')).toBeTruthy()
+})
+
 test('every challenge starts with the plan’s numbers', async () => {
   const plan = () => screen.getByRole('region', { name: 'Ang usapan' }).textContent
   await go('growing')
   expect(plan()).toContain('₱27,560')
   expect(plan()).toContain('₱4,040, Sat, Dec 4 hanggang Sat, Dec 25')
-  await user.click(screen.getByLabelText('Malaki muna'))
+  await user.click(screen.getByLabelText('Malaki'))
   expect(plan()).toContain('₱4,040, Sat, Jan 2 hanggang Sat, Jan 23')
+  expect(screen.getByText('Week 1: ₱1,040. Week 52: ₱20.')).toBeTruthy()
+  await user.click(screen.getByLabelText('Daily'))
+  expect(plan()).toContain('₱66,795')
+  expect(screen.getByText('Day 1: ₱365. Day 365: ₱1.')).toBeTruthy()
   await go('same')
   expect(plan()).toContain('₱7,300')
   await user.click(screen.getByLabelText(/Bi-weekly/))

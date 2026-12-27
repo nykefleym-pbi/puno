@@ -21,25 +21,29 @@ export const Pick = () => (
   </main>
 )
 
-const ALLOWED = { same: ['daily', 'weekly', 'biweekly', 'monthly'], growing: ['weekly', 'biweekly', 'monthly'], board: ['daily', 'weekly'] }
+const ALLOWED = { same: ['daily', 'weekly', 'biweekly', 'monthly'], growing: ['daily', 'weekly', 'biweekly', 'monthly'], board: ['daily', 'weekly'] }
 const QUICK = { same: [20, 50, 100, 500], growing: [10, 20, 50, 100], bill: [20, 50, 100] }
+const QUICK_DAILY = [1, 2, 5, 10] // 365 steps add up fast: ₱1 already makes ₱66,795
 
 export function Setup({ kind, today, onStart }) {
   const [name, setName] = useState('')
   const [often, setOften] = useState(kind === 'same' ? 'daily' : 'weekly')
   const [payday, setPayday] = useState('semi')
-  const [text, setText] = useState(kind === 'bill' ? '50' : '20')
-  const [bigFirst, setBigFirst] = useState(false)
+  const [typed, setText] = useState(null)
+  const [order, setOrder] = useState('small')
+  const [luck] = useState(() => Array.from({ length: 365 }, Math.random)) // drawn once, so the plan holds still while they type
   const [start, setStart] = useState(today)
 
   const freq = often === 'biweekly' ? payday : often
+  const daily365 = kind === 'growing' && often === 'daily'
+  const text = typed ?? (daily365 ? '1' : kind === 'bill' ? '50' : '20')
   const amount = readAmount(text)
   const dated = kind === 'same' || kind === 'growing'
   const amountError = kind === 'board' || amount ? null : SETUP.amountError
   const startError = start >= today ? null : SETUP.startError
   const ok = !amountError && !startError
-  const plan = ok && makeChallenge({ name: name.trim() || SETUP.noName, kind, freq, amount, bigFirst, start })
-  const quick = QUICK[kind] && <Coins label={kind === 'bill' ? SETUP.bill : SETUP.quick} value={amount} onPick={(v) => setText(String(v))} options={QUICK[kind].map((v) => [v, peso(v)])} />
+  const plan = ok && makeChallenge({ name: name.trim() || SETUP.noName, kind, freq, amount, order, luck, start })
+  const quick = QUICK[kind] && <Coins label={kind === 'bill' ? SETUP.bill : SETUP.quick} value={amount} onPick={(v) => setText(String(v))} options={(daily365 ? QUICK_DAILY : QUICK[kind]).map((v) => [v, peso(v)])} />
 
   return (
     <main className={`setup kulay--${kind}`}>
@@ -52,10 +56,10 @@ export function Setup({ kind, today, onStart }) {
       <form noValidate onSubmit={(e) => { e.preventDefault(); if (ok) onStart(plan) }}>
         <div className="form">
           <Field label={SETUP.name} placeholder={SETUP.namePlaceholder} maxLength={40} value={name} onChange={(e) => setName(e.target.value)} />
-          {ALLOWED[kind] && <Choice label={SETUP.often} hint={SETUP[often][1]} value={often} onPick={setOften} options={ALLOWED[kind].map((v) => [v, SETUP[v][0]])} />}
+          {ALLOWED[kind] && <Choice label={SETUP.often} hint={daily365 ? SETUP.daily365 : SETUP[often][1]} value={often} onPick={setOften} options={ALLOWED[kind].map((v) => [v, SETUP[v][0]])} />}
           {often === 'biweekly' && <Choice label={SETUP.payday} value={payday} onPick={setPayday} options={[['semi', SETUP.semi], ['biweekly', SETUP.every2]]} />}
-          {dated && <Field peso label={kind === 'same' ? SETUP.amount : SETUP.first} hint={kind === 'growing' ? SETUP.firstHint : undefined} value={text} onChange={(e) => setText(e.target.value)} error={amountError}>{quick}</Field>}
-          {kind === 'growing' && <Choice label={SETUP.end} value={bigFirst} onPick={setBigFirst} options={[[false, SETUP.small], [true, SETUP.big]]} />}
+          {dated && <Field peso label={kind === 'same' ? SETUP.amount : SETUP.least} hint={kind === 'growing' ? SETUP.leastHint : undefined} value={text} onChange={(e) => setText(e.target.value)} error={amountError}>{quick}</Field>}
+          {kind === 'growing' && <Choice label={SETUP.order} hint={plan && (order === 'mix' ? SETUP.mixed : SETUP.ends)(plan)} value={order} onPick={setOrder} options={['small', 'big', 'mix'].map((v) => [v, SETUP[v]])} />}
           {kind === 'bill' && <div><p className="ip-label" aria-hidden="true">{SETUP.bill}</p>{quick}</div>}
           {dated && <Field label={SETUP.start} type="date" min={today} value={start} onChange={(e) => setStart(e.target.value)} error={startError} />}
         </div>
