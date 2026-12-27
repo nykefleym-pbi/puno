@@ -6,7 +6,7 @@ import { BASE, CROSS, MID, OPEN, PAPEL, PISO, SHADE, SLOT, TOP, WHOLE } from './
 import { Button, Icon, Note, Tape } from './ui.jsx'
 
 const Money = ({ kind, amount, className = '' }) => (kind === 'bill'
-  ? <span className={`papel ${className}`}><img src={PAPEL} alt="" /><b>{peso(amount)}</b></span>
+  ? <span className={`papel ${className}`} aria-hidden="true"><img src={PAPEL} alt="" /><b>{peso(amount)}</b></span>
   : <img className={`piso ${className}`} src={PISO} alt="" />)
 
 // The alkansya itself. Whatever goes inside is printed on its wrapper, however long that gets.
