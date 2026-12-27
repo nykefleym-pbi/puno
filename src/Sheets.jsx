@@ -10,12 +10,14 @@ import { Amount } from './Home.jsx'
 export function Money({ c, today, onChange, onClose }) {
   const [type, setType] = useState('extra')
   const [text, setText] = useState('')
+  const [note, setNote] = useState(null)
   const [error, setError] = useState(null)
   const amount = readAmount(text)
   const save = () => {
     if (!amount) return setError(SETUP.amountError)
     if (type === 'out' && amount > total(c)) return setError(MONEY.tooMuch(total(c)))
-    onChange(addMoney(c, type, amount, today), (type === 'out' ? MONEY.outDone : MONEY.extraDone)(amount))
+    if (type === 'out') onChange(addMoney(c, type, amount, today), MONEY.outDone(amount))
+    else onChange(addMoney(c, type, amount, today, note), MONEY.extraDone(amount, note))
   }
   const pick = (set) => (v) => { set(v); setError(null) }
   return (
@@ -24,6 +26,12 @@ export function Money({ c, today, onChange, onClose }) {
       <Field peso label={MONEY.amount} value={text} onChange={(e) => pick(setText)(e.target.value)} error={error} hint={type === 'extra' ? MONEY.extraHint : MONEY.outHint}>
         <Coins label={SETUP.quick} value={amount} onPick={(v) => pick(setText)(String(v))} options={[20, 50, 100, 500].map((v) => [v, peso(v)])} />
       </Field>
+      {type === 'extra' && <div>
+        <p className="ip-label" aria-hidden="true">{MONEY.from}</p>
+        <div className="tipid" role="group" aria-label={MONEY.from}>
+          {MONEY.skipped.map((v) => <button key={v} type="button" aria-pressed={v === note} onClick={() => setNote(v === note ? null : v)}>{v}</button>)}
+        </div>
+      </div>}
     </Sheet>
   )
 }

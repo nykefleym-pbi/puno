@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
-import { dueOf, endDate, filled, isFull, missed, openCount, target, total } from './money.js'
+import { dueOf, endDate, filled, isFull, missed, openCount, streak, target, total } from './money.js'
 import { peso } from './format.js'
-import { FULL, HOME, HOW_OFTEN, KINDS, MOVE, shake, unitOf } from './words.js'
-import { HAND, OPEN, PAPEL, PISO, TOP } from './art.js'
+import { BADGES, FULL, HOME, HOW_OFTEN, KINDS, MOVE, TANSAN, shake, unitOf } from './words.js'
+import { HAND, OPEN, PAPEL, PISO, TOP, tansanPic } from './art.js'
 import { Button, Icon, Note } from './ui.jsx'
 
 // The alkansya itself: a top with its slot, over a body that is as tall as what is printed on it.
@@ -30,7 +30,14 @@ export function Alkansya({ kind, waiting, coin = 0, opened, className = '', chil
 // Long amounts get smaller type, so they stay on one line.
 export const Amount = ({ n, className = '' }) => { const text = peso(n); return <span className={`halaga ${className}`} style={{ '--n': text.length }}>{text}</span> }
 
-export function Home({ c, today, tips, coin, onFill, onOpen, onFinish }) {
+// What to aim for: the next badge and how little is left.
+export const Next = ({ t }) => (
+  <a className="susunod" href="#tansan">
+    <img src={tansanPic(t.id)} alt="" /><span><b>{TANSAN.next(BADGES[t.id].name)}</b>{BADGES[t.id].left(t.left)}</span>
+  </a>
+)
+
+export function Home({ c, today, tips, coin, goal, onFill, onOpen, onFinish }) {
   if (isFull(c)) return <Full c={c} onFinish={onFinish} onOpen={onOpen} />
   const saved = total(c)
   const percent = Math.min(100, (saved / c.goal) * 100)
@@ -39,11 +46,13 @@ export function Home({ c, today, tips, coin, onFill, onOpen, onFinish }) {
   const picks = c.entries.filter((e) => e.type === 'drop' && e.date === today)
   const waiting = board ? !picks.length : !!next && (next.slot === null || dueOf(c, next) <= today)
   const joke = missed(c, today).length ? null : shake(percent, c.kind) // the note about missed drops brings its own
+  const row = next && next.slot !== null && !waiting ? streak(c, today) : 0 // once today's drop is in
+  const kalog = joke && <p className="kalog">{row > 2 ? HOME.rest(row, dueOf(c, next)) : joke}</p>
   return (
     <main className={`bahay kulay--${c.kind}`}>
       <div className="itaas">
         <h1 className="pangalan" tabIndex={-1}>{c.name}</h1>
-        {joke && <p className="kalog">{joke}</p>}
+        {kalog}
       </div>
       <Alkansya kind={c.kind} waiting={waiting} coin={coin}>
         <section className="laman" aria-label={HOME.region}>
@@ -65,9 +74,10 @@ export function Home({ c, today, tips, coin, onFill, onOpen, onFinish }) {
         {tips}
         <Tracker c={c} today={today} coin={coin} onFill={onFill} onOpen={onOpen} />
         <div className="paa">
-          {joke && <p className="kalog">{joke}</p>}
+          {kalog}
           <p><b>{HOME.count(filled(c).size, c.circles.length)}</b>, {c.kind === 'bill' ? HOME.each(c.amount) : board ? HOME.board : HOW_OFTEN[c.freq]}.</p>
           <p>{HOME.hint}</p>
+          {goal && <Next t={goal} />}
         </div>
       </Alkansya>
     </main>

@@ -4,6 +4,7 @@ An ipon challenge tracker for the phone. It only keeps count: the money stays wi
 
 - `npm run dev` runs it on your computer, `npm test` runs the checks, `npm run build` does both checks and build.
 - `src/money.js` holds every rule about amounts and dates, with its tests beside it.
+- `src/tansan.js` works out the badges from the record. Nothing about them is saved. Their names are in `src/words.js`, their pictures are `src/pics/tansan-*`.
 - `src/store.js` saves, checks, backs up and restores the record.
 - `src/calendar.js` makes the reminder event.
 - `src/words.js` holds every caption in the app. Change the wording there.

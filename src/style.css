@@ -122,6 +122,20 @@ small { font-size: .9375rem; }
 .note--tips ~ .mga-hulog { --note: 148px; --min: 36px; }
 .pager { position: relative; z-index: 2; display: grid; grid-template-columns: 44px 1fr 44px; align-items: center; margin: -8px 6px 0; text-align: center; font-weight: 700; }
 
+/* ---------- tansan: the badges ---------- */
+.susunod { display: flex; align-items: center; gap: 12px; min-height: 64px; margin-top: 10px; color: inherit; text-decoration: none; line-height: 1.25; }
+.susunod img { width: 56px; flex: none; }
+.susunod b { display: block; }
+.banda .susunod { margin-top: 0; }
+.banda .halaga ~ p { margin: 2px 0 14px; }
+.tansan { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px 12px; margin-top: 16px; text-align: center; line-height: 1.2; }
+.tansan img { width: min(100%, 104px); margin: 0 auto 8px; }
+.tansan b { display: block; }
+.tansan small { display: block; margin-top: 3px; color: var(--ink-soft); }
+.tipid { display: flex; flex-wrap: wrap; gap: 8px; padding-top: 8px; }
+.tipid button { appearance: none; border: 0; cursor: pointer; min-height: 48px; padding: 0 14px; font: 600 1.0625rem/1.2 var(--text); color: var(--ink); background: var(--papel-dim); }
+.tipid button[aria-pressed=true] { background: var(--ink); color: var(--krema); }
+
 /* a slip of paper: something to know or decide */
 .note { margin: 0 13px 14px; padding: 13px 14px 6px; background: var(--krema); color: var(--ink); line-height: 1.3; border-radius: 2px; }
 .note > b { display: block; font-size: 1.125rem; }
@@ -145,6 +159,9 @@ small { font-size: .9375rem; }
 /* at the top, so it never covers the coin that just landed */
 .ip-toast { position: fixed; inset: 0 0 auto; max-width: 480px; margin: 0 auto; display: flex; align-items: center; gap: 16px; padding: calc(4px + env(safe-area-inset-top)) 16px 4px; min-height: 52px; background: var(--ink); color: var(--krema); line-height: 1.25; }
 .ip-toast span { flex: 1; }
+
+.ip-toast b { display: block; }
+.ip-toast img { width: 48px; margin: 4px 0; }
 
 /* ---------- full, then opened ---------- */
 .puno { min-height: 100dvh; }
@@ -275,6 +292,7 @@ dialog::backdrop { background: rgba(29, 25, 27, .66); }
   .is-next { animation: balik .5s .9s backwards cubic-bezier(.2, .8, .3, 1); }
   .is-waiting { animation: balik .55s .15s backwards cubic-bezier(.2, .8, .3, 1); }
   .is-fresh { animation: bagsak .5s .42s backwards cubic-bezier(.45, 0, .85, .55); }
+  .ip-toast img { animation: kalansing .6s cubic-bezier(.3, 1.5, .5, 1) backwards; }
   .siksik .alk__top > img { animation: siksik 1.8s infinite ease-in-out; transform-origin: 30% 90%; }
   .sheet[open] { animation: angat .2s ease-out; }
 }
@@ -283,4 +301,5 @@ dialog::backdrop { background: rgba(29, 25, 27, .66); }
 @keyframes balik { from { transform: translate(70%, -60%); } }
 @keyframes bagsak { from { transform: translateY(calc(var(--up, 3) * -100% - 90px)); opacity: 0; } 8% { opacity: 1; } }
 @keyframes siksik { 0%, 64%, 100% { transform: none; } 70%, 84% { transform: translateY(-5px) rotate(-1.4deg); } 77%, 91% { transform: none; } }
+@keyframes kalansing { from { transform: translateY(-70px) rotate(-200deg); } }
 @keyframes angat { from { transform: translateY(40px); opacity: 0; } }

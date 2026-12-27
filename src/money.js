@@ -53,17 +53,38 @@ export const dueOf = (c, circle) => (circle.slot === null ? null : dateAt(c.freq
 export const endDate = (c) => (c.circles[0].slot === null ? null : dateAt(c.freq, c.start, Math.max(...c.circles.map((x) => x.slot))))
 
 // Once the jar has been full it stays full, so spending the money afterwards doesn't undo the win.
-export function isFull(c) {
-  let run = 0
-  return c.entries.some((e) => (run = sum([run, signed(e)])) >= c.goal)
+export function peak(c) {
+  let run = 0, top = 0
+  for (const e of c.entries) top = Math.max(top, run = sum([run, signed(e)]))
+  return top
 }
+export const isFull = (c) => peak(c) >= c.goal
 
+const inOrder = (circles) => [...circles].sort((a, b) => a.slot - b.slot || a.n - b.n)
 const openCircles = (c) => {
   const done = filled(c)
-  return c.circles.filter((x) => !done.has(x.n)).sort((a, b) => a.slot - b.slot || a.n - b.n)
+  return inOrder(c.circles.filter((x) => !done.has(x.n)))
 }
 export const openCount = (c) => openCircles(c).length
 export const missed = (c, today) => openCircles(c).filter((x) => x.slot !== null && dueOf(c, x) < today)
+
+// Drops in a row with none left open. A late one counts once it is in, so catching up mends the row.
+// Where nothing has a date, nothing can be skipped, and every drop counts.
+export function streak(c, today) {
+  const done = filled(c)
+  const line = inOrder(c.circles)
+  if (line[0].slot === null) return done.size
+  const open = line.findIndex((x) => !done.has(x.n) && dueOf(c, x) >= today)
+  const past = open < 0 ? line : line.slice(0, open)
+  return past.length - 1 - past.findLastIndex((x) => !done.has(x.n))
+}
+export function longest(c) {
+  const done = filled(c)
+  if (c.circles[0].slot === null) return done.size
+  let run = 0, best = 0
+  for (const x of inOrder(c.circles)) best = Math.max(best, run = done.has(x.n) ? run + 1 : 0)
+  return best
+}
 
 // The circle the main button fills: due today or next, then whatever is still open from before.
 export function target(c, today) {
@@ -84,8 +105,8 @@ export function fill(c, n, date) {
   if (!circle || filled(c).has(n)) return c
   return withEntries(c, [...c.entries, { id: nextId(c), date, type: 'drop', amount: circle.amount, n }])
 }
-export const addMoney = (c, type, amount, date) =>
-  withEntries(c, [...c.entries, { id: nextId(c), date, type, amount, n: null }])
+export const addMoney = (c, type, amount, date, note) =>
+  withEntries(c, [...c.entries, { id: nextId(c), date, type, amount, n: null, ...(note && { note }) }])
 export const editEntry = (c, id, change) =>
   withEntries(c, c.entries.map((e) => (e.id === id ? { ...e, ...change } : e)))
 export const removeEntry = (c, id) => withEntries(c, c.entries.filter((e) => e.id !== id))

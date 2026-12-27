@@ -20,7 +20,7 @@ function isChallenge(c) {
   return (
     c.circles.every((x) => x && Number.isInteger(x.n) && isMoney(x.amount) && slotOk(x.slot)) &&
     numbers.size === c.circles.length &&
-    c.entries.every((e) => e && Number.isInteger(e.id) && isDate(e.date) && isMoney(e.amount) && ['drop', 'extra', 'out'].includes(e.type)) &&
+    c.entries.every((e) => e && Number.isInteger(e.id) && isDate(e.date) && isMoney(e.amount) && ['drop', 'extra', 'out'].includes(e.type) && ['undefined', 'string'].includes(typeof e.note)) &&
     new Set(c.entries.map((e) => e.id)).size === c.entries.length &&
     new Set(drops).size === drops.length && drops.every((n) => numbers.has(n)) &&
     total(c) >= 0

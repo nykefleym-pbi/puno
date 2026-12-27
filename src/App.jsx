@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
-import { fill, missed, toISO, total } from './money.js'
-import { APP, COMMON, DONE, KINDS, LIST, MOVE, REMIND, SETTINGS, TABS, TIPS, WARN, dropped } from './words.js'
-import { HERO, LOLA } from './art.js'
+import { fill, missed, streak, toISO, total } from './money.js'
+import { APP, BADGES, COMMON, DONE, KINDS, LIST, MOVE, REMIND, SETTINGS, TABS, TANSAN, TIPS, WARN, dropped } from './words.js'
+import { HERO, LOLA, tansanPic } from './art.js'
 import { download, forget, load, parse, resume, save, shelve, start } from './store.js'
+import { freshTansan, nextTansan, tansan } from './tansan.js'
 import { Alert, Button, Icon, Note } from './ui.jsx'
 import { Pick, Setup } from './Setup.jsx'
-import { Amount, Drop, Home } from './Home.jsx'
+import { Amount, Drop, Home, Next } from './Home.jsx'
 import { Earlier, Entries, Entry, Money, Move, Reminder } from './Sheets.jsx'
 
 const listen = (event, target = window) => (run) => { target.addEventListener(event, run); return () => target.removeEventListener(event, run) }
@@ -50,15 +51,15 @@ export default function App() {
   }, [view])
 
   const close = () => setSheet(null)
-  const change = (next, text) => { setState(next); setToast(text ? { text, undo: state } : null); close() }
-  const changeActive = (next, text) => change({ ...state, active: next }, text)
+  const change = (next, text, fresh = []) => { setState(next); setToast(text ? { text, fresh, undo: state } : null); close() }
+  const changeActive = (active, text) => { const next = { ...state, active }; change(next, text, freshTansan(state, next, today)) }
   const set = (more) => setState({ ...state, settings: { ...settings, ...more } })
 
   const onFill = (n) => {
     const next = fill(c, n, today)
     if (next === c) return
     setCoin((x) => x + 1)
-    changeActive(next, dropped(next.entries.at(-1).amount, next.entries.length))
+    changeActive(next, dropped(next.entries.at(-1).amount, next.entries.length, streak(next, today)))
     navigator.storage?.persist?.() // asks the browser not to clear the record when space runs low
   }
   const begin = (challenge) => { setState(start(state, challenge)); setToast(null); setCoin(0); location.replace('#') }
@@ -78,7 +79,8 @@ export default function App() {
   const finish = () => change(shelve(state, 'finished'), DONE.finished)
 
   const setup = !c && (view === 'pick' ? <Pick /> : KINDS[view] ? <Setup key={view} kind={view} today={today} onStart={begin} /> : null)
-  const tab = ['history', 'settings'].includes(view) && (c || past.length) ? view : 'home'
+  const tab = ['tansan', 'history', 'settings'].includes(view) && (c || past.length) ? view : 'home'
+  const caps = tansan(state, today)
   const problems = <>
     {!kept && <Note kind="bad" live="alert" title={WARN.notSaved}><p>{WARN.notSavedText}</p><Button look="danger" small onClick={backUp}>{WARN.notSavedAct}</Button></Note>}
     {badFile && <Note kind="bad" live="alert" title={WARN.badFile}><p>{badFile} {WARN.unchanged}</p></Note>}
@@ -89,16 +91,18 @@ export default function App() {
     <>
       <div className="top-notes">{problems}</div>
       {tab === 'home' && (c
-        ? <Home c={c} today={today} coin={coin} onFill={onFill} onOpen={setSheet} onFinish={finish}
+        ? <Home c={c} today={today} coin={coin} goal={nextTansan(caps)} onFill={onFill} onOpen={setSheet} onFinish={finish}
             tips={!settings.tipsDone && c.entries.length > 0 && <Tips onRemind={() => setSheet({ type: 'reminder' })} onDone={() => set({ tipsDone: true })} />} />
         : <Welcome again={past.length > 0} onRestore={restore} />)}
+      {tab === 'tansan' && <Caps c={c} today={today} caps={caps} />}
       {tab === 'history' && <History c={c} past={past} onOpen={setSheet} />}
       {tab === 'settings' && <Settings c={c} today={today} settings={settings} onOpen={setSheet} onBackUp={backUp} onRestore={restore} onStop={() => { change(shelve(state, 'stopped'), DONE.stopped); location.replace('#') }} />}
 
       <div className="dock">
         {toast && (
           <div className="ip-toast" role="status">
-            <span>{toast.text}</span>
+            {toast.fresh[0] && <img src={tansanPic(toast.fresh[0])} alt="" />}
+            <span>{toast.text}{toast.fresh[0] && <b>{TANSAN.fresh(toast.fresh)}</b>}</span>
             <Button look="quiet" small onClick={() => { setState(toast.undo); setToast(null); setCoin(0) }}>{COMMON.undo}</Button>
           </div>
         )}
@@ -170,6 +174,29 @@ function Tips({ onRemind, onDone }) {
         <Button look="quiet" small onClick={onDone}>{TIPS.hide}</Button>
       </div>
     </Note>
+  )
+}
+
+function Caps({ c, today, caps }) {
+  const next = c && nextTansan(caps)
+  const row = c && c.circles[0].slot !== null ? streak(c, today) : 0
+  return (
+    <main className="screen">
+      <h1 className="ip-title" tabIndex={-1}>{TANSAN.title}</h1>
+      <p>{TANSAN.line}</p>
+      {(next || row > 1) && <section className={`banda hugis kulay--${c.kind}`}>
+        {row > 1 && <div><span className="halaga" style={{ '--n': 9 }}>{TANSAN.row(row)}</span><p>{TANSAN.rowLine}</p></div>}
+        {next && <Next t={next} />}
+      </section>}
+      <section>
+        <h2 className="ip-title2">{TANSAN.count(caps.filter((t) => t.got).length, caps.length)}</h2>
+        <ul className="tansan">
+          {caps.map(({ id, got }) => (
+            <li key={id}><img src={tansanPic(got ? id : 'wala')} alt={got ? TANSAN.got : TANSAN.not} /><b>{BADGES[id].name}</b><small>{BADGES[id].how}</small></li>
+          ))}
+        </ul>
+      </section>
+    </main>
   )
 }
 

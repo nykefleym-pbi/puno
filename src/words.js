@@ -14,7 +14,7 @@ export const APP = {
   heroAlt: 'Babaeng naghuhulog ng piso sa lata ng alkansya',
   lolaAlt: 'Lolang yakap ang puno niyang alkansya',
 }
-export const TABS = [['home', 'Alkansya'], ['history', 'Listahan'], ['settings', 'Settings']]
+export const TABS = [['home', 'Alkansya'], ['tansan', 'Tansan'], ['history', 'Listahan'], ['settings', 'Settings']]
 
 // ---------- the four alkansyas ----------
 export const PICK = 'Pumili ng alkansya'
@@ -64,7 +64,7 @@ export const HOME = {
   hint: 'I-tap kapag naihulog na. I-tap ulit kung may babaguhin.',
   back: 'Mga naunang hulog', forward: 'Mga susunod na hulog', page: (unit, a, b) => `${unit} ${a} hanggang ${b}`,
   cell: (what, done, due) => `${what}, ${done ? 'naihulog na' : `hindi pa${due ? `, ${day(due)}` : ''}`}`,
-  more: 'Dagdag o sungkit',
+  more: 'Dagdag o sungkit', streak: (n) => `${n} sunod na!`, rest: (n, d) => `${n} sunod na! Kita-kits ulit sa ${day(d)}.`,
 }
 // What the alkansya sounds like when you shake it, from empty to nearly full.
 const SHAKE = [[0, 'Kalog-kalog… wala pang tunog.'], [1e-9, 'Klang! May laman na.'], [10, 'Klang-klang! Kumakalansing na.'], [25, 'Maingay na. Huwag iparinig sa mga utol.'],
@@ -75,7 +75,29 @@ const RUSTLE = [[0, 'Kalog-kalog… karayom pa lang.'], [1e-9, 'Kaluskos! May pa
 export const shake = (percent, kind) => (kind === 'bill' ? RUSTLE : SHAKE).findLast(([from]) => percent >= from)[1]
 
 const QUIPS = ['', ' Isang milk tea ang nagtampo.', ' Ang sarap pakinggan.', ' Hindi ka nabudol today.', ' Mahal ka ng future mo.', ' Tinalo mo ang add to cart.']
-export const dropped = (a, n) => `${peso(a)}, pasok!${QUIPS[n % QUIPS.length]}`
+export const dropped = (a, n, row) => `${peso(a)}, pasok!${row > 2 && row % 5 === 0 ? ` ${HOME.streak(row)}` : QUIPS[n % QUIPS.length]}`
+
+// ---------- tansan, the badges: name, how to get it, and what is left when saving more brings it closer ----------
+export const TANSAN = {
+  title: 'Tansan', line: 'Dati, pinupulot sa kalsada. Ngayon, sa ipon.', count: (n, all) => `${n} sa ${all} ang nakuha mo`,
+  fresh: (ids) => `Bagong tansan: ${ids.map((id) => BADGES[id].name).join(', ')}!`, next: (name) => `Susunod na tansan: ${name}`, got: 'Nakuha na', not: 'Hindi pa',
+  row: (n) => `${n} sunod`, rowLine: 'Walang laktaw. Tuloy lang!',
+}
+const drops = (n) => `${n} hulog na lang`, pesos = (a) => `${peso(a)} na lang`
+export const BADGES = {
+  buena: { name: 'Buena mano', how: 'Unang hulog', left: drops },
+  pito: { name: 'Pitong sunod', how: '7 hulog na walang laktaw', left: drops },
+  tipid: { name: 'Iwas-gastos', how: '3 dagdag mula sa tinipid', left: (n) => `${n} dagdag na lang mula sa tinipid` },
+  bawi: { name: 'Bumawi', how: 'Inihulog pa rin ang naiwan' },
+  dosena: { name: 'Isang dosena', how: '12 hulog na walang laktaw', left: drops },
+  libo: { name: 'Isang libo', how: 'Umabot ng ₱1,000', left: pesos },
+  sandaan: { name: 'Sandaan', how: '100 hulog, lahat-lahat', left: drops },
+  kalahati: { name: 'Kalahati', how: 'Nangalahati sa target', left: pesos },
+  tibay: { name: 'Selyado', how: 'Nangalahati nang walang sinungkit' },
+  sampu: { name: 'Sampung libo', how: 'Umabot ng ₱10,000', left: pesos },
+  puno: { name: 'Punong-puno', how: 'Napuno ang alkansya', left: pesos },
+  isapa: { name: 'Isa pa', how: 'Naghulog sa pangalawang alkansya' },
+}
 
 export const FULL = {
   title: 'Puno na!', line: (name) => `Hindi na kumakalog. Para sa “${name}”.`, open: 'May mga hulog pang bukas, pero abot na ang target.',
@@ -87,11 +109,11 @@ export const FULL = {
 export const COMMON = { cancel: 'Cancel', close: 'Isara', save: 'I-save', undo: 'Bawiin', back: 'Bumalik' }
 export const MONEY = {
   title: 'Dagdag o sungkit', what: 'Ano ang nangyari?', extra: 'Dagdag hulog', out: 'May sinungkit', amount: 'Magkano?',
-  extraHint: 'Bukod ito sa mga hulog mo. Dagdag agad sa total.', outHint: 'Walang huhusga. Bawas sa total, pero marka pa rin ang mga hulog mo.',
-  tooMuch: (a) => `${peso(a)} lang ang laman ng alkansya.`, extraDone: (a) => `${peso(a)} na dagdag, pasok!`, outDone: (a) => `${peso(a)} ang nasungkit. Tuloy pa rin ang ipon.`,
+  extraHint: 'Bukod ito sa mga hulog mo. Dagdag agad sa total.', from: 'Galing sa tinipid?', skipped: ['Hindi nag-milk tea', 'Nagbaon', 'Naglakad', 'Iwas-budol'], outHint: 'Walang huhusga. Bawas sa total, pero marka pa rin ang mga hulog mo.',
+  tooMuch: (a) => `${peso(a)} lang ang laman ng alkansya.`, extraDone: (a, note) => `${note ? `${note}: ${peso(a)}` : `${peso(a)} na dagdag`}, pasok!`, outDone: (a) => `${peso(a)} ang nasungkit. Tuloy pa rin ang ipon.`,
 }
 export const ENTRY = {
-  title: (c, e) => (e.type === 'drop' ? `${unitOf(c)} ${e.n}` : e.type === 'extra' ? 'Dagdag' : 'Nasungkit'), amount: 'Magkano?', date: 'Kailan?',
+  title: (c, e) => (e.type === 'drop' ? `${unitOf(c)} ${e.n}` : e.type === 'extra' ? e.note ?? 'Dagdag' : 'Nasungkit'), amount: 'Magkano?', date: 'Kailan?',
   dateError: 'Ngayon o mas maaga lang.', undrop: 'Hindi pala naihulog', remove: 'Tanggalin ito', changed: 'Nabago na.', reopened: (t) => `${t}, bukas ulit.`, removed: 'Natanggal na.',
   overdrawn: 'Hindi puwede: mas malaki na ang nasungkit kaysa sa matitira.',
 }

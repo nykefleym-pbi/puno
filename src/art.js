@@ -5,3 +5,4 @@ const each = (part) => Object.fromEntries(['same', 'growing', 'board', 'bill'].m
 
 export const TOP = each('*-top'), OPEN = each('*-open'), HAND = each('hand-*')
 export const PISO = pic('piso'), PAPEL = pic('papel'), HERO = pic('hero'), LOLA = pic('lola')
+export const tansanPic = (id) => pic(`tansan-${id}`)

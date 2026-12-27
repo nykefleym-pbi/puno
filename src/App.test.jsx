@@ -121,6 +121,24 @@ test('the 365-day challenge in a mixed order keeps its amounts', async () => {
   expect(screen.getByText('1 sa 365 hulog')).toBeTruthy()
 })
 
+test('a new tansan shows up with the drop, and money from skipped spending keeps its reason', async () => {
+  await startWeekly()
+  await drop()
+  expect(screen.getByText('Bagong tansan: Buena mano!')).toBeTruthy()
+  expect(screen.getByRole('link', { name: /Susunod na tansan: Pitong sunod/ }).textContent).toContain('6 hulog na lang')
+  await tap('Dagdag o sungkit')
+  await user.type(screen.getByLabelText('Magkano?'), '120')
+  await tap('Nagbaon')
+  await tap('I-save')
+  expect(screen.getByText('Nagbaon: ₱120, pasok!')).toBeTruthy()
+  await go('tansan')
+  expect(screen.getByRole('heading', { name: '1 sa 12 ang nakuha mo' })).toBeTruthy()
+  expect(screen.getAllByRole('img', { name: 'Nakuha na' })).toHaveLength(1)
+  await open() // the reason is part of the record
+  await go('history')
+  expect(screen.getByText('Nagbaon')).toBeTruthy()
+})
+
 test('every challenge starts with the plan’s numbers', async () => {
   const plan = () => screen.getByRole('region', { name: 'Ang usapan' }).textContent
   await go('growing')
