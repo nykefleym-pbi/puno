@@ -56,7 +56,7 @@ export const HOME = {
   finishWith: (a) => `Tapusin na sa ${peso(a)}`,
   allIn: 'Kumpleto na ang hulog', allInLine: 'May nasungkit lang, kaya hindi pa puno. Dagdagan, o tapusin na rito.',
   pick: 'Pumili ng numero', pickLine: 'Ihulog ang ganoong piso, tapos i-tap ito.', picked: (list) => `Naihulog ngayon: ${list}`, pickedLine: 'Puwede pang humirit ng isa.',
-  missed: (n, a) => `${n} hulog ang naiwan: ${peso(a)}`, missedLine: 'Walang tubo, walang maniningil. Ihulog kung kailan kaya.', dropOld: (c, x) => `Ihulog ang ${unitOf(c)} ${x.n}, ${peso(x.amount)}`,
+  missed: (n, a) => `${n} hulog ang naiwan: ${peso(a)}`, missedLine: 'Walang tubo. Ihulog kung kailan kaya.', dropOld: (c, x) => `Ihulog ang ${unitOf(c)} ${x.n}, ${peso(x.amount)}`,
   drops: 'Mga hulog mo', count: (done, all) => `${done} sa ${all} hulog`, each: (a) => `${peso(a)} bawat isa`, board: '₱1 hanggang ₱100',
   hint: 'I-tap kapag naihulog na. I-tap ulit kung may babaguhin.',
   back: 'Mga naunang hulog', forward: 'Mga susunod na hulog', page: (unit, a, b) => `${unit} ${a} hanggang ${b}`,

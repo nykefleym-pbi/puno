@@ -113,14 +113,14 @@ small { font-size: .9375rem; }
 .tabla li { aspect-ratio: 1; }
 .tabla button::before { border-radius: 3px; }
 .tabla .is-done::before { background: radial-gradient(circle closest-side, var(--dilaw) 97%, transparent), color-mix(in srgb, var(--deep) 62%, transparent); }
-.pager ~ .tumpok { --taas: calc(372px + var(--wide) * .27); }
+.pager ~ .tumpok { --taas: calc(394px + var(--wide) * .27); }
 .pager { position: relative; z-index: 2; display: grid; grid-template-columns: 44px 1fr 44px; align-items: center; margin: -8px 6px 0; text-align: center; font-weight: 700; }
 
 /* a slip of paper: something to know or decide */
 .note { margin: 0 13px 14px; padding: 13px 14px 6px; background: var(--krema); color: var(--ink); line-height: 1.3; border-radius: 2px; }
 .note > b { display: block; font-size: 1.125rem; }
-.note__acts { display: flex; flex-wrap: wrap; column-gap: 18px; }
-.note__acts .ip-btn { font-size: 1rem; }
+.note__acts { display: flex; flex-wrap: wrap; column-gap: 16px; }
+.note__acts .ip-btn { font-size: .9375rem; }
 .note .ip-btn--wide { margin: 12px 0 8px; }
 .note--bad { background: #ffd2bd; padding-bottom: 13px; }
 
