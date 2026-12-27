@@ -1,5 +1,6 @@
 // The money rules. No screens here: every function takes a challenge and returns a new one.
 // A circle counts as filled when a "drop" entry points at its number, so entries are the only record of money.
+import { ENTRY } from './words.js'
 
 const DAY = 864e5
 const parts = (s) => s.split('-').map(Number)
@@ -71,7 +72,7 @@ export function target(c, today) {
 const nextId = (c) => Math.max(0, ...c.entries.map((e) => e.id)) + 1
 const withEntries = (c, entries) => {
   const next = { ...c, entries }
-  if (total(next) < 0) throw new Error('You’ve already taken out more than that would leave in the jar.')
+  if (total(next) < 0) throw new Error(ENTRY.overdrawn)
   return next
 }
 

@@ -1,5 +1,6 @@
 // A web app can't ring by itself, so the reminder is a repeating event in the phone's own calendar.
 import { dueOf, missed, openCount, target } from './money.js'
+import { REMIND } from './words.js'
 
 export function schedule(c, today) {
   const next = target(c, today)
@@ -27,10 +28,7 @@ const later = (time) => { // 15 minutes on, held before midnight so the event st
   const t = Math.min(h * 60 + m + 15, 1439)
   return String(Math.floor(t / 60)).padStart(2, '0') + ':' + String(t % 60).padStart(2, '0')
 }
-const words = (c, url) => ({
-  title: `Ipon for ${c.name}`,
-  details: `Put it in your alkansya, bank or e-wallet, then tap Mark as saved in Puno: ${url}`,
-})
+const words = (c, url) => ({ title: REMIND.event(c), details: REMIND.details(url) })
 
 export function googleLink(c, today, time, url) {
   const { first, rule } = schedule(c, today)

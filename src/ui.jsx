@@ -1,5 +1,6 @@
-import { useEffect, useId, useRef, useState } from 'react'
+import { useEffect, useId, useRef } from 'react'
 import PATHS from './icons.js'
+import { COMMON } from './words.js'
 
 export function Icon({ name }) {
   const [front, shade] = PATHS[name]
@@ -11,16 +12,16 @@ export function Icon({ name }) {
   )
 }
 
-// style: undefined for the main one, or second, quiet, danger
+// look: undefined for the main one, or second, quiet, danger
 export const Button = ({ look, wide, small, className = '', ...rest }) => (
   <button type="button" {...rest} className={['ip-btn', look && `ip-btn--${look}`, wide && 'ip-btn--wide', small && 'ip-btn--small', className].filter(Boolean).join(' ')} />
 )
 
-export function Field({ label, hint, error, peso, children, ...input }) {
+export function Field({ label, hint, error, peso, marker, children, ...input }) {
   const id = useId()
   const note = error || hint
   return (
-    <div className={`ip-field ${peso ? 'ip-field--amount' : ''} ${error ? 'is-error' : ''}`}>
+    <div className={['ip-field', peso && 'ip-field--amount', marker && 'ip-field--marker', error && 'is-error'].filter(Boolean).join(' ')}>
       <label className="ip-label" htmlFor={id}>{label}</label>
       <div className="ip-field__box">
         {peso && <span className="ip-peso" aria-hidden="true">₱</span>}
@@ -32,9 +33,10 @@ export function Field({ label, hint, error, peso, children, ...input }) {
   )
 }
 
-export const Chips = ({ label, options, value, onPick }) => (
-  <div className="ip-chips" role="group" aria-label={label}>
-    {options.map(([v, text]) => <button key={v} type="button" className="ip-chip" aria-pressed={v === value} onClick={() => onPick(v)}>{text}</button>)}
+// Quick amounts, as a row of coins.
+export const Coins = ({ label, options, value, onPick }) => (
+  <div className="coins" role="group" aria-label={label}>
+    {options.map(([v, text]) => <button key={v} type="button" className="coin-pick" aria-pressed={v === value} onClick={() => onPick(v)}>{text}</button>)}
   </div>
 )
 
@@ -48,13 +50,16 @@ export const Choice = ({ label, options, value, onPick }) => {
   )
 }
 
-export const Message = ({ kind, icon, title, live = 'status', children }) => (
-  <div className={`ip-msg ip-msg--${kind}`} role={live}><Icon name={icon} /><div><b>{title}</b>{children}</div></div>
+// A slip of paper held up with tape. kind: missed (yellow pad), tip (white) or bad (red)
+export const Note = ({ kind, icon, title, live = 'status', children }) => (
+  <div className={`note note--${kind}`} role={live}><Icon name={icon} /><div><b>{title}</b>{children}</div></div>
 )
+
+export const Tape = ({ as: As = 'p', children, ...rest }) => <As className="tape" {...rest}><span>{children}</span></As>
 
 export const Top = ({ title, onBack }) => (
   <header className="ip-top">
-    <span>{onBack && <Button look="quiet" className="ip-btn--icon" aria-label="Back" onClick={onBack}><Icon name="back" /></Button>}</span>
+    <span>{onBack && <Button look="quiet" className="ip-btn--icon" aria-label={COMMON.back} onClick={onBack}><Icon name="back" /></Button>}</span>
     <h1 tabIndex={-1}>{title}</h1>
     <span />
   </header>
@@ -71,11 +76,11 @@ function Dialog({ className, label, onClose, children }) {
   )
 }
 
-export const Sheet = ({ title, done = 'Done', onDone, onClose, children }) => (
+export const Sheet = ({ title, done = COMMON.save, onDone, onClose, children }) => (
   <Dialog className="sheet" label={title} onClose={onClose}>
     <form className="ip-sheet" noValidate onSubmit={(e) => { e.preventDefault(); onDone() }}>
       <header className="ip-top">
-        <Button look="quiet" small onClick={onClose}>{onDone ? 'Cancel' : 'Close'}</Button>
+        <Button look="quiet" small onClick={onClose}>{onDone ? COMMON.cancel : COMMON.close}</Button>
         <h2>{title}</h2>
         {onDone ? <Button look="quiet" small type="submit">{done}</Button> : <span />}
       </header>
@@ -94,8 +99,3 @@ export const Alert = ({ title, text, keep, act, onAct, onClose }) => (
     </div>
   </Dialog>
 )
-
-export const useField = (first) => {
-  const [value, set] = useState(first)
-  return { value, set, onChange: (e) => set(e.target.value) }
-}

@@ -1,12 +1,13 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { fill, missed, toISO, total } from './money.js'
-import { fullDay, peso } from './format.js'
+import { peso } from './format.js'
+import { APP, COMMON, DONE, KINDS, LIST, MOVE, REMIND, SETTINGS, TABS, TIPS, WARN, dropped } from './words.js'
+import { HERO, LOLA, WHOLE } from './art.js'
 import { download, forget, load, parse, resume, save, shelve, start } from './store.js'
-import { Alert, Button, Icon, Message } from './ui.jsx'
-import { KINDS, Pick, Setup } from './Setup.jsx'
-import { Home } from './Home.jsx'
+import { Alert, Button, Icon, Note } from './ui.jsx'
+import { Pick, Setup } from './Setup.jsx'
+import { Drop, Home } from './Home.jsx'
 import { Earlier, Entries, Entry, Money, Move, Reminder } from './Sheets.jsx'
-import hero from './design/pics/hero.webp'
 
 const listen = (event, target = window) => (run) => { target.addEventListener(event, run); return () => target.removeEventListener(event, run) }
 const onHash = listen('hashchange')
@@ -58,7 +59,7 @@ export default function App() {
     const next = fill(c, n, today)
     if (next === c) return
     setCoin((x) => x + 1)
-    changeActive(next, `${peso(next.entries.at(-1).amount)} saved`)
+    changeActive(next, dropped(next.entries.at(-1).amount, next.entries.length))
     navigator.storage?.persist?.() // asks the browser not to clear the record when space runs low
   }
   const begin = (challenge) => { setState(start(state, challenge)); setToast(null); setCoin(0); location.replace('#') }
@@ -72,16 +73,16 @@ export default function App() {
     try {
       const next = parse(await file.text())
       if (c || past.length) setSheet({ type: 'restore', next })
-      else change(next, 'Backup restored')
+      else change(next, DONE.restored)
     } catch (problem) { setBadFile(problem.message) }
   }
-  const finish = () => change(shelve(state, 'finished'), 'Challenge finished')
+  const finish = () => change(shelve(state, 'finished'), DONE.finished)
 
   const setup = !c && (view === 'pick' ? <Pick /> : KINDS[view] ? <Setup key={view} kind={view} today={today} onStart={begin} /> : null)
   const tab = ['history', 'settings'].includes(view) && (c || past.length) ? view : 'home'
   const problems = <>
-    {!kept && <Message kind="bad" icon="warning" live="alert" title="That didn’t save">This phone’s storage is full or blocked. <Button look="danger" small onClick={backUp}>Back up now</Button></Message>}
-    {badFile && <Message kind="bad" icon="warning" live="alert" title="That file didn’t open">{badFile} Nothing was changed.</Message>}
+    {!kept && <Note kind="bad" icon="warning" live="alert" title={WARN.notSaved}>{WARN.notSavedText} <Button look="danger" small onClick={backUp}>{WARN.notSavedAct}</Button></Note>}
+    {badFile && <Note kind="bad" icon="warning" live="alert" title={WARN.badFile}>{badFile} {WARN.unchanged}</Note>}
   </>
 
   if (setup) return setup
@@ -93,16 +94,19 @@ export default function App() {
             tips={!settings.tipsDone && c.entries.length > 0 && <Tips onRemind={() => setSheet({ type: 'reminder' })} onDone={() => set({ tipsDone: true })} />} />
         : <Welcome again={past.length > 0} onRestore={restore} />)}
       {tab === 'history' && <History c={c} past={past} onOpen={setSheet} />}
-      {tab === 'settings' && <Settings c={c} today={today} settings={settings} onOpen={setSheet} onBackUp={backUp} onRestore={restore} onStop={() => { change(shelve(state, 'stopped'), 'Challenge stopped'); location.replace('#') }} />}
+      {tab === 'settings' && <Settings c={c} today={today} settings={settings} onOpen={setSheet} onBackUp={backUp} onRestore={restore} onStop={() => { change(shelve(state, 'stopped'), DONE.stopped); location.replace('#') }} />}
 
       <div className="dock">
         {toast && (
           <div className="ip-toast" role="status">
             <span>{toast.text}</span>
-            <Button look="quiet" small onClick={() => { setState(toast.undo); setToast(null); setCoin(0) }}>Undo</Button>
+            <Button look="quiet" small onClick={() => { setState(toast.undo); setToast(null); setCoin(0) }}>{COMMON.undo}</Button>
           </div>
         )}
-        {(c || past.length > 0) && <Tabs tab={tab} />}
+        {(c || past.length > 0) && <div className="mesa">
+          {tab === 'home' && c && <Drop c={c} today={today} onFill={onFill} />}
+          <Tabs tab={tab} />
+        </div>}
       </div>
 
       {sheet?.type === 'money' && <Money c={c} today={today} onChange={changeActive} onClose={close} />}
@@ -110,21 +114,20 @@ export default function App() {
       {sheet?.type === 'move' && <Move c={c} today={today} onChange={changeActive} onClose={close} />}
       {sheet?.type === 'reminder' && <Reminder c={c} today={today} time={settings.time} onTime={(time) => set({ time })} onClose={close} />}
       {sheet?.type === 'earlier' && <Earlier c={past.find((x) => x.id === sheet.id)} busy={!!c} onClose={close}
-        onResume={() => { change(resume(state, sheet.id), 'Challenge is back'); location.replace('#') }} onDelete={() => setSheet({ type: 'delete', id: sheet.id })} />}
-      {sheet?.type === 'delete' && <Alert title={`Delete “${[c, ...past].find((x) => x?.id === sheet.id).name}”?`} text="Its history goes too. This can’t be undone."
-        keep="Keep it" act="Delete challenge" onClose={close} onAct={() => change(forget(state, sheet.id))} />}
-      {sheet?.type === 'restore' && <Alert title="Replace what’s on this phone?" text={`The backup has ${sheet.next.active ? `${sheet.next.active.name}, ${peso(total(sheet.next.active))} saved` : 'no challenge running'}. It replaces everything here, and this can’t be undone.`}
-        keep="Keep what’s here" act="Replace" onClose={close} onAct={() => change(sheet.next)} />}
+        onResume={() => { change(resume(state, sheet.id), DONE.resumed); location.replace('#') }} onDelete={() => setSheet({ type: 'delete', id: sheet.id })} />}
+      {sheet?.type === 'delete' && <Alert title={WARN.delete([c, ...past].find((x) => x?.id === sheet.id).name)} text={WARN.deleteText}
+        keep={WARN.deleteKeep} act={WARN.deleteAct} onClose={close} onAct={() => change(forget(state, sheet.id))} />}
+      {sheet?.type === 'restore' && <Alert title={WARN.replace} text={WARN.replaceText(sheet.next.active, sheet.next.active && total(sheet.next.active))}
+        keep={WARN.replaceKeep} act={WARN.replaceAct} onClose={close} onAct={() => change(sheet.next)} />}
     </>
   )
 }
 
-const TABS = [['home', 'Home'], ['history', 'History'], ['settings', 'Settings']]
 const Tabs = ({ tab }) => (
-  <nav className="ip-tabs" aria-label="Main">
-    {TABS.map(([id, label]) => (
+  <nav className="ip-tabs" aria-label="Menu">
+    {TABS.map(([id, label, icon]) => (
       <a key={id} className="ip-tab" href={`#${id}`} aria-current={tab === id ? 'page' : undefined} onClick={(e) => { e.preventDefault(); location.replace(`#${id}`) }}>
-        <Icon name={id} />{label}
+        <Icon name={icon} />{label}
       </a>
     ))}
   </nav>
@@ -140,11 +143,12 @@ const FilePick = ({ className, onFile, children }) => (
 const Welcome = ({ again, onRestore }) => (
   <main className="screen">
     <section className="ip-state">
-      <img src={hero} alt="A woman dropping a coin into a big glass jar" />
-      <h1 className="ip-title" tabIndex={-1}>{again ? 'Ready for another?' : 'Puno'}</h1>
-      <p>{again ? 'Your earlier challenges are in History.' : 'Fill your jar, one ipon at a time. Your money stays in your own alkansya, bank or e-wallet. Puno only keeps count.'}</p>
-      <a className="ip-btn ip-btn--wide" href="#pick">Start an ipon challenge</a>
-      {!again && <FilePick className="ip-btn ip-btn--quiet" onFile={onRestore}>Restore a backup</FilePick>}
+      <img src={again ? LOLA : HERO} alt={again ? APP.lolaAlt : APP.heroAlt} />
+      <h1 className="ip-title ip-title--xl" tabIndex={-1}>{again ? APP.again : APP.name}</h1>
+      {again ? <p>{APP.againLine}</p> : <><p className="kalog">{APP.proverb}</p><p>{APP.pitch}</p></>}
+      <a className="ip-btn ip-btn--wide" href="#pick">{again ? APP.againStart : APP.start}</a>
+      {!again && <FilePick className="ip-btn ip-btn--quiet" onFile={onRestore}>{APP.restore}</FilePick>}
+      {!again && <p className="ip-note">{APP.honest}</p>}
     </section>
   </main>
 )
@@ -154,43 +158,41 @@ function useAddToHome() {
   if (installed()) return null
   return prompt ? async () => { prompt.prompt(); await prompt.userChoice; setInstall(null) } : undefined
 }
-const BY_HAND = /iPhone|iPad/.test(navigator.userAgent)
-  ? 'In Safari, tap Share, then Add to Home Screen.'
-  : 'Open your browser’s menu, then tap Add to home screen or Install app.'
+const BY_HAND = /iPhone|iPad/.test(navigator.userAgent) ? TIPS.iphone : TIPS.android
 
 function Tips({ onRemind, onDone }) {
   const add = useAddToHome()
   return (
-    <Message kind="due" icon="bell" title="Make the next one easy">
-      {add === null ? 'Set a reminder for your next drop.' : 'Set a reminder, and keep Puno on your home screen.'}
+    <Note kind="tip" icon="bell" title={TIPS.title}>
+      {add === null ? TIPS.remindOnly : TIPS.both}
       {add === undefined && ` ${BY_HAND}`}
-      <Button look="quiet" small onClick={onRemind}>Set a reminder</Button>
-      {add && <Button look="quiet" small onClick={add}>Add to home screen</Button>}
-      <Button look="quiet" small onClick={onDone}>Hide this</Button>
-    </Message>
+      <Button look="quiet" small onClick={onRemind}>{TIPS.remind}</Button>
+      {add && <Button look="quiet" small onClick={add}>{TIPS.add}</Button>}
+      <Button look="quiet" small onClick={onDone}>{TIPS.hide}</Button>
+    </Note>
   )
 }
 
 const History = ({ c, past, onOpen }) => (
   <main className="screen">
-    <h1 className="ip-title" tabIndex={-1}>History</h1>
+    <div><h1 className="ip-title" tabIndex={-1}>{LIST.title}</h1><p className="ip-of">{LIST.line}</p></div>
     {c && <section className="ip-stack" aria-label={c.name}>
-      <div className="ip-split"><h2 className="ip-title2">{c.name}</h2><span className="ip-of">{peso(total(c))} saved</span></div>
+      <div className="ip-split"><h2 className="ip-title2">{c.name}</h2><span className="ip-of">{LIST.saved(total(c))}</span></div>
       <Entries c={c} onPick={(id) => onOpen({ type: 'entry', id })} />
     </section>}
-    {past.length > 0 && <section className="ip-stack" aria-label="Earlier challenges">
-      <h2 className="ip-title2">Earlier challenges</h2>
+    {past.length > 0 && <section className="ip-stack" aria-label={LIST.earlier}>
+      <h2 className="ip-title2">{LIST.earlier}</h2>
       <ul className="ip-list rows">
-        {past.map((x) => <Row key={x.id} icon="jar" title={x.name} sub={`${peso(total(x))} of ${peso(x.goal)}, ${x.status}`} onClick={() => onOpen({ type: 'earlier', id: x.id })} />)}
+        {past.map((x) => <Row key={x.id} pic={WHOLE[x.kind]} title={x.name} sub={`${LIST.of(total(x), x.goal)}, ${LIST.status[x.status]}`} onClick={() => onOpen({ type: 'earlier', id: x.id })} />)}
       </ul>
     </section>}
   </main>
 )
 
-const Row = ({ icon, title, sub, danger, onClick }) => (
+const Row = ({ icon, pic, title, sub, danger, onClick }) => (
   <li>
     <button type="button" className={`row ${danger ? 'row--danger' : ''}`} onClick={onClick}>
-      <Icon name={icon} /><span><b>{title}</b>{sub && <small>{sub}</small>}</span>{onClick && <Icon name="next" />}
+      {pic ? <img src={pic} alt="" /> : <Icon name={icon} />}<span><b>{title}</b>{sub && <small>{sub}</small>}</span>{onClick && <Icon name="next" />}
     </button>
   </li>
 )
@@ -199,20 +201,20 @@ function Settings({ c, today, settings, onOpen, onBackUp, onRestore, onStop }) {
   const add = useAddToHome()
   return (
     <main className="screen">
-      <h1 className="ip-title" tabIndex={-1}>Settings</h1>
+      <h1 className="ip-title" tabIndex={-1}>{SETTINGS.title}</h1>
       {c && <ul className="ip-list rows" aria-label={c.name}>
-        <Row icon="bell" title="Reminder" sub="Adds a repeating event to your calendar" onClick={() => onOpen({ type: 'reminder' })} />
-        {missed(c, today).length > 0 && <Row icon="calendar" title="Move my dates" sub="Gives open drops a new date" onClick={() => onOpen({ type: 'move' })} />}
-        <Row icon="minus" title="Stop this challenge" sub="Keeps the total and history" onClick={onStop} />
-        <Row icon="trash" title="Delete this challenge" danger onClick={() => onOpen({ type: 'delete', id: c.id })} />
+        <Row icon="bell" title={REMIND.title} sub={REMIND.row} onClick={() => onOpen({ type: 'reminder' })} />
+        {missed(c, today).length > 0 && <Row icon="calendar" title={MOVE.title} sub={MOVE.row} onClick={() => onOpen({ type: 'move' })} />}
+        <Row icon="minus" title={SETTINGS.stop} sub={SETTINGS.stopSub} onClick={onStop} />
+        <Row icon="trash" title={SETTINGS.delete} danger onClick={() => onOpen({ type: 'delete', id: c.id })} />
       </ul>}
-      <ul className="ip-list rows" aria-label="Your record">
-        <Row icon="jar" title="Back up" sub={settings.lastBackup ? `Last backup: ${fullDay(settings.lastBackup)}` : 'Saves your record as a file'} onClick={onBackUp} />
-        <li><FilePick className="row" onFile={onRestore}><Icon name="history" /><span><b>Restore</b><small>Reads a backup file</small></span><Icon name="next" /></FilePick></li>
-        {add && <Row icon="home" title="Add to home screen" sub="Opens like an app, even offline" onClick={add} />}
+      <ul className="ip-list rows" aria-label={SETTINGS.record}>
+        <Row icon="alkansya" title={SETTINGS.backup} sub={settings.lastBackup ? SETTINGS.lastBackup(settings.lastBackup) : SETTINGS.backupSub} onClick={onBackUp} />
+        <li><FilePick className="row" onFile={onRestore}><Icon name="history" /><span><b>{SETTINGS.restore}</b><small>{SETTINGS.restoreSub}</small></span><Icon name="next" /></FilePick></li>
+        {add && <Row icon="plus" title={TIPS.add} sub={TIPS.addRow} onClick={add} />}
       </ul>
-      {add === undefined && <p className="ip-note"><b>Add to home screen.</b> {BY_HAND}</p>}
-      <p className="ip-note">Puno only keeps count. Your money stays in your own alkansya, bank or e-wallet, and your record never leaves this phone. Clearing your browser’s data, or losing the phone, erases the record unless you have a backup.</p>
+      {add === undefined && <p className="ip-note"><b>{TIPS.add}.</b> {BY_HAND}</p>}
+      <p className="ip-note">{SETTINGS.note}</p>
     </main>
   )
 }

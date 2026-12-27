@@ -1,7 +1,7 @@
 {
   "name": "Puno: ipon challenge",
   "short_name": "Puno",
-  "description": "Keep count of your ipon challenge.",
+  "description": "Ang alkansyang hindi mo kailangang basagin para malaman kung magkano na.",
   "id": "/",
   "start_url": "/",
   "display": "standalone",
