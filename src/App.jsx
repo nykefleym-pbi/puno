@@ -162,7 +162,7 @@ const BY_HAND = /iPhone|iPad/.test(navigator.userAgent) ? TIPS.iphone : TIPS.and
 function Tips({ onRemind, onDone }) {
   const add = useAddToHome()
   return (
-    <Note title={TIPS.title}>
+    <Note kind="tips" title={TIPS.title}>
       <p>{add === null ? TIPS.remindOnly : TIPS.both}{add === undefined && ` ${BY_HAND}`}</p>
       <div className="note__acts">
         <Button look="quiet" small onClick={onRemind}>{TIPS.remind}</Button>

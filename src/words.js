@@ -105,7 +105,7 @@ export const REMIND = {
 export const TIPS = {
   title: 'Para hindi makalimutan', both: 'Magpalagay ng paalala, at itabi si Puno sa home screen.', remindOnly: 'Magpalagay ng paalala para sa susunod na hulog.',
   remind: 'Maglagay ng paalala', add: 'Ilagay sa home screen', hide: 'Itago ito',
-  iphone: 'Sa Safari, i-tap ang Share, tapos Add to Home Screen.', android: 'Buksan ang menu ng browser, tapos i-tap ang Add to home screen o Install app.', addRow: 'Bubukas na parang app, kahit walang signal',
+  iphone: 'Sa Safari, i-tap ang Share, tapos Add to Home Screen.', android: 'Sa menu ng browser, i-tap ang Add to home screen o Install app.', addRow: 'Bubukas na parang app, kahit walang signal',
 }
 
 // ---------- listahan, settings, warnings ----------

@@ -86,15 +86,16 @@ small { font-size: .9375rem; }
 .laman p { padding-left: 4px; font-weight: 700; font-size: 1.1875rem; }
 .laman .ip-btn { grid-column: 2 / 4; justify-self: end; white-space: nowrap; }
 .sabi { padding: 2px 13px 14px; }
-.sabi h2 { font-size: 1.3125rem; line-height: 1.2; }
+.sabi h2 { text-wrap: balance; font-size: 1.3125rem; line-height: 1.2; }
 .sabi .ip-btn { margin-top: 14px; }
 .paa { min-height: 116px; padding: 6px 13px 16px; }
 .paa p + p { margin-top: 2px; }
 .paa .kalog { display: none; }
+.puno .paa { padding-top: 0; }
 
 /* Money piles up from the bottom. Every coin gets the same light, so a dropped one looks dropped anywhere in the pile. */
 /* It shrinks to stay above the thumb, down to coins that are still easy to tap. */
-.tumpok { position: relative; margin: 0 auto 10px; width: min(100% - 22px, max(41px * var(--across), (100svh - var(--taas)) * var(--across) / var(--high))); }
+.tumpok { position: relative; margin: 0 auto 10px; width: min(100% - 22px, max(41px * var(--across), (100svh - var(--taas) - var(--pager, 0px) - var(--note, 0px)) * var(--across) / var(--high))); }
 .tumpok li { position: absolute; width: var(--w); aspect-ratio: 1; }
 .tumpok button, .tumpok span, .tabla button { appearance: none; position: relative; border: 0; padding: 0; width: 100%; height: 100%; display: grid; place-items: center; cursor: pointer; font: 700 calc(6.6rem / var(--across)) / 1 var(--text); color: var(--krema); background: none; }
 .tumpok b, .tabla b { position: relative; }
@@ -114,7 +115,9 @@ small { font-size: .9375rem; }
 .tabla li { aspect-ratio: 1; }
 .tabla button::before { border-radius: 3px; }
 .tabla .is-done::before { border-radius: 50%; background: linear-gradient(118deg, var(--dilaw) 64%, #f3a80c 64.6%); }
-.pager ~ .tumpok { --taas: calc(394px + var(--wide) * .27); }
+.pager ~ .tumpok { --pager: 56px; }
+.note ~ .mga-hulog { --note: 122px; }
+.note--tips ~ .mga-hulog, .note:has(.ip-btn--wide) ~ .mga-hulog { --note: 164px; }
 .pager { position: relative; z-index: 2; display: grid; grid-template-columns: 44px 1fr 44px; align-items: center; margin: -8px 6px 0; text-align: center; font-weight: 700; }
 
 /* a slip of paper: something to know or decide */
@@ -236,8 +239,7 @@ dialog::backdrop { background: rgba(29, 25, 27, .66); }
 
 /* ---------- a short screen, like a phone browser with its bars showing: everything still fits above the thumb ---------- */
 @media (max-height: 769px) {
-  :root { --dock: calc(108px + env(safe-area-inset-bottom)); --taas: calc(238px + var(--wide) * .27 + env(safe-area-inset-top) + env(safe-area-inset-bottom)); }
-  .pager ~ .tumpok { --taas: calc(274px + var(--wide) * .27); }
+  :root { --dock: calc(108px + env(safe-area-inset-bottom)); --taas: calc(252px + var(--wide) * .27 + env(safe-area-inset-top) + env(safe-area-inset-bottom)); }
   .hulog { min-height: 58px; }
   .ip-tab { min-height: 50px; }
   .bahay .itaas { padding-top: 14px; }

@@ -171,7 +171,6 @@ function Full({ c, onFinish, onOpen }) {
       <Alkansya kind={c.kind} opened={opened} className={opened ? 'bukas' : 'siksik'}>
         <section className="laman">
           <Amount n={total(c)} />
-          <Button look="quiet" small onClick={() => onOpen({ type: 'money' })}>{HOME.more}</Button>
         </section>
         {opened
           ? <div className="sabi"><p>{FULL.line2(c)} {FULL.warn(c.name)}</p><Button wide onClick={onFinish}>{FULL.finish}</Button></div>
@@ -179,6 +178,7 @@ function Full({ c, onFinish, onOpen }) {
         <ul className={`tumpok ${c.kind === 'bill' ? 'tumpok--papel' : ''}`} style={shape(lay)} aria-hidden="true">
           {lay.spots.map((_, i) => <li key={i} style={place(lay, i)}><span className="is-done" /></li>)}
         </ul>
+        <div className="paa"><Button look="quiet" small onClick={() => onOpen({ type: 'money' })}>{HOME.more}</Button></div>
       </Alkansya>
     </main>
   )
