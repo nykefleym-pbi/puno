@@ -53,7 +53,7 @@ export function Home({ c, today, tips, coin, onFill, onOpen, onFinish }) {
           <div className="rolyo" role="progressbar" aria-label={HOME.meter} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.floor(percent)}>
             {saved > 0 && <span style={{ width: `${percent}%` }} />}
           </div>
-          <p className="kalog">{shake(percent)}</p>
+          <p className="kalog">{shake(percent, c.kind)}</p>
         </section>
         {c.kind === 'board' && <div className="sabi">
           <h2 className="ip-title2">{picks.length ? HOME.picked(picks.map((e) => peso(e.amount)).join(', ')) : HOME.pick}</h2>

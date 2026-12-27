@@ -67,7 +67,10 @@ export const HOME = {
 // What the alkansya sounds like when you shake it, from empty to nearly full.
 const SHAKE = [[0, 'Kalog-kalog… wala pang tunog.'], [1e-9, 'Klang! May laman na.'], [10, 'Klang-klang! Kumakalansing na.'], [25, 'Maingay na. Huwag iparinig sa mga utol.'],
   [50, 'Kalahati na! Bumibigat na, parang mata pagkatapos ng tanghalian.'], [75, 'Siksik na. Halos hindi na kumakalog.'], [92, 'Konting siksik na lang!']]
-export const shake = (percent) => SHAKE.findLast(([from]) => percent >= from)[1]
+// Paper bills do not clink, and the tin still has sewing things in it.
+const RUSTLE = [[0, 'Kalog-kalog… karayom pa lang.'], [1e-9, 'Kaluskos! May papel na.'], [10, 'Kaluskos nang kaluskos. Kumakapal na.'], [25, 'Makapal na. Huwag ipahiram ang gunting.'],
+  [50, 'Kalahati na! Wala nang lugar ang sinulid.'], [75, 'Siksik na. Halos hindi na maisara.'], [92, 'Konting tiklop na lang!']]
+export const shake = (percent, kind) => (kind === 'bill' ? RUSTLE : SHAKE).findLast(([from]) => percent >= from)[1]
 
 const QUIPS = ['', ' Isang milk tea ang nagtampo.', ' Ang sarap pakinggan.', ' Hindi ka nabudol today.', ' Mahal ka ng future mo.', ' Tinalo mo ang add to cart.']
 export const dropped = (a, n) => `${peso(a)}, pasok!${QUIPS[n % QUIPS.length]}`
