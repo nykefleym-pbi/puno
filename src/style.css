@@ -171,6 +171,8 @@ small { font-size: .9375rem; }
 .pila a { display: block; color: inherit; text-decoration: none; }
 .pila img { position: relative; z-index: 3; width: 100%; }
 .pila .hugis { display: block; margin: calc(-1 * var(--lap)) 0 0 3.59%; padding: var(--lap) 16px 13.5%; line-height: 1.25; }
+.pila .alk--growing .hugis { padding-bottom: 21%; }
+.pila .alk--board { margin-top: -20.5%; } /* its lid is open at the back corners */
 .pila li:last-child .hugis { padding-bottom: calc(40px + env(safe-area-inset-bottom)); }
 .pila b { display: block; font: 400 2.25rem/1.05 var(--display); margin-bottom: 3px; }
 .pila a:focus-visible { outline-offset: -6px; }
