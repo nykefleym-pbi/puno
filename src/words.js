@@ -51,9 +51,9 @@ export const range = (from, to) => (from === to ? day(to) : `${day(from)} hangga
 
 // ---------- the alkansya ----------
 export const HOME = {
-  region: 'Ang alkansya mo', left: (goal, left) => `Target: ${peso(goal)}. Kulang pa ng ${peso(left)}.`, meter: 'Naipon na',
+  region: 'Ang alkansya mo', left: (goal, left) => `Target: ${peso(goal)}. Kulang\u00a0pa\u00a0ng\u00a0${peso(left)}.`, meter: 'Naipon na',
   drop: (a) => `Ihulog ang ${peso(a)}`, hide: (a) => `Itago ang ${peso(a)}`,
-  today: 'ngayon ang hulog', next: (d) => `sa ${day(d)} pa, pero puwede na`, since: (d) => `naghihintay mula ${day(d)}`, bill: 'May dumaan bang bago?',
+  today: 'ngayon ang hulog', next: (d) => `sa ${day(d)} pa, pero puwede na`, since: (d) => `naghihintay mula ${day(d)}`, bill: 'basta may dumaan',
   finishWith: (a) => `Tapusin na sa ${peso(a)}`,
   allIn: 'Kumpleto na ang hulog', allInLine: 'May nasungkit lang, kaya hindi pa puno. Dagdagan, o tapusin na rito.',
   pick: 'Pumili ng numero', pickLine: 'Ihulog ang ganoong karaming piso, tapos i-tap ang numero.', picked: (list) => `Naihulog ngayon: ${list}`, pickedLine: 'Puwede pang humirit ng isa pang numero.',
