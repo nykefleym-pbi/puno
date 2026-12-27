@@ -1,4 +1,6 @@
 export const peso = (n) => (n < 0 ? '−' : '') + '₱' + Math.abs(n).toLocaleString('en-PH', { minimumFractionDigits: Number.isInteger(n) ? 0 : 2, maximumFractionDigits: 2 })
+// Under a stack of coins there is only room for a short amount: ₱12.5K. The full one is in the list below it.
+export const brief = (n) => (Math.round(n) < 1e4 ? peso(Math.round(n)) : '₱' + n.toLocaleString('en-PH', { notation: 'compact', maximumFractionDigits: 1 }))
 
 const at = (s) => new Date(s + 'T00:00:00Z')
 const short = { month: 'short', day: 'numeric', timeZone: 'UTC' }

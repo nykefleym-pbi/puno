@@ -1,4 +1,8 @@
-Copyright 2023 The Special Gothic Project Authors (https://github.com/AlistairMcCready/Special-Gothic)
+Copyright 2011 The Bitter Project Authors (https://github.com/solmatas/BitterPro)
+Copyright 2013 The Alegreya Sans Project Authors (https://github.com/huertatipografica/Alegreya-Sans)
+
+Both are changed here: only the letters this app needs are kept, numbers stand on the line by default,
+and Alegreya Sans is drawn 9% larger with a taller peso sign.
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
 This license is copied below, and is also available with a FAQ at:

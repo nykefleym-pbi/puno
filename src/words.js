@@ -5,7 +5,7 @@ import { day, fullDay, peso } from './format.js'
 export const APP = {
   name: 'Puno',
   pitch: 'Ang alkansyang hindi mo kailangang basagin para malaman kung magkano na.',
-  honest: 'Nasa ’yo ang pera: sa alkansya, bangko o e-wallet. Tagabilang lang si Puno.',
+  honest: 'Nasa ’yo ang pera: sa alkansya, bangko o e\u2011wallet. Tagabilang lang si Puno.',
   start: 'Simulan ang ipon',
   restore: 'Ibalik ang backup ko',
   again: 'Isa pa?',
@@ -20,7 +20,7 @@ export const TABS = [['home', 'Alkansya', 'alkansya'], ['tansan', 'Tansan', 'tan
 export const PICK = 'Pumili ng alkansya'
 export const KINDS = {
   same: { title: 'Lata', what: 'Pare-pareho ang bawat hulog.', open: 'Buksan ang lata!' },
-  growing: { title: 'Kawayan', what: 'Palaki nang palaki, paliit nang paliit, o halo-halo.', open: 'Biyakin ang kawayan!' },
+  growing: { title: 'Kawayan', what: 'Palaki nang palaki, paliit nang paliit, o halo\u2011halo.', open: 'Biyakin ang kawayan!' },
   board: { title: 'Kahon', what: 'Pumili ng numero, 1 hanggang 100.', open: 'Buksan ang kahon!' },
   bill: { title: 'Lata ng biskwit', what: 'Itago ang bawat ₱50 na dumaan. Akala nila, karayom ang laman.', open: 'Buksan ang lata!' },
 }

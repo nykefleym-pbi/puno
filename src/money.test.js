@@ -3,6 +3,7 @@ import {
   addMoney, dateAt, dueOf, editEntry, endDate, fill, heaviest, isFull, makeChallenge, missed, moveDates,
   openCount, removeEntry, target, total,
 } from './money.js'
+import { brief } from './format.js'
 
 const make = (kind, freq, amount, extra = {}) =>
   makeChallenge({ name: 'Test', kind, freq, amount, start: '2027-01-02', ...extra }, 1)
@@ -134,4 +135,8 @@ test('editing, removing and double taps', () => {
   c = removeEntry(c, 1)
   expect(openCount(c)).toBe(52)
   expect(total([0.1, 0.2].reduce((x, a) => addMoney(x, 'extra', a, '2027-01-02'), c))).toBe(0.3)
+})
+
+test('amounts under the coin stacks stay short', () => {
+  expect([20, 1240.5, 9999.6, 12500, 125000, 1300000].map(brief)).toEqual(['₱20', '₱1,241', '₱10K', '₱12.5K', '₱125K', '₱1.3M'])
 })

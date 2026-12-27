@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { fill, filled, missed, streak, toISO, total } from './money.js'
 import { APP, BADGES, COMMON, DONE, HOME, KINDS, LIST, MOVE, REMIND, SETTINGS, TABS, TANSAN, TIPS, WARN, dropped } from './words.js'
-import { month, peso } from './format.js'
+import { brief, month } from './format.js'
 import { HERO, LOLA, tansanPic } from './art.js'
 import { download, forget, load, parse, resume, save, shelve, start } from './store.js'
 import { freshTansan, nextTansan, tansan } from './tansan.js'
@@ -211,7 +211,7 @@ function Stacks({ c }) {
       {months.map(([key, sum]) => (
         <li key={key}>
           <span aria-hidden="true">{Array.from({ length: Math.max(1, Math.round((sum / most) * 8)) }, (_, i) => <i key={i} />)}</span>
-          <b>{peso(sum)}</b><small>{month(key).slice(0, 3)}</small>
+          <b>{brief(sum)}</b><small>{month(key).slice(0, 3)}</small>
         </li>
       ))}
     </ul>
