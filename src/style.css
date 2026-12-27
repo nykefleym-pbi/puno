@@ -110,6 +110,7 @@ small { font-size: .9375rem; }
 .tumpok--papel button::before, .tumpok--papel span::before { inset: 13% 2px; border-radius: 2px; }
 .tumpok--papel .is-done::before { background: linear-gradient(118deg, #ff8a3c 64%, #f0742a 64.6%); }
 .tumpok--papel .is-done b { color: #4a1800; }
+.tumpok li:has(.is-fresh) { z-index: 1; }
 .tumpok button:focus-visible, .tabla button:focus-visible { z-index: 3; outline-offset: -2px; }
 .tabla { --across: 7; display: grid; grid-template-columns: repeat(7, 1fr); margin: 0 11px 10px; }
 .tabla li { aspect-ratio: 1; }
@@ -141,7 +142,8 @@ small { font-size: .9375rem; }
 .ip-tab { position: relative; display: grid; place-items: center; min-height: 56px; color: var(--ink-soft); text-decoration: none; font-weight: 500; }
 .ip-tab[aria-current=page] { color: var(--ink); font-weight: 700; }
 .ip-tab[aria-current=page]::before { content: ""; position: absolute; top: 0; width: 44px; height: 5px; background: var(--ink); }
-.ip-toast { display: flex; align-items: center; gap: 16px; padding: 6px 16px; min-height: 60px; background: var(--ink); color: var(--krema); line-height: 1.25; }
+/* at the top, so it never covers the coin that just landed */
+.ip-toast { position: fixed; inset: 0 0 auto; max-width: 480px; margin: 0 auto; display: flex; align-items: center; gap: 16px; padding: calc(6px + env(safe-area-inset-top)) 16px 6px; min-height: 60px; background: var(--ink); color: var(--krema); line-height: 1.25; }
 .ip-toast span { flex: 1; }
 
 /* ---------- full, then opened ---------- */
@@ -254,7 +256,8 @@ dialog::backdrop { background: rgba(29, 25, 27, .66); }
   .bahay .laman .halaga { grid-column: 1; grid-row: 1 / 4; }
   .bahay .laman > :not(.halaga) { grid-column: 2 / 4; margin: 0; padding: 0; text-align: right; font-size: 1rem; line-height: 1.2; }
   .target span { display: inline; font-size: 1rem; }
-  .bahay .laman .ip-btn { min-height: 36px; }
+  .bahay .laman .ip-btn { position: relative; min-height: 36px; }
+  .laman .ip-btn::after { content: ""; position: absolute; inset: -4px -13px -6px; }
   /* the first coin must be seen landing, so the tips wait under the pile */
   .bahay .alk__body { display: flex; flex-direction: column; }
   .note--tips { order: 1; }
