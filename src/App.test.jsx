@@ -42,8 +42,9 @@ const startWeekly = async () => {
 test('first drop, undo, a double tap, and reopening the app', async () => {
   expect(screen.getByRole('heading', { name: 'Puno' })).toBeTruthy()
   await startWeekly()
-  expect(jar().getByText('Target: ₱27,560. Kulang pa ng ₱27,560.')).toBeTruthy()
-  expect(screen.getByText('Week 1, ngayon ang hulog')).toBeTruthy()
+  expect(jar().getByText('Kulang pa ng ₱27,560')).toBeTruthy()
+  expect(screen.getByText(/Target: ₱27,560\./)).toBeTruthy()
+  expect(screen.getByText('Week 1, ngayon')).toBeTruthy()
   expect(document.querySelector('.is-waiting')).toBeTruthy() // a coin waits at the slot
   await drop()
   expect(jar().getByText('₱20')).toBeTruthy()
@@ -57,7 +58,7 @@ test('first drop, undo, a double tap, and reopening the app', async () => {
   await tap('Week 1, ₱20, hindi pa, Sat, Jan 2')
   await open()
   expect(jar().getByText('₱20')).toBeTruthy()
-  expect(screen.getByText('Week 2, para sa Sat, Jan 9')).toBeTruthy()
+  expect(screen.getByText('Week 2, Sat, Jan 9')).toBeTruthy()
   expect(document.querySelector('.alk__slot').children).toHaveLength(0) // nothing is due, so the slot is empty
   // Tapping a filled circle opens it instead of counting twice, and can take the drop back.
   await tap('Week 1, ₱20, naihulog na')
@@ -129,7 +130,7 @@ test('the number board: any number, never late', async () => {
   await tap('Simulan na!')
   await go('')
   await tap('Numero 42, hindi pa')
-  expect(jar().getByText('Target: ₱5,050. Kulang pa ng ₱5,008.')).toBeTruthy()
+  expect(jar().getByText('Kulang pa ng ₱5,008')).toBeTruthy()
   expect(screen.getByText('Naihulog ngayon: ₱42')).toBeTruthy()
   await open('2027-02-20')
   expect(screen.getByText('Pumili ng numero')).toBeTruthy()
@@ -220,7 +221,7 @@ test('after the last date, an open circle can still be filled or left', async ()
   await go('')
   for (let i = 0; i < 11; i++) await drop()
   await open('2028-01-05')
-  expect(screen.getByText('Month 12, para sa Thu, Dec 2')).toBeTruthy()
+  expect(screen.getByText('Month 12, Thu, Dec 2')).toBeTruthy()
   await tap('Tapusin na sa ₱220')
   await go('history')
   expect(screen.getByText('₱220 sa ₱240, tapos na')).toBeTruthy()

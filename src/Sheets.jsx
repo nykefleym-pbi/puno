@@ -4,8 +4,8 @@ import { fullDay, peso, readAmount } from './format.js'
 import { ENTRY, LIST, MONEY, MOVE, REMIND, SETUP } from './words.js'
 import { googleLink, icsFile, schedule } from './calendar.js'
 import { download } from './store.js'
-import { PISO } from './art.js'
-import { Button, Choice, Coins, Field, Icon, Sheet } from './ui.jsx'
+import { Button, Choice, Coins, Field, Sheet } from './ui.jsx'
+import { Amount } from './Home.jsx'
 
 export function Money({ c, today, onChange, onClose }) {
   const [type, setType] = useState('extra')
@@ -87,7 +87,7 @@ export function Reminder({ c, today, time, onTime, onClose }) {
 export function Earlier({ c, busy, onResume, onDelete, onClose }) {
   return (
     <Sheet title={c.name} onClose={onClose}>
-      <p><span className="ip-amt ip-amt--lg">{peso(total(c))}</span><br /><span className="ip-of">{LIST.of(total(c), c.goal)}, {LIST.status[c.status]}</span></p>
+      <div><Amount n={total(c)} /><p>{LIST.of(total(c), c.goal)}, {LIST.status[c.status]}</p></div>
       <Entries c={c} />
       {c.status === 'stopped' && (busy ? <p className="ip-note">{LIST.busy}</p> : <Button wide onClick={onResume}>{LIST.resume}</Button>)}
       <Button look="danger" wide onClick={onDelete}>{LIST.delete}</Button>
@@ -97,17 +97,16 @@ export function Earlier({ c, busy, onResume, onDelete, onClose }) {
 
 export function Entries({ c, onPick }) {
   const list = [...c.entries].sort((a, b) => b.date.localeCompare(a.date) || b.id - a.id)
-  if (!list.length) return <div className="wala"><img src={PISO} alt="" /><p className="kalog">{LIST.empty}</p></div>
+  if (!list.length) return <p className="wala">{LIST.empty}</p>
   return (
-    <ul className="ip-list rows listahan">
+    <ul className="listahan">
       {list.map((e) => {
         const Row = onPick ? 'button' : 'div'
         return (
           <li key={e.id}>
             <Row className="row" type={onPick && 'button'} onClick={onPick && (() => onPick(e.id))}>
-              <span className={`ip-tok ${e.type === 'out' ? 'ip-tok--miss' : ''}`}><Icon name={{ drop: 'check', extra: 'plus', out: 'minus' }[e.type]} /></span>
               <span><b>{ENTRY.title(c, e)}</b><small>{fullDay(e.date)}</small></span>
-              <span className={`ip-amt ip-amt--row ${e.type === 'out' ? 'ip-amt--out' : 'ip-amt--in'}`}>{e.type === 'out' ? '−' : '+'}{peso(e.amount)}</span>
+              <span className={`tala ${e.type === 'out' ? 'tala--out' : ''}`}>{e.type === 'out' ? '−' : '+'}{peso(e.amount)}</span>
             </Row>
           </li>
         )

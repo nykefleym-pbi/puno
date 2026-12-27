@@ -1,12 +1,11 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { fill, missed, toISO, total } from './money.js'
-import { peso } from './format.js'
 import { APP, COMMON, DONE, KINDS, LIST, MOVE, REMIND, SETTINGS, TABS, TIPS, WARN, dropped } from './words.js'
-import { FILLED, HERO, LOLA, WHOLE } from './art.js'
+import { HERO, LOLA } from './art.js'
 import { download, forget, load, parse, resume, save, shelve, start } from './store.js'
 import { Alert, Button, Icon, Note } from './ui.jsx'
 import { Pick, Setup } from './Setup.jsx'
-import { Drop, Home } from './Home.jsx'
+import { Amount, Drop, Home } from './Home.jsx'
 import { Earlier, Entries, Entry, Money, Move, Reminder } from './Sheets.jsx'
 
 const listen = (event, target = window) => (run) => { target.addEventListener(event, run); return () => target.removeEventListener(event, run) }
@@ -81,8 +80,8 @@ export default function App() {
   const setup = !c && (view === 'pick' ? <Pick /> : KINDS[view] ? <Setup key={view} kind={view} today={today} onStart={begin} /> : null)
   const tab = ['history', 'settings'].includes(view) && (c || past.length) ? view : 'home'
   const problems = <>
-    {!kept && <Note kind="bad" icon="warning" live="alert" title={WARN.notSaved}>{WARN.notSavedText} <Button look="danger" small onClick={backUp}>{WARN.notSavedAct}</Button></Note>}
-    {badFile && <Note kind="bad" icon="warning" live="alert" title={WARN.badFile}>{badFile} {WARN.unchanged}</Note>}
+    {!kept && <Note kind="bad" live="alert" title={WARN.notSaved}><p>{WARN.notSavedText}</p><Button look="danger" small onClick={backUp}>{WARN.notSavedAct}</Button></Note>}
+    {badFile && <Note kind="bad" live="alert" title={WARN.badFile}><p>{badFile} {WARN.unchanged}</p></Note>}
   </>
 
   if (setup) return setup
@@ -103,7 +102,7 @@ export default function App() {
             <Button look="quiet" small onClick={() => { setState(toast.undo); setToast(null); setCoin(0) }}>{COMMON.undo}</Button>
           </div>
         )}
-        {(c || past.length > 0) && <div className="mesa">
+        {(c || past.length > 0) && <div className="ibaba">
           {tab === 'home' && c && <Drop c={c} today={today} onFill={onFill} />}
           <Tabs tab={tab} />
         </div>}
@@ -125,9 +124,9 @@ export default function App() {
 
 const Tabs = ({ tab }) => (
   <nav className="ip-tabs" aria-label="Menu">
-    {TABS.map(([id, label, icon]) => (
+    {TABS.map(([id, label]) => (
       <a key={id} className="ip-tab" href={`#${id}`} aria-current={tab === id ? 'page' : undefined} onClick={(e) => { e.preventDefault(); location.replace(`#${id}`) }}>
-        <Icon name={icon} />{label}
+        {label}
       </a>
     ))}
   </nav>
@@ -141,15 +140,15 @@ const FilePick = ({ className, onFile, children }) => (
 )
 
 const Welcome = ({ again, onRestore }) => (
-  <main className="screen">
-    <section className="ip-state">
-      <img src={again ? LOLA : HERO} alt={again ? APP.lolaAlt : APP.heroAlt} />
+  <main className={`simula ${again ? 'simula--ulit' : ''}`}>
+    <img src={again ? LOLA : HERO} alt={again ? APP.lolaAlt : APP.heroAlt} />
+    <div>
       <h1 className="ip-title ip-title--xl" tabIndex={-1}>{again ? APP.again : APP.name}</h1>
-      {again ? <p>{APP.againLine}</p> : <><p className="kalog">{APP.proverb}</p><p>{APP.pitch}</p></>}
+      <p>{again ? APP.againLine : APP.pitch}</p>
       <a className="ip-btn ip-btn--wide" href="#pick">{again ? APP.againStart : APP.start}</a>
       {!again && <FilePick className="ip-btn ip-btn--quiet" onFile={onRestore}>{APP.restore}</FilePick>}
       {!again && <p className="ip-note">{APP.honest}</p>}
-    </section>
+    </div>
   </main>
 )
 
@@ -163,9 +162,8 @@ const BY_HAND = /iPhone|iPad/.test(navigator.userAgent) ? TIPS.iphone : TIPS.and
 function Tips({ onRemind, onDone }) {
   const add = useAddToHome()
   return (
-    <Note kind="tip" icon="bell" title={TIPS.title}>
-      {add === null ? TIPS.remindOnly : TIPS.both}
-      {add === undefined && ` ${BY_HAND}`}
+    <Note title={TIPS.title}>
+      <p>{add === null ? TIPS.remindOnly : TIPS.both}{add === undefined && ` ${BY_HAND}`}</p>
       <Button look="quiet" small onClick={onRemind}>{TIPS.remind}</Button>
       {add && <Button look="quiet" small onClick={add}>{TIPS.add}</Button>}
       <Button look="quiet" small onClick={onDone}>{TIPS.hide}</Button>
@@ -175,24 +173,31 @@ function Tips({ onRemind, onDone }) {
 
 const History = ({ c, past, onOpen }) => (
   <main className="screen">
-    <div><h1 className="ip-title" tabIndex={-1}>{LIST.title}</h1><p className="ip-of">{LIST.line}</p></div>
-    {c && <section className="ip-stack" aria-label={c.name}>
-      <div className="ip-split"><h2 className="ip-title2">{c.name}</h2><span className="ip-of">{LIST.saved(total(c))}</span></div>
+    <h1 className="ip-title" tabIndex={-1}>{LIST.title}</h1>
+    <p>{LIST.line}</p>
+    {c && <section aria-label={c.name}>
+      <header className={`banda hugis kulay--${c.kind}`}><h2>{c.name}</h2><Amount n={total(c)} /></header>
       <Entries c={c} onPick={(id) => onOpen({ type: 'entry', id })} />
     </section>}
-    {past.length > 0 && <section className="ip-stack" aria-label={LIST.earlier}>
+    {past.length > 0 && <section aria-label={LIST.earlier}>
       <h2 className="ip-title2">{LIST.earlier}</h2>
-      <ul className="ip-list rows dati">
-        {past.map((x) => <Row key={x.id} pic={(x.status === 'finished' ? FILLED : WHOLE)[x.kind]} title={x.name} sub={`${LIST.of(total(x), x.goal)}, ${LIST.status[x.status]}`} onClick={() => onOpen({ type: 'earlier', id: x.id })} />)}
+      <ul className="dati">
+        {past.map((x) => (
+          <li key={x.id}>
+            <button type="button" className={`banda hugis kulay--${x.kind}`} onClick={() => onOpen({ type: 'earlier', id: x.id })}>
+              <b>{x.name}</b><small>{LIST.of(total(x), x.goal)}, {LIST.status[x.status]}</small>
+            </button>
+          </li>
+        ))}
       </ul>
     </section>}
   </main>
 )
 
-const Row = ({ icon, pic, title, sub, danger, onClick }) => (
+const Row = ({ title, sub, danger, onClick }) => (
   <li>
     <button type="button" className={`row ${danger ? 'row--danger' : ''}`} onClick={onClick}>
-      {pic ? <img src={pic} alt="" /> : <Icon name={icon} />}<span><b>{title}</b>{sub && <small>{sub}</small>}</span>{onClick && <Icon name="next" />}
+      <span><b>{title}</b>{sub && <small>{sub}</small>}</span>{!danger && <Icon name="next" />}
     </button>
   </li>
 )
@@ -202,17 +207,23 @@ function Settings({ c, today, settings, onOpen, onBackUp, onRestore, onStop }) {
   return (
     <main className="screen">
       <h1 className="ip-title" tabIndex={-1}>{SETTINGS.title}</h1>
-      {c && <ul className="ip-list rows" aria-label={c.name}>
-        <Row icon="bell" title={REMIND.title} sub={REMIND.row} onClick={() => onOpen({ type: 'reminder' })} />
-        {missed(c, today).length > 0 && <Row icon="calendar" title={MOVE.title} sub={MOVE.row} onClick={() => onOpen({ type: 'move' })} />}
-        <Row icon="minus" title={SETTINGS.stop} sub={SETTINGS.stopSub} onClick={onStop} />
-        <Row icon="trash" title={SETTINGS.delete} danger onClick={() => onOpen({ type: 'delete', id: c.id })} />
-      </ul>}
-      <ul className="ip-list rows" aria-label={SETTINGS.record}>
-        <Row icon="alkansya" title={SETTINGS.backup} sub={settings.lastBackup ? SETTINGS.lastBackup(settings.lastBackup) : SETTINGS.backupSub} onClick={onBackUp} />
-        <li><FilePick className="row" onFile={onRestore}><Icon name="history" /><span><b>{SETTINGS.restore}</b><small>{SETTINGS.restoreSub}</small></span><Icon name="next" /></FilePick></li>
-        {add && <Row icon="plus" title={TIPS.add} sub={TIPS.addRow} onClick={add} />}
-      </ul>
+      {c && <section>
+        <h2 className="ip-title2">{c.name}</h2>
+        <ul className="listahan">
+          <Row title={REMIND.title} sub={REMIND.row} onClick={() => onOpen({ type: 'reminder' })} />
+          {missed(c, today).length > 0 && <Row title={MOVE.title} sub={MOVE.row} onClick={() => onOpen({ type: 'move' })} />}
+          <Row title={SETTINGS.stop} sub={SETTINGS.stopSub} onClick={onStop} />
+          <Row title={SETTINGS.delete} danger onClick={() => onOpen({ type: 'delete', id: c.id })} />
+        </ul>
+      </section>}
+      <section>
+        <h2 className="ip-title2">{SETTINGS.record}</h2>
+        <ul className="listahan">
+          <Row title={SETTINGS.backup} sub={settings.lastBackup ? SETTINGS.lastBackup(settings.lastBackup) : SETTINGS.backupSub} onClick={onBackUp} />
+          <li><FilePick className="row" onFile={onRestore}><span><b>{SETTINGS.restore}</b><small>{SETTINGS.restoreSub}</small></span><Icon name="next" /></FilePick></li>
+          {add && <Row title={TIPS.add} sub={TIPS.addRow} onClick={add} />}
+        </ul>
+      </section>
       {add === undefined && <p className="ip-note"><b>{TIPS.add}.</b> {BY_HAND}</p>}
       <p className="ip-note">{SETTINGS.note}</p>
     </main>

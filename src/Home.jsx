@@ -2,72 +2,72 @@ import { useEffect, useRef, useState } from 'react'
 import { dueOf, endDate, filled, isFull, missed, openCount, target, total } from './money.js'
 import { peso } from './format.js'
 import { FULL, HOME, HOW_OFTEN, KINDS, MOVE, shake, unitOf } from './words.js'
-import { BASE, CROSS, FILLED, MID, OPEN, PAPEL, PISO, SHADE, SLOT, TOP } from './art.js'
-import { Button, Icon, Note, Tape } from './ui.jsx'
+import { HAND, OPEN, PAPEL, PISO, TOP } from './art.js'
+import { Button, Icon, Note } from './ui.jsx'
 
-const Money = ({ kind, amount, className = '' }) => (kind === 'bill'
-  ? <span className={`papel ${className}`} aria-hidden="true"><img src={PAPEL} alt="" /><b>{peso(amount)}</b></span>
-  : <img className={`piso ${className}`} src={PISO} alt="" />)
-
-// The alkansya itself. Whatever goes inside is printed on its wrapper, however long that gets.
-export function Alkansya({ kind, amount, waiting, coin = 0, children }) {
+// The alkansya itself: a top with its slot, over a body that is as tall as what is printed on it.
+export function Alkansya({ kind, waiting, coin = 0, opened, className = '', children }) {
   const ref = useRef(null)
-  const [x, y] = SLOT[kind]
   useEffect(() => { // it wobbles as the money lands
     if (!coin || matchMedia('(prefers-reduced-motion: reduce)').matches) return
     navigator.vibrate?.(25)
-    ref.current.animate?.([0, -1.1, .9, -.5, 0].map((r) => ({ transform: `rotate(${r}deg)` })), { duration: 380, delay: 460, easing: 'ease-out' })
+    ref.current.animate?.([0, -.8, .6, -.3, 0].map((r) => ({ transform: `rotate(${r}deg)` })), { duration: 340, delay: 420, easing: 'ease-out' })
   }, [coin])
   return (
-    <div className={`alk alk--${kind}`} ref={ref}>
+    <div className={`alk alk--${kind} ${className}`} ref={ref}>
       <div className="alk__top">
-        <img src={TOP[kind]} alt="" />
-        <div className="alk__slot" style={{ left: `${x}%`, bottom: `${100 - y}%` }} aria-hidden="true">
-          {coin > 0 && <Money key={coin} kind={kind} amount={amount} className="is-in" />}
-          {waiting && <Money key={`w${coin}`} kind={kind} amount={amount} className={coin ? 'is-next' : 'is-waiting'} />}
+        <img src={(opened ? OPEN : TOP)[kind]} alt="" />
+        <div className="alk__slot" aria-hidden="true">
+          {coin > 0 && <img key={coin} className="is-in" src={kind === 'bill' ? PAPEL : PISO} alt="" />}
+          {waiting && <img key={`w${coin}`} className={`kamay ${coin ? 'is-next' : 'is-waiting'}`} src={HAND[kind]} alt="" />}
         </div>
       </div>
-      <div className="alk__body" style={{ backgroundImage: `url(${MID[kind]})` }}>{children}</div>
-      <img className="alk__base" src={BASE[kind]} alt="" />
+      <div className="alk__body hugis">{children}</div>
     </div>
   )
 }
 
-export const Printed = () => <p className="printed" aria-hidden="true"><b>IPON</b> CHALLENGE</p>
+// Long amounts get smaller type, so they stay on one line.
+export const Amount = ({ n, className = '' }) => { const text = peso(n); return <span className={`halaga ${className}`} style={{ '--n': text.length }}>{text}</span> }
 
 export function Home({ c, today, tips, coin, onFill, onOpen, onFinish }) {
   if (isFull(c)) return <Full c={c} onFinish={onFinish} onOpen={onOpen} />
   const saved = total(c)
   const percent = Math.min(100, (saved / c.goal) * 100)
   const next = target(c, today)
+  const board = c.kind === 'board'
   const picks = c.entries.filter((e) => e.type === 'drop' && e.date === today)
-  const waiting = c.kind === 'board' ? !picks.length : !!next && (next.slot === null || dueOf(c, next) <= today)
+  const waiting = board ? !picks.length : !!next && (next.slot === null || dueOf(c, next) <= today)
+  const joke = shake(percent, c.kind)
   return (
-    <main className="screen">
-      <Alkansya kind={c.kind} amount={c.amount} waiting={waiting} coin={coin}>
-        <Tape as="h1" tabIndex={-1}>{c.name}</Tape>
-        <Printed />
+    <main className={`bahay kulay--${c.kind}`}>
+      <div className="itaas">
+        <h1 className="pangalan" tabIndex={-1}>{c.name}</h1>
+        <p className="kalog">{joke}</p>
+      </div>
+      <Alkansya kind={c.kind} waiting={waiting} coin={coin}>
         <section className="laman" aria-label={HOME.region}>
-          <span className="ip-amt ip-amt--xl">{peso(saved)}</span>
-          <p>{HOME.left(c.goal, c.goal - saved)}</p>
-          <div className="rolyo" role="progressbar" aria-label={HOME.meter} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.floor(percent)}>
-            {saved > 0 && <span style={{ width: `${percent}%` }} />}
-          </div>
-          <p className="kalog">{shake(percent, c.kind)}</p>
+          <Amount n={saved} />
+          <p>{HOME.left(c.goal - saved)}</p>
+          <Button look="quiet" small onClick={() => onOpen({ type: 'money' })}>{HOME.more}</Button>
+          <progress className="ip-sr" aria-label={HOME.meter} max="100" value={Math.floor(percent)} />
         </section>
-        {c.kind === 'board' && <div className="sabi">
+        {board && <div className="sabi">
           <h2 className="ip-title2">{picks.length ? HOME.picked(picks.map((e) => peso(e.amount)).join(', ')) : HOME.pick}</h2>
           <p>{picks.length ? HOME.pickedLine : HOME.pickLine}</p>
         </div>}
-        {!next && c.kind !== 'board' && <div className="sabi">
-          <h2 className="ip-title2">{HOME.allIn}</h2>
+        {!next && !board && <Note title={HOME.allIn} live="status">
           <p>{HOME.allInLine}</p>
           <Button wide onClick={onFinish}>{HOME.finishWith(saved)}</Button>
-        </div>}
+        </Note>}
         <Missed c={c} today={today} onFill={onFill} onOpen={onOpen} onFinish={onFinish} />
         {tips}
         <Tracker c={c} today={today} coin={coin} onFill={onFill} onOpen={onOpen} />
-        <Button look="second" wide onClick={() => onOpen({ type: 'money' })}>{HOME.more}</Button>
+        <div className="paa">
+          <p className="kalog">{joke}</p>
+          <p><b>{HOME.count(filled(c).size, c.circles.length)}</b>, {c.kind === 'bill' ? HOME.each(c.amount) : board ? HOME.board : HOW_OFTEN[c.freq]}. {HOME.goal(c.goal)}</p>
+          <p>{HOME.hint}</p>
+        </div>
       </Alkansya>
     </main>
   )
@@ -81,8 +81,7 @@ export function Drop({ c, today, onFill }) {
   const when = !due ? HOME.bill : due === today ? HOME.today : HOME.on(due)
   return (
     <button type="button" className="hulog" onClick={() => onFill(next.n)}>
-      <Money kind={c.kind} amount={c.amount} />
-      <span><b>{(due ? HOME.drop : HOME.hide)(next.amount)}</b> <small>{unitOf(c)} {next.n}, {when}</small></span>
+      <b>{(due ? HOME.drop : HOME.hide)(next.amount)}</b> <small>{unitOf(c)} {next.n}, {when}</small>
     </button>
   )
 }
@@ -93,8 +92,8 @@ function Missed({ c, today, onFill, onOpen, onFinish }) {
   const [oldest] = open
   const shown = target(c, today).n === oldest.n // the main button already offers this one
   return (
-    <Note kind="missed" icon="clock" title={HOME.missed(open.length, open.reduce((a, x) => a + x.amount, 0))}>
-      {HOME.missedLine}
+    <Note title={HOME.missed(open.length, open.reduce((a, x) => a + x.amount, 0))}>
+      <p>{HOME.missedLine}</p>
       {!shown && <Button look="quiet" small onClick={() => onFill(oldest.n)}>{HOME.dropOld(c, oldest)}</Button>}
       <Button look="quiet" small onClick={() => onOpen({ type: 'move' })}>{MOVE.title}</Button>
       {endDate(c) < today && <Button look="quiet" small onClick={onFinish}>{HOME.finishWith(total(c))}</Button>}
@@ -102,48 +101,54 @@ function Missed({ c, today, onFill, onOpen, onFinish }) {
   )
 }
 
-const Mark = ({ n, cross, fresh }) => <svg className={`mark ${fresh ? 'is-fresh' : ''}`} viewBox="0 0 40 40" aria-hidden="true"><path d={(cross ? CROSS : SHADE)[n % 3]} /></svg>
+// Money lies the way it does in a real alkansya: from the bottom up, every other row moved over by half a coin.
+// 52 weeks fill eight rows of seven and six exactly. Fewer drops get bigger coins.
+const RISE = .872
+function pile(count) {
+  const across = count <= 12 ? 4 : count <= 26 ? 6 : 7
+  const spots = []
+  for (let row = 0; spots.length < count; row++) for (let i = 0; i < across - (row % 2) && spots.length < count; i++) spots.push([i + (row % 2) / 2, row])
+  const rows = spots.at(-1)[1] + 1
+  return { across, rows, spots, high: RISE * (rows - 1) + 1 }
+}
+const shape = (p) => ({ aspectRatio: `${p.across} / ${p.high}`, '--w': `${100 / p.across}%`, '--across': p.across })
+const place = (p, i) => { const [x, row] = p.spots[i]; return { left: `${(x / p.across) * 100}%`, bottom: `${((row * RISE) / p.high) * 100}%`, '--up': p.rows - row } }
 
-const PAGE = 30
+const PAGE = { bill: 50 }
 function Tracker({ c, today, coin, onFill, onOpen }) {
   const done = filled(c)
-  const fresh = coin > 0 && c.entries.at(-1)?.n // only the newest mark is drawn as you watch
+  const fresh = coin > 0 && c.entries.at(-1)?.n // only the newest one falls as you watch
   const next = target(c, today)
   const late = new Set(missed(c, today).map((x) => x.n))
-  const paged = c.circles.length > 100
-  const [page, setPage] = useState(null)
-  const at = page ?? (paged && next ? Math.floor((next.n - 1) / PAGE) : 0)
-  const cells = paged ? c.circles.slice(at * PAGE, (at + 1) * PAGE) : c.circles
-  const unit = unitOf(c)
   const board = c.kind === 'board'
+  const size = PAGE[c.kind] ?? 30
+  const paged = !board && c.circles.length > 52
+  const [page, setPage] = useState(null)
+  const at = page ?? (paged && next ? Math.floor((next.n - 1) / size) : 0)
+  const cells = paged ? c.circles.slice(at * size, (at + 1) * size) : c.circles
+  const unit = unitOf(c)
+  const lay = board ? null : pile(paged ? size : cells.length)
 
   const describe = (x) => HOME.cell(board ? `${unit} ${x.n}` : `${unit} ${x.n}, ${peso(x.amount)}`, done.has(x.n), dueOf(c, x))
-  const state = (x) => (done.has(x.n) ? 'is-done' : x.n === next?.n ? 'is-today' : late.has(x.n) ? 'is-missed' : '')
+  const state = (x) => (done.has(x.n) ? `is-done${x.n === fresh ? ' is-fresh' : ''}` : x.n === next?.n ? 'is-today' : late.has(x.n) ? 'is-missed' : '')
 
   return (
-    <section className="ip-stack" aria-label={HOME.drops}>
-      <div className="ip-split">
-        <h2 className="ip-title2">{HOME.count(done.size, c.circles.length)}</h2>
-        <span className="ip-of">{c.kind === 'bill' ? HOME.each(c.amount) : board ? HOME.board : HOW_OFTEN[c.freq]}</span>
-      </div>
+    <section className="mga-hulog" aria-label={HOME.drops}>
       {paged && (
         <div className="pager">
           <Button look="quiet" className="ip-btn--icon" aria-label={HOME.back} disabled={at === 0} onClick={() => setPage(at - 1)}><Icon name="back" /></Button>
           <span aria-live="polite">{HOME.page(unit, cells[0].n, cells.at(-1).n)}</span>
-          <Button look="quiet" className="ip-btn--icon" aria-label={HOME.forward} disabled={(at + 1) * PAGE >= c.circles.length} onClick={() => setPage(at + 1)}><Icon name="next" /></Button>
+          <Button look="quiet" className="ip-btn--icon" aria-label={HOME.forward} disabled={(at + 1) * size >= c.circles.length} onClick={() => setPage(at + 1)}><Icon name="next" /></Button>
         </div>
       )}
-      <ul className={`bilog ${board ? 'bilog--board' : ''}`}>
-        {cells.map((x) => (
-          <li key={x.n}>
+      <ul className={board ? 'tabla' : `tumpok ${c.kind === 'bill' ? 'tumpok--papel' : ''}`} style={lay && shape(lay)}>
+        {cells.map((x, i) => (
+          <li key={x.n} style={lay && place(lay, i)}>
             <button type="button" className={state(x)} aria-label={describe(x)}
-              onClick={() => (done.has(x.n) ? onOpen({ type: 'entry', id: c.entries.find((e) => e.type === 'drop' && e.n === x.n).id }) : onFill(x.n))}>
-              {x.n}{done.has(x.n) && <Mark n={x.n} cross={board} fresh={x.n === fresh} />}
-            </button>
+              onClick={() => (done.has(x.n) ? onOpen({ type: 'entry', id: c.entries.find((e) => e.type === 'drop' && e.n === x.n).id }) : onFill(x.n))}>{x.n}</button>
           </li>
         ))}
       </ul>
-      <p className="ip-note">{HOME.hint}</p>
     </section>
   )
 }
@@ -153,17 +158,25 @@ function Full({ c, onFinish, onOpen }) {
   const [opened, setOpened] = useState(false)
   const title = useRef(null)
   useEffect(() => { if (opened) { title.current.focus({ preventScroll: true }); scrollTo(0, 0) } }, [opened])
+  const lay = pile(52)
   return (
-    <main className="screen">
-      <section className="ip-state">
-        <img className={opened ? 'bukas' : 'siksik'} src={(opened ? OPEN : FILLED)[c.kind]} alt={opened ? FULL.openAlt : FULL.closedAlt} />
+    <main className={`bahay puno kulay--${c.kind}`}>
+      <div className="itaas">
         <h1 className="ip-title ip-title--xl" ref={title} tabIndex={-1}>{opened ? FULL.title2 : FULL.title}</h1>
-        <span className="ip-amt ip-amt--xl">{peso(total(c))}</span>
+        {!opened && <p>{FULL.line(c.name)}{openCount(c) > 0 && ` ${FULL.open}`}</p>}
+      </div>
+      <Alkansya kind={c.kind} opened={opened} className={opened ? 'bukas' : 'siksik'}>
+        <section className="laman">
+          <Amount n={total(c)} />
+          <Button look="quiet" small onClick={() => onOpen({ type: 'money' })}>{HOME.more}</Button>
+        </section>
         {opened
-          ? <><p>{FULL.line2(c)}</p><p>{FULL.warn(c.name)}</p><Button wide onClick={onFinish}>{FULL.finish}</Button></>
-          : <><p>{FULL.line(c.name)}{openCount(c) > 0 && ` ${FULL.open}`}</p><Button wide onClick={() => setOpened(true)}>{KINDS[c.kind].open}</Button></>}
-        <Button look="quiet" onClick={() => onOpen({ type: 'money' })}>{HOME.more}</Button>
-      </section>
+          ? <div className="sabi"><p>{FULL.line2(c)} {FULL.warn(c.name)}</p><Button wide onClick={onFinish}>{FULL.finish}</Button></div>
+          : <Button wide onClick={() => setOpened(true)}>{KINDS[c.kind].open}</Button>}
+        <ul className={`tumpok ${c.kind === 'bill' ? 'tumpok--papel' : ''}`} style={shape(lay)} aria-hidden="true">
+          {lay.spots.map((_, i) => <li key={i} style={place(lay, i)}><span className="is-done" /></li>)}
+        </ul>
+      </Alkansya>
     </main>
   )
 }
