@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { fill, missed, toISO, total } from './money.js'
 import { peso } from './format.js'
 import { APP, COMMON, DONE, KINDS, LIST, MOVE, REMIND, SETTINGS, TABS, TIPS, WARN, dropped } from './words.js'
-import { HERO, LOLA, WHOLE } from './art.js'
+import { FILLED, HERO, LOLA, WHOLE } from './art.js'
 import { download, forget, load, parse, resume, save, shelve, start } from './store.js'
 import { Alert, Button, Icon, Note } from './ui.jsx'
 import { Pick, Setup } from './Setup.jsx'
@@ -182,8 +182,8 @@ const History = ({ c, past, onOpen }) => (
     </section>}
     {past.length > 0 && <section className="ip-stack" aria-label={LIST.earlier}>
       <h2 className="ip-title2">{LIST.earlier}</h2>
-      <ul className="ip-list rows">
-        {past.map((x) => <Row key={x.id} pic={WHOLE[x.kind]} title={x.name} sub={`${LIST.of(total(x), x.goal)}, ${LIST.status[x.status]}`} onClick={() => onOpen({ type: 'earlier', id: x.id })} />)}
+      <ul className="ip-list rows dati">
+        {past.map((x) => <Row key={x.id} pic={(x.status === 'finished' ? FILLED : WHOLE)[x.kind]} title={x.name} sub={`${LIST.of(total(x), x.goal)}, ${LIST.status[x.status]}`} onClick={() => onOpen({ type: 'earlier', id: x.id })} />)}
       </ul>
     </section>}
   </main>

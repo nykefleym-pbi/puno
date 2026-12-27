@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { dueOf, endDate, filled, isFull, missed, openCount, target, total } from './money.js'
 import { peso } from './format.js'
 import { FULL, HOME, HOW_OFTEN, KINDS, MOVE, shake, unitOf } from './words.js'
-import { BASE, CROSS, MID, OPEN, PAPEL, PISO, SHADE, SLOT, TOP, WHOLE } from './art.js'
+import { BASE, CROSS, FILLED, MID, OPEN, PAPEL, PISO, SHADE, SLOT, TOP } from './art.js'
 import { Button, Icon, Note, Tape } from './ui.jsx'
 
 const Money = ({ kind, amount, className = '' }) => (kind === 'bill'
@@ -78,7 +78,7 @@ export function Drop({ c, today, onFill }) {
   const next = isFull(c) ? null : target(c, today)
   if (!next) return null
   const due = dueOf(c, next)
-  const when = !due ? HOME.bill : due === today ? HOME.today : due > today ? HOME.next(due) : HOME.since(due)
+  const when = !due ? HOME.bill : due === today ? HOME.today : HOME.on(due)
   return (
     <button type="button" className="hulog" onClick={() => onFill(next.n)}>
       <Money kind={c.kind} amount={c.amount} />
@@ -156,7 +156,7 @@ function Full({ c, onFinish, onOpen }) {
   return (
     <main className="screen">
       <section className="ip-state">
-        <img className={opened ? 'bukas' : 'siksik'} src={(opened ? OPEN : WHOLE)[c.kind]} alt={opened ? FULL.openAlt : FULL.closedAlt} />
+        <img className={opened ? 'bukas' : 'siksik'} src={(opened ? OPEN : FILLED)[c.kind]} alt={opened ? FULL.openAlt : FULL.closedAlt} />
         <h1 className="ip-title ip-title--xl" ref={title} tabIndex={-1}>{opened ? FULL.title2 : FULL.title}</h1>
         <span className="ip-amt ip-amt--xl">{peso(total(c))}</span>
         {opened

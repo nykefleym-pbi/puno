@@ -22,7 +22,7 @@ export const PICK = 'Pumili ng alkansya'
 export const KINDS = {
   same: { title: 'Lata', what: 'Parehong halaga', line: 'Pare-pareho ang bawat hulog. Parang order mo sa karinderya: ’yung dati.', open: 'Buksan ang lata!' },
   growing: { title: 'Kawayan', what: 'Pataas nang pataas', line: 'Gaya ng 52-week: maliit muna, tapos lumalaki. Parang bill sa kuryente, pero sa ’yo ang punta.', open: 'Biyakin ang kawayan!' },
-  board: { title: 'Kahon', what: 'Number board, 1 hanggang 100', line: 'Pumili ng numero, ’yon ang ihuhulog mo. Parang bingo, pero ikaw lagi ang panalo.', open: 'Buksan ang kahon!' },
+  board: { title: 'Kahon', what: 'Number board, 1-100', line: 'Pumili ng numero, ’yon ang ihuhulog mo. Parang bingo, pero ikaw lagi ang panalo.', open: 'Buksan ang kahon!' },
   bill: { title: 'Lata ng biskwit', what: 'Tagong singkwenta', line: 'Bawat ₱50 na dumaan sa ’yo, itago rito. Akala nila, karayom ang laman.', open: 'Buksan ang lata!' },
 }
 
@@ -30,7 +30,7 @@ export const KINDS = {
 export const SETUP = {
   name: 'Para saan ang ipon?', namePlaceholder: 'Pang-Boracay', noName: 'Basta ipon',
   often: 'Gaano kadalas ang hulog?',
-  daily: ['Daily', 'Araw-araw, barya-barya'], weekly: ['Weekly', 'Isang beses kada linggo'], biweekly: ['Bi-weekly', 'Tuwing sahod, bago maubos'], monthly: ['Monthly', 'Kasabay ng mga bayarin'],
+  daily: ['Daily', 'Barya araw-araw'], weekly: ['Weekly', 'Isang beses kada linggo'], biweekly: ['Bi-weekly', 'Tuwing sahod, bago maubos'], monthly: ['Monthly', 'Kasabay ng mga bayarin'],
   payday: 'Kailan ang sahod?', semi: '15 at katapusan', every2: 'Kada 2 linggo',
   amount: 'Magkano bawat hulog?', first: 'Magkano ang unang hulog?', firstHint: 'Ganito rin kalaki ang dagdag sa bawat susunod.',
   quick: 'Mabilisang pili', amountError: '₱1 hanggang ₱1,000,000. Bawal maghulog ng hangin.',
@@ -53,10 +53,10 @@ export const range = (from, to) => (from === to ? day(to) : `${day(from)} hangga
 export const HOME = {
   region: 'Ang alkansya mo', left: (goal, left) => `Target: ${peso(goal)}. Kulang\u00a0pa\u00a0ng\u00a0${peso(left)}.`, meter: 'Naipon na',
   drop: (a) => `Ihulog ang ${peso(a)}`, hide: (a) => `Itago ang ${peso(a)}`,
-  today: 'ngayon ang hulog', next: (d) => `sa ${day(d)} pa, pero puwede na`, since: (d) => `naghihintay mula ${day(d)}`, bill: 'basta may dumaan',
+  today: 'ngayon ang hulog', on: (d) => `para sa ${day(d)}`, bill: 'basta may dumaan',
   finishWith: (a) => `Tapusin na sa ${peso(a)}`,
   allIn: 'Kumpleto na ang hulog', allInLine: 'May nasungkit lang, kaya hindi pa puno. Dagdagan, o tapusin na rito.',
-  pick: 'Pumili ng numero', pickLine: 'Ihulog ang ganoong karaming piso, tapos i-tap ang numero.', picked: (list) => `Naihulog ngayon: ${list}`, pickedLine: 'Puwede pang humirit ng isa pang numero.',
+  pick: 'Pumili ng numero', pickLine: 'Ihulog ang ganoong karaming piso, tapos i-tap ang numero.', picked: (list) => `Naihulog ngayon: ${list}`, pickedLine: 'Puwede pang humirit ng isa.',
   missed: (n, a) => `${n} hulog ang naiwan: ${peso(a)}`, missedLine: 'Walang tubo, walang maniningil. Ihulog kung kailan kaya.', dropOld: (c, x) => `Ihulog ang ${unitOf(c)} ${x.n}, ${peso(x.amount)}`,
   drops: 'Mga hulog mo', count: (done, all) => `${done} sa ${all} hulog`, each: (a) => `${peso(a)} bawat isa`, board: '₱1 hanggang ₱100',
   hint: 'I-tap kapag naihulog na. I-tap ulit kung may babaguhin.',
@@ -74,7 +74,7 @@ export const dropped = (a, n) => `${peso(a)}, pasok!${QUIPS[n % QUIPS.length]}`
 
 export const FULL = {
   title: 'Puno na!', line: (name) => `Hindi na kumakalog. Para sa “${name}”.`, open: 'May mga hulog pang bukas, pero abot na ang target.',
-  title2: 'May madudukot na!', line2: (c) => `Mula ${fullDay(c.start)}, hulog ka nang hulog. Heto na.`, warn: (name) => `Paalala: para sa “${name}” ’yan, hindi panlibre sa buong barangay.`,
+  title2: 'Heto na!', line2: (c) => `Mula ${fullDay(c.start)}, hulog ka nang hulog. Ngayon, may madudukot na.`, warn: (name) => `Paalala: para sa “${name}” ’yan, hindi panlibre sa buong barangay.`,
   finish: 'Tapusin ang challenge', closedAlt: 'Punong alkansya, may nakausli pang hulog', openAlt: 'Bukas na alkansya, umaapaw ang laman',
 }
 

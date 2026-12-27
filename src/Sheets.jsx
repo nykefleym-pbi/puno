@@ -4,6 +4,7 @@ import { fullDay, peso, readAmount } from './format.js'
 import { ENTRY, LIST, MONEY, MOVE, REMIND, SETUP } from './words.js'
 import { googleLink, icsFile, schedule } from './calendar.js'
 import { download } from './store.js'
+import { PISO } from './art.js'
 import { Button, Choice, Coins, Field, Icon, Sheet } from './ui.jsx'
 
 export function Money({ c, today, onChange, onClose }) {
@@ -96,7 +97,7 @@ export function Earlier({ c, busy, onResume, onDelete, onClose }) {
 
 export function Entries({ c, onPick }) {
   const list = [...c.entries].sort((a, b) => b.date.localeCompare(a.date) || b.id - a.id)
-  if (!list.length) return <p className="kalog">{LIST.empty}</p>
+  if (!list.length) return <div className="wala"><img src={PISO} alt="" /><p className="kalog">{LIST.empty}</p></div>
   return (
     <ul className="ip-list rows listahan">
       {list.map((e) => {

@@ -1,6 +1,7 @@
 /* Puno looks like the things people really save in: a can with a printed wrapper, bamboo, a wooden box, a biscuit tin,
    masking tape with a name in marker, yellow pad paper and a dark wooden table. Text sizes are in rem so they follow the phone's own text size. */
 :root {
+  --shelf: linear-gradient(#a8683c 0 3px, #7d4524 3px 11px, #3f1f0f 11px 13px, transparent 13px) 0 100% / 100% 13px no-repeat;
   --paper: #fde8cf; --card: #fff6e6; --sand: #f3d9b8; --stone: #8a7263;
   --ink: #221d1f; --ink-soft: #55443d; --marker: #173a8a;
   --gold: #fbbd16; --gold-light: #ffdc55; --gold-deep: #ee8a12; --gold-dark: #b9560f;
@@ -204,12 +205,12 @@ input[type=date], input[type=time] { appearance: none; -webkit-appearance: none;
 .ip-top .ip-btn--icon { color: var(--ink); }
 .ip-state { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 12px; }
 .ip-state img { width: min(100%, 350px); display: block; }
-.ip-state p { max-width: 34ch; text-wrap: balance; }
+.ip-state p, .sabi p { max-width: 34ch; text-wrap: balance; }
 .ip-state .ip-btn--wide { margin-top: 6px; }
 
 /* ---------- the shelf with the four alkansyas ---------- */
 .estante { list-style: none; margin: 0 -16px; padding: 0; }
-.estante a { display: grid; grid-template-columns: 136px 1fr; gap: 12px; align-items: center; min-height: 160px; padding: 10px 16px 20px 10px; color: inherit; text-decoration: none; background: linear-gradient(#a8683c 0 3px, #7d4524 3px 11px, #3f1f0f 11px 13px, transparent 13px) 0 100% / 100% 13px no-repeat; }
+.estante a { display: grid; grid-template-columns: 136px 1fr; gap: 12px; align-items: center; min-height: 160px; padding: 10px 16px 20px 10px; color: inherit; text-decoration: none; background: var(--shelf); }
 .estante a:active { background-color: rgba(255, 220, 85, .4); }
 .estante img { display: block; width: 136px; align-self: end; margin-bottom: -4px; }
 .estante span { font-size: 1rem; line-height: 1.3125rem; }
@@ -218,8 +219,8 @@ input[type=date], input[type=time] { appearance: none; -webkit-appearance: none;
 .estante a:focus-visible { outline-offset: -4px; }
 
 /* ---------- lists: settings, and the listahan on ruled paper ---------- */
-.ip-list { list-style: none; margin: 0; padding: 2px 14px; background: #fffaf0; box-shadow: inset 0 0 0 2px var(--ink); border-radius: 12px; }
-.ip-list li + li { border-top: 2px dotted rgba(34, 29, 31, .3); }
+.ip-list { list-style: none; margin: 0; padding: 2px 14px; background: #fffaf0; box-shadow: 0 2px 0 rgba(92, 47, 23, .28); border-radius: 4px; }
+.ip-list li + li { border-top: 1.5px solid #a9c1e6; }
 .ip-list b { display: block; }
 .ip-list small { display: block; font-size: .875rem; line-height: 1.1875rem; color: var(--ink-soft); }
 .row { appearance: none; border: 0; background: none; color: inherit; font: inherit; text-align: left; width: 100%; min-height: 64px; padding: 8px 0; display: grid; grid-template-columns: 40px 1fr auto; gap: 12px; align-items: center; }
@@ -228,8 +229,14 @@ button.row, label.row { cursor: pointer; }
 .row > .ip-ic:last-child { width: 16px; height: 16px; color: var(--stone); }
 .row > img { width: 52px; margin: -4px -6px; }
 .row--danger { color: var(--red-deep); }
-.listahan { padding: 6px 12px 6px 8px; border-radius: 4px; box-shadow: 0 2px 0 rgba(92, 47, 23, .28); background: linear-gradient(90deg, transparent 57px, #e58d7c 57px 58.5px, transparent 58.5px) #fffaf0; }
-.listahan li + li { border-top: 1.5px solid #a9c1e6; }
+.listahan { padding: 6px 12px 6px 8px; background: linear-gradient(90deg, transparent 57px, #e58d7c 57px 58.5px, transparent 58.5px) #fffaf0; }
+.listahan .row { gap: 20px; }
+.wala { display: grid; justify-items: center; gap: 12px; padding: 24px 0; }
+.wala img { width: 112px; }
+.dati { margin: 0 -16px; padding: 0; background: none; box-shadow: none; }
+.dati li + li { border: 0; }
+.dati .row { grid-template-columns: 76px 1fr auto; padding: 6px 16px 13px; background: var(--shelf); }
+.dati .row > img { width: 84px; margin: -4px -4px -8px; }
 .ip-tok { width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; background: linear-gradient(135deg, var(--gold-light) 0, var(--gold) 49.5%, #f5a016 50.5% 100%); box-shadow: inset 0 0 0 2px var(--gold-dark); }
 .ip-tok .ip-ic { width: 18px; height: 18px; }
 .ip-tok--miss { background: none; box-shadow: none; border: 2.5px dashed var(--red); color: var(--red-deep); }

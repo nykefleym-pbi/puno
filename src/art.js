@@ -4,6 +4,8 @@ const pic = (name) => all[`./pics/${name}.webp`]
 const each = (part) => Object.fromEntries(['same', 'growing', 'board', 'bill'].map((k) => [k, pic(part.replace('*', k))]))
 
 export const TOP = each('*-top'), MID = each('*-mid'), BASE = each('*-base'), WHOLE = each('pick-*'), OPEN = each('open-*')
+// Closed and full: every circle shaded, every number crossed out.
+export const FILLED = { ...WHOLE, same: pic('full-same'), board: pic('full-board') }
 export const OFTEN = Object.fromEntries(['daily', 'weekly', 'biweekly', 'monthly'].map((k) => [k, pic(`often-${k}`)]))
 export const PISO = pic('piso'), PAPEL = pic('papel'), HERO = pic('hero'), LOLA = pic('lola')
 // Where the dark line of each slot is, in percent of the top picture, so the coin goes in at the right spot.
