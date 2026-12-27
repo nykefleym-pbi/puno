@@ -48,6 +48,7 @@ export function Home({ c, today, tips, coin, onFill, onOpen, onFinish }) {
       <Alkansya kind={c.kind} waiting={waiting} coin={coin}>
         <section className="laman" aria-label={HOME.region}>
           <Amount n={saved} />
+          <p className="target"><span>{HOME.goal}</span> {peso(c.goal)}</p>
           <p>{HOME.left(c.goal - saved)}</p>
           <Button look="quiet" small onClick={() => onOpen({ type: 'money' })}>{HOME.more}</Button>
           <progress className="ip-sr" aria-label={HOME.meter} max="100" value={Math.floor(percent)} />
@@ -65,7 +66,7 @@ export function Home({ c, today, tips, coin, onFill, onOpen, onFinish }) {
         <Tracker c={c} today={today} coin={coin} onFill={onFill} onOpen={onOpen} />
         <div className="paa">
           {joke && <p className="kalog">{joke}</p>}
-          <p><b>{HOME.count(filled(c).size, c.circles.length)}</b>, {c.kind === 'bill' ? HOME.each(c.amount) : board ? HOME.board : HOW_OFTEN[c.freq]}. {HOME.goal(c.goal)}</p>
+          <p><b>{HOME.count(filled(c).size, c.circles.length)}</b>, {c.kind === 'bill' ? HOME.each(c.amount) : board ? HOME.board : HOW_OFTEN[c.freq]}.</p>
           <p>{HOME.hint}</p>
         </div>
       </Alkansya>
@@ -94,9 +95,11 @@ function Missed({ c, today, onFill, onOpen, onFinish }) {
   return (
     <Note title={HOME.missed(open.length, open.reduce((a, x) => a + x.amount, 0))}>
       <p>{HOME.missedLine}</p>
-      <div className="note__acts">{!shown && <Button look="quiet" small onClick={() => onFill(oldest.n)}>{HOME.dropOld(c, oldest)}</Button>}
-      <Button look="quiet" small onClick={() => onOpen({ type: 'move' })}>{MOVE.title}</Button>
-      {endDate(c) < today && <Button look="quiet" small onClick={onFinish}>{HOME.finishWith(total(c))}</Button>}</div>
+      <div className="note__acts">
+        {!shown && <Button look="quiet" small onClick={() => onFill(oldest.n)}>{HOME.dropOld(c, oldest)}</Button>}
+        <Button look="quiet" small onClick={() => onOpen({ type: 'move' })}>{MOVE.title}</Button>
+        {endDate(c) < today && <Button look="quiet" small onClick={onFinish}>{HOME.finishWith(total(c))}</Button>}
+      </div>
     </Note>
   )
 }

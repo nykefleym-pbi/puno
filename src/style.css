@@ -7,10 +7,10 @@
   --display: "Puno Slot", "Familjen Grotesk", system-ui, sans-serif; --text: "Familjen Grotesk", system-ui, sans-serif;
   --wide: min(100vw, 480px); --dock: calc(120px + env(safe-area-inset-bottom)); --taas: calc(336px + var(--wide) * .27 + env(safe-area-inset-top) + env(safe-area-inset-bottom));
 }
-.kulay--same { --body: #d23517; --lit: #ff6a3c; --deep: #8f1c0c; }
-.kulay--growing { --body: #35802b; --lit: #8cc23c; --deep: #154f2c; }
-.kulay--board { --body: #0e7677; --lit: #3fb0a6; --deep: #063f4e; }
-.kulay--bill { --body: #2453c2; --lit: #5f95f2; --deep: #142c78; }
+.kulay--same { --body: #c92f13; --lit: #ee5429; --deep: #8f1c0c; }
+.kulay--growing { --body: #2d7327; --lit: #64a031; --deep: #154f2c; }
+.kulay--board { --body: #0c6c6d; --lit: #2b938b; --deep: #063f4e; }
+.kulay--bill { --body: #2453c2; --lit: #5087e8; --deep: #142c78; }
 @font-face { font-family: "Puno Slot"; font-display: swap; src: url("fonts/PunoSlot.woff2") format("woff2"); }
 @font-face { font-family: "Familjen Grotesk"; font-weight: 400 700; font-display: swap; src: url("fonts/FamiljenGrotesk.woff2") format("woff2"); }
 
@@ -45,7 +45,6 @@ small { font-size: .9375rem; }
 .hugis::before, .hugis::after { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none; background: var(--lit); -webkit-mask: url("pics/light-lit.webp") 100% 0 / 103.8% 100% no-repeat; mask: url("pics/light-lit.webp") 100% 0 / 103.8% 100% no-repeat; }
 .hugis::after { background: var(--deep); -webkit-mask-image: url("pics/light-deep.webp"); mask-image: url("pics/light-deep.webp"); }
 .hugis > * { position: relative; z-index: 2; }
-.hugis > .mga-hulog, .hugis > .tumpok { z-index: auto; } /* the light falls on the coins too */
 
 /* ---------- buttons ---------- */
 .ip-btn { appearance: none; border: 0; cursor: pointer; min-height: 56px; padding: 14px 20px; display: inline-flex; align-items: center; justify-content: center; text-align: center; text-decoration: none; font: 700 1.1875rem/1.2 var(--text); color: var(--krema); background: var(--ink); border-radius: 3px; }
@@ -80,10 +79,12 @@ small { font-size: .9375rem; }
 .itaas > p { max-width: 13.5rem; margin-top: 6px; line-height: 1.3; color: var(--ink-soft); }
 .itaas > .pangalan { max-width: 58%; }
 .laman { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 0 10px; padding: 0 13px 2px 10px; }
-.laman .halaga { grid-column: 1 / -1; }
-.laman > :not(.halaga) { margin-top: -6px; }
+.laman .halaga { font-size: min(4.875rem, calc((var(--wide) - 132px) / (var(--n) * .55))); }
+.laman .target { align-self: end; padding: 0 0 13px; text-align: right; line-height: 1.15; }
+.target span { display: block; font-weight: 500; font-size: 1.0625rem; }
+.target + p, .target ~ .ip-btn { margin-top: -6px; }
 .laman p { padding-left: 4px; font-weight: 700; font-size: 1.1875rem; }
-.laman .ip-btn { grid-column: 2; }
+.laman .ip-btn { justify-self: end; }
 .sabi { padding: 2px 13px 14px; }
 .sabi h2 { font-size: 1.3125rem; line-height: 1.2; }
 .sabi .ip-btn { margin-top: 14px; }
@@ -91,28 +92,28 @@ small { font-size: .9375rem; }
 .paa p + p { margin-top: 2px; }
 .paa .kalog { display: none; }
 
-/* Money piles up from the bottom. The disc lies under the light, its number above it. */
+/* Money piles up from the bottom. Every coin gets the same light, so a dropped one looks dropped anywhere in the pile. */
 /* It shrinks to stay above the thumb, down to coins that are still easy to tap. */
 .tumpok { position: relative; margin: 0 auto 10px; width: min(100% - 22px, max(41px * var(--across), (100svh - var(--taas)) * var(--across) / var(--high))); }
 .tumpok li { position: absolute; width: var(--w); aspect-ratio: 1; }
-.tumpok button, .tumpok span, .tabla button { appearance: none; position: relative; border: 0; padding: 0; width: 100%; height: 100%; display: grid; place-items: center; cursor: pointer; font: 700 calc(6rem / var(--across)) / 1 var(--text); color: var(--krema); background: none; }
-.tumpok b, .tabla b { position: relative; z-index: 2; }
-.tumpok button::before, .tumpok span::before, .tabla button::before { content: ""; position: absolute; inset: 2px; border-radius: 50%; background: color-mix(in srgb, var(--deep) 62%, transparent); }
-.is-done b { color: #6b3d00; }
-.tumpok .is-done::before { background: var(--dilaw); }
+.tumpok button, .tumpok span, .tabla button { appearance: none; position: relative; border: 0; padding: 0; width: 100%; height: 100%; display: grid; place-items: center; cursor: pointer; font: 700 calc(6.6rem / var(--across)) / 1 var(--text); color: var(--krema); background: none; }
+.tumpok b, .tabla b { position: relative; }
+.tumpok button::before, .tumpok span::before, .tabla button::before { content: ""; position: absolute; inset: 2px; border-radius: 50%; background: color-mix(in srgb, var(--deep) 72%, transparent); }
+.is-done b { color: #4d2a00; }
+.tumpok .is-done::before { background: linear-gradient(118deg, var(--dilaw) 64%, #f3a80c 64.6%); }
 .is-today b { color: var(--ink); }
-.tumpok .is-today::before { z-index: 2; background: var(--krema); }
-.tumpok .is-missed::before { z-index: 2; background: var(--deep); border: 2.5px dashed var(--krema); }
-.tumpok button:active::before, .tabla button:active::before { z-index: 2; background: var(--krema); }
+.tumpok .is-today::before { background: var(--krema); }
+.tumpok .is-missed::before { background: var(--deep); border: 2.5px dashed var(--krema); }
+.tumpok button:active::before, .tabla button:active::before { background: var(--krema); }
 .tumpok button:active b, .tabla button:active b { color: var(--ink); }
 .tumpok--papel button::before, .tumpok--papel span::before { inset: 13% 2px; border-radius: 2px; }
-.tumpok--papel .is-done::before { background: #ff8a3c; }
-.tumpok--papel .is-done b { color: #5e2002; }
+.tumpok--papel .is-done::before { background: linear-gradient(118deg, #ff8a3c 64%, #f0742a 64.6%); }
+.tumpok--papel .is-done b { color: #4a1800; }
 .tumpok button:focus-visible, .tabla button:focus-visible { z-index: 3; outline-offset: -2px; }
 .tabla { --across: 7; display: grid; grid-template-columns: repeat(7, 1fr); margin: 0 11px 10px; }
 .tabla li { aspect-ratio: 1; }
 .tabla button::before { border-radius: 3px; }
-.tabla .is-done::before { background: radial-gradient(circle closest-side, var(--dilaw) 97%, transparent), color-mix(in srgb, var(--deep) 62%, transparent); }
+.tabla .is-done::before { border-radius: 50%; background: linear-gradient(118deg, var(--dilaw) 64%, #f3a80c 64.6%); }
 .pager ~ .tumpok { --taas: calc(394px + var(--wide) * .27); }
 .pager { position: relative; z-index: 2; display: grid; grid-template-columns: 44px 1fr 44px; align-items: center; margin: -8px 6px 0; text-align: center; font-weight: 700; }
 
@@ -163,7 +164,7 @@ small { font-size: .9375rem; }
 .pila li + li { margin-top: -13.5%; }
 .pila a { display: block; color: inherit; text-decoration: none; }
 .pila img { position: relative; z-index: 3; width: 100%; }
-.pila .hugis { display: block; margin: calc(-1 * var(--lap)) 0 0 3.59%; padding: var(--lap) 16px 17%; line-height: 1.25; }
+.pila .hugis { display: block; margin: calc(-1 * var(--lap)) 0 0 3.59%; padding: var(--lap) 16px 15%; line-height: 1.25; }
 .pila li:last-child .hugis { padding-bottom: calc(40px + env(safe-area-inset-bottom)); }
 .pila b { display: block; font: 400 2.25rem/1.05 var(--display); margin-bottom: 3px; }
 .pila a:focus-visible { outline-offset: -6px; }
@@ -243,10 +244,11 @@ dialog::backdrop { background: rgba(29, 25, 27, .66); }
   .bahay:not(.puno) .itaas .kalog { display: none; }
   .paa .kalog { display: block; margin-bottom: 8px; }
   .pangalan { font-size: 1.4375rem; }
-  .bahay .halaga { font-size: min(3.5rem, calc((var(--wide) - 190px) / (var(--n) * .57))); }
-  .bahay .laman .halaga { grid-column: 1; grid-row: 1 / 3; }
-  .bahay .laman p { grid-column: 2; align-self: end; padding: 0; text-align: right; font-size: 1rem; line-height: 1.2; }
-  .bahay .laman .ip-btn { justify-self: end; min-height: 40px; margin: -6px 0 0; font-size: 1rem; }
+  .bahay .halaga { font-size: min(3.5rem, calc((var(--wide) - 196px) / (var(--n) * .57))); }
+  .bahay .laman .halaga { grid-row: 1 / 4; }
+  .bahay .laman > :not(.halaga) { grid-column: 2; margin: 0; padding: 0; text-align: right; font-size: 1rem; line-height: 1.2; }
+  .target span { display: inline; font-size: 1rem; }
+  .bahay .laman .ip-btn { min-height: 36px; }
   .simula h1 { font-size: 5rem; }
   .simula p { margin-block: 10px 14px; font-size: 1.0625rem; }
 }

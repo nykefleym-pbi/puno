@@ -164,9 +164,11 @@ function Tips({ onRemind, onDone }) {
   return (
     <Note title={TIPS.title}>
       <p>{add === null ? TIPS.remindOnly : TIPS.both}{add === undefined && ` ${BY_HAND}`}</p>
-      <Button look="quiet" small onClick={onRemind}>{TIPS.remind}</Button>
-      {add && <Button look="quiet" small onClick={add}>{TIPS.add}</Button>}
-      <Button look="quiet" small onClick={onDone}>{TIPS.hide}</Button>
+      <div className="note__acts">
+        <Button look="quiet" small onClick={onRemind}>{TIPS.remind}</Button>
+        {add && <Button look="quiet" small onClick={add}>{TIPS.add}</Button>}
+        <Button look="quiet" small onClick={onDone}>{TIPS.hide}</Button>
+      </div>
     </Note>
   )
 }

@@ -50,7 +50,7 @@ export const range = (from, to) => (from === to ? day(to) : `${day(from)} hangga
 
 // ---------- the alkansya ----------
 export const HOME = {
-  region: 'Ang alkansya mo', left: (left) => `Kulang pa ng ${peso(left)}`, goal: (goal) => `Target: ${peso(goal)}.`, meter: 'Naipon na',
+  region: 'Ang alkansya mo', left: (left) => `Kulang pa ng ${peso(left)}`, goal: 'Target', meter: 'Naipon na',
   drop: (a) => `Ihulog ang ${peso(a)}`, hide: (a) => `Itago ang ${peso(a)}`,
   today: 'ngayon', on: (d) => day(d), bill: 'basta may dumaan',
   finishWith: (a) => `Tapusin na sa ${peso(a)}`,

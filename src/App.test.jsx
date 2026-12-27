@@ -43,7 +43,7 @@ test('first drop, undo, a double tap, and reopening the app', async () => {
   expect(screen.getByRole('heading', { name: 'Puno' })).toBeTruthy()
   await startWeekly()
   expect(jar().getByText('Kulang pa ng ₱27,560')).toBeTruthy()
-  expect(screen.getByText(/Target: ₱27,560\./)).toBeTruthy()
+  expect(screen.getByText('Target').parentElement.textContent).toBe('Target ₱27,560')
   expect(screen.getByText('Week 1, ngayon')).toBeTruthy()
   expect(document.querySelector('.is-waiting')).toBeTruthy() // a coin waits at the slot
   await drop()
