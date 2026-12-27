@@ -5,7 +5,7 @@
   --papel: #feecd6; --papel-dim: #f3dabd; --krema: #fff6e6; --ink: #1d191b; --ink-soft: #5b4d4d; --linya: rgba(29, 25, 27, .18);
   --dilaw: #ffc21c; --pula: #b1230d;
   --display: "Puno Slot", "Familjen Grotesk", system-ui, sans-serif; --text: "Familjen Grotesk", system-ui, sans-serif;
-  --wide: min(100vw, 480px); --dock: calc(120px + env(safe-area-inset-bottom));
+  --wide: min(100vw, 480px); --dock: calc(120px + env(safe-area-inset-bottom)); --taas: calc(336px + var(--wide) * .27 + env(safe-area-inset-top) + env(safe-area-inset-bottom));
 }
 .kulay--same { --body: #d23517; --lit: #ff6a3c; --deep: #8f1c0c; }
 .kulay--growing { --body: #35802b; --lit: #8cc23c; --deep: #154f2c; }
@@ -75,7 +75,7 @@ small { font-size: .9375rem; }
 .kamay { position: absolute; width: 64.1%; left: calc(var(--x) - 17.95%); bottom: calc(100% - var(--y) + 5%); transform-origin: 28% 98%; }
 .is-in { position: absolute; width: 14.4%; left: calc(var(--x) - 7.2%); bottom: calc(100% - var(--y) + 5%); transform: translateY(140%); }
 
-.bahay { min-height: calc(100dvh + 116px); display: flex; flex-direction: column; padding-bottom: var(--dock); }
+.bahay { min-height: calc(100svh + 116px); display: flex; flex-direction: column; padding-bottom: var(--dock); }
 .itaas { flex: 1 0 auto; padding: calc(20px + env(safe-area-inset-top)) 16px 6px; }
 .itaas > p { max-width: 13.5rem; margin-top: 6px; line-height: 1.3; color: var(--ink-soft); }
 .itaas > .pangalan { max-width: 58%; }
@@ -92,7 +92,8 @@ small { font-size: .9375rem; }
 .paa .kalog { display: none; }
 
 /* Money piles up from the bottom. The disc lies under the light, its number above it. */
-.tumpok { position: relative; margin: 0 11px 10px; }
+/* It shrinks to stay above the thumb, down to coins that are still easy to tap. */
+.tumpok { position: relative; margin: 0 auto 10px; width: min(100% - 22px, max(41px * var(--across), (100svh - var(--taas)) * var(--across) / var(--high))); }
 .tumpok li { position: absolute; width: var(--w); aspect-ratio: 1; }
 .tumpok button, .tumpok span, .tabla button { appearance: none; position: relative; border: 0; padding: 0; width: 100%; height: 100%; display: grid; place-items: center; cursor: pointer; font: 700 calc(6rem / var(--across)) / 1 var(--text); color: var(--krema); background: none; }
 .tumpok b, .tabla b { position: relative; z-index: 2; }
@@ -104,7 +105,7 @@ small { font-size: .9375rem; }
 .tumpok .is-missed::before { z-index: 2; background: var(--deep); border: 2.5px dashed var(--krema); }
 .tumpok button:active::before, .tabla button:active::before { z-index: 2; background: var(--krema); }
 .tumpok button:active b, .tabla button:active b { color: var(--ink); }
-.tumpok--papel button::before, .tumpok--papel span::before { inset: 9% 2px; border-radius: 2px; }
+.tumpok--papel button::before, .tumpok--papel span::before { inset: 13% 2px; border-radius: 2px; }
 .tumpok--papel .is-done::before { background: #ff8a3c; }
 .tumpok--papel .is-done b { color: #5e2002; }
 .tumpok button:focus-visible, .tabla button:focus-visible { z-index: 3; outline-offset: -2px; }
@@ -112,12 +113,14 @@ small { font-size: .9375rem; }
 .tabla li { aspect-ratio: 1; }
 .tabla button::before { border-radius: 3px; }
 .tabla .is-done::before { background: radial-gradient(circle closest-side, var(--dilaw) 97%, transparent), color-mix(in srgb, var(--deep) 62%, transparent); }
+.pager ~ .tumpok { --taas: calc(372px + var(--wide) * .27); }
 .pager { position: relative; z-index: 2; display: grid; grid-template-columns: 44px 1fr 44px; align-items: center; margin: -8px 6px 0; text-align: center; font-weight: 700; }
 
 /* a slip of paper: something to know or decide */
 .note { margin: 0 13px 14px; padding: 13px 14px 6px; background: var(--krema); color: var(--ink); line-height: 1.3; border-radius: 2px; }
 .note > b { display: block; font-size: 1.125rem; }
-.note .ip-btn { margin-right: 20px; }
+.note__acts { display: flex; flex-wrap: wrap; column-gap: 18px; }
+.note__acts .ip-btn { font-size: 1rem; }
 .note .ip-btn--wide { margin: 12px 0 8px; }
 .note--bad { background: #ffd2bd; padding-bottom: 13px; }
 
@@ -231,8 +234,9 @@ dialog::backdrop { background: rgba(29, 25, 27, .66); }
 .ip-alert .ip-btn--second { margin-top: 6px; }
 
 /* ---------- a short screen, like a phone browser with its bars showing: everything still fits above the thumb ---------- */
-@media (max-height: 739px) {
-  :root { --dock: calc(108px + env(safe-area-inset-bottom)); }
+@media (max-height: 769px) {
+  :root { --dock: calc(108px + env(safe-area-inset-bottom)); --taas: calc(238px + var(--wide) * .27 + env(safe-area-inset-top) + env(safe-area-inset-bottom)); }
+  .pager ~ .tumpok { --taas: calc(274px + var(--wide) * .27); }
   .hulog { min-height: 58px; }
   .ip-tab { min-height: 50px; }
   .bahay .itaas { padding-top: 14px; }

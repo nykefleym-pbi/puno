@@ -38,12 +38,12 @@ export function Home({ c, today, tips, coin, onFill, onOpen, onFinish }) {
   const board = c.kind === 'board'
   const picks = c.entries.filter((e) => e.type === 'drop' && e.date === today)
   const waiting = board ? !picks.length : !!next && (next.slot === null || dueOf(c, next) <= today)
-  const joke = shake(percent, c.kind)
+  const joke = missed(c, today).length ? null : shake(percent, c.kind) // the note about missed drops brings its own
   return (
     <main className={`bahay kulay--${c.kind}`}>
       <div className="itaas">
         <h1 className="pangalan" tabIndex={-1}>{c.name}</h1>
-        <p className="kalog">{joke}</p>
+        {joke && <p className="kalog">{joke}</p>}
       </div>
       <Alkansya kind={c.kind} waiting={waiting} coin={coin}>
         <section className="laman" aria-label={HOME.region}>
@@ -64,7 +64,7 @@ export function Home({ c, today, tips, coin, onFill, onOpen, onFinish }) {
         {tips}
         <Tracker c={c} today={today} coin={coin} onFill={onFill} onOpen={onOpen} />
         <div className="paa">
-          <p className="kalog">{joke}</p>
+          {joke && <p className="kalog">{joke}</p>}
           <p><b>{HOME.count(filled(c).size, c.circles.length)}</b>, {c.kind === 'bill' ? HOME.each(c.amount) : board ? HOME.board : HOW_OFTEN[c.freq]}. {HOME.goal(c.goal)}</p>
           <p>{HOME.hint}</p>
         </div>
@@ -94,26 +94,26 @@ function Missed({ c, today, onFill, onOpen, onFinish }) {
   return (
     <Note title={HOME.missed(open.length, open.reduce((a, x) => a + x.amount, 0))}>
       <p>{HOME.missedLine}</p>
-      {!shown && <Button look="quiet" small onClick={() => onFill(oldest.n)}>{HOME.dropOld(c, oldest)}</Button>}
+      <div className="note__acts">{!shown && <Button look="quiet" small onClick={() => onFill(oldest.n)}>{HOME.dropOld(c, oldest)}</Button>}
       <Button look="quiet" small onClick={() => onOpen({ type: 'move' })}>{MOVE.title}</Button>
-      {endDate(c) < today && <Button look="quiet" small onClick={onFinish}>{HOME.finishWith(total(c))}</Button>}
+      {endDate(c) < today && <Button look="quiet" small onClick={onFinish}>{HOME.finishWith(total(c))}</Button>}</div>
     </Note>
   )
 }
 
 // Money lies the way it does in a real alkansya: from the bottom up, every other row moved over by half a coin.
 // 52 weeks fill eight rows of seven and six exactly. Fewer drops get bigger coins.
-const RISE = .872
-function pile(count) {
+function pile(count, rise = .872) {
   const across = count <= 12 ? 4 : count <= 26 ? 6 : 7
   const spots = []
   for (let row = 0; spots.length < count; row++) for (let i = 0; i < across - (row % 2) && spots.length < count; i++) spots.push([i + (row % 2) / 2, row])
   const rows = spots.at(-1)[1] + 1
-  return { across, rows, spots, high: RISE * (rows - 1) + 1 }
+  return { across, rows, spots, rise, high: rise * (rows - 1) + 1 }
 }
-const shape = (p) => ({ aspectRatio: `${p.across} / ${p.high}`, '--w': `${100 / p.across}%`, '--across': p.across })
-const place = (p, i) => { const [x, row] = p.spots[i]; return { left: `${(x / p.across) * 100}%`, bottom: `${((row * RISE) / p.high) * 100}%`, '--up': p.rows - row } }
+const shape = (p) => ({ aspectRatio: `${p.across} / ${p.high}`, '--w': `${100 / p.across}%`, '--across': p.across, '--high': p.high })
+const place = (p, i) => { const [x, row] = p.spots[i]; return { left: `${(x / p.across) * 100}%`, bottom: `${((row * p.rise) / p.high) * 100}%`, '--up': p.rows - row } }
 
+const SLIP = .79 // paper lies flatter than coins
 const PAGE = { bill: 50 }
 function Tracker({ c, today, coin, onFill, onOpen }) {
   const done = filled(c)
@@ -127,7 +127,7 @@ function Tracker({ c, today, coin, onFill, onOpen }) {
   const at = page ?? (paged && next ? Math.floor((next.n - 1) / size) : 0)
   const cells = paged ? c.circles.slice(at * size, (at + 1) * size) : c.circles
   const unit = unitOf(c)
-  const lay = board ? null : pile(paged ? size : cells.length)
+  const lay = board ? null : pile(paged ? size : cells.length, c.kind === 'bill' ? SLIP : undefined)
 
   const describe = (x) => HOME.cell(board ? `${unit} ${x.n}` : `${unit} ${x.n}, ${peso(x.amount)}`, done.has(x.n), dueOf(c, x))
   const state = (x) => (done.has(x.n) ? `is-done${x.n === fresh ? ' is-fresh' : ''}` : x.n === next?.n ? 'is-today' : late.has(x.n) ? 'is-missed' : '')
@@ -158,7 +158,7 @@ function Full({ c, onFinish, onOpen }) {
   const [opened, setOpened] = useState(false)
   const title = useRef(null)
   useEffect(() => { if (opened) { title.current.focus({ preventScroll: true }); scrollTo(0, 0) } }, [opened])
-  const lay = pile(52)
+  const lay = pile(52, c.kind === 'bill' ? SLIP : undefined)
   return (
     <main className={`bahay puno kulay--${c.kind}`}>
       <div className="itaas">

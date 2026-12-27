@@ -6,5 +6,5 @@ const q = new URLSearchParams(location.search)
 setTimeout(() => { for (const s of (q.get('s') || '').split(',')) {
   const [name, size] = s.split('*'), [w, h] = (size || `${q.get('w') || 390}x${q.get('h') || 844}`).split('x')
   const f = document.createElement('iframe'); f.width = w; f.height = h; f.src = '/check/frame.html?' + encodeURIComponent(name); f.setAttribute('aria-hidden', 'true'); document.body.append(f)
-} }, 4500)
+} }, 9000)
 </script>
