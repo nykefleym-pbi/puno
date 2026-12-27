@@ -71,11 +71,12 @@ function Dialog({ className, label, onClose, children }) {
   )
 }
 
-export const Sheet = ({ title, done = COMMON.save, onDone, onClose, children }) => (
+// A name someone typed goes in the text face: ours only has the letters our own titles need.
+export const Sheet = ({ title, named, done = COMMON.save, onDone, onClose, children }) => (
   <Dialog className="sheet" label={title} onClose={onClose}>
     <form className="ip-sheet" noValidate onSubmit={(e) => { e.preventDefault(); onDone() }}>
       <header>
-        <h2 className="ip-title">{title}</h2>
+        <h2 className={named ? 'pangalan' : 'ip-title'}>{title}</h2>
         <Button look="quiet" small onClick={onClose}>{onDone ? COMMON.cancel : COMMON.close}</Button>
       </header>
       {children}

@@ -118,7 +118,7 @@ small { font-size: .9375rem; }
 .pager ~ .tumpok { --pager: 56px; }
 .note ~ .mga-hulog { --note: 122px; }
 .note:has(.ip-btn--wide) ~ .mga-hulog { --note: 164px; }
-.note--tips ~ .mga-hulog { --note: 142px; --min: 36px; }
+.note--tips ~ .mga-hulog { --note: 148px; --min: 36px; }
 .pager { position: relative; z-index: 2; display: grid; grid-template-columns: 44px 1fr 44px; align-items: center; margin: -8px 6px 0; text-align: center; font-weight: 700; }
 
 /* a slip of paper: something to know or decide */
@@ -165,10 +165,10 @@ small { font-size: .9375rem; }
 .pila > .balik, .pila > h1 { margin-left: 14px; }
 .pila > h1 { margin-right: 16px; }
 .pila ul { margin-top: 4px; }
-.pila li + li { margin-top: -13.5%; }
+.pila li + li { margin-top: -13%; }
 .pila a { display: block; color: inherit; text-decoration: none; }
 .pila img { position: relative; z-index: 3; width: 100%; }
-.pila .hugis { display: block; margin: calc(-1 * var(--lap)) 0 0 3.59%; padding: var(--lap) 16px 15%; line-height: 1.25; }
+.pila .hugis { display: block; margin: calc(-1 * var(--lap)) 0 0 3.59%; padding: var(--lap) 16px 13.5%; line-height: 1.25; }
 .pila li:last-child .hugis { padding-bottom: calc(40px + env(safe-area-inset-bottom)); }
 .pila b { display: block; font: 400 2.25rem/1.05 var(--display); margin-bottom: 3px; }
 .pila a:focus-visible { outline-offset: -6px; }

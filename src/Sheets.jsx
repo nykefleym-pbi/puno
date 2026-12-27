@@ -86,7 +86,7 @@ export function Reminder({ c, today, time, onTime, onClose }) {
 
 export function Earlier({ c, busy, onResume, onDelete, onClose }) {
   return (
-    <Sheet title={c.name} onClose={onClose}>
+    <Sheet title={c.name} named onClose={onClose}>
       <div><Amount n={total(c)} /><p>{LIST.of(total(c), c.goal)}, {LIST.status[c.status]}</p></div>
       <Entries c={c} />
       {c.status === 'stopped' && (busy ? <p className="ip-note">{LIST.busy}</p> : <Button wide onClick={onResume}>{LIST.resume}</Button>)}
