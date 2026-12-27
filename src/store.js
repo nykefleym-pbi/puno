@@ -1,5 +1,6 @@
 // The record lives in this browser only. Anything read back, from storage or a backup file, is checked first.
 import { total } from './money.js'
+import { WARN } from './words.js'
 
 const KEY = 'puno'
 export const EMPTY = { app: 'puno', v: 1, active: null, past: [], settings: { time: '20:00', lastBackup: null, tipsDone: false } }
@@ -31,7 +32,7 @@ export function parse(text) {
   try { s = JSON.parse(text) } catch { s = null }
   const ok = s?.app === 'puno' && s.v === 1 && Array.isArray(s.past) && s.past.every(isChallenge) &&
     (s.active === null || isChallenge(s.active))
-  if (!ok) throw new Error('This isn’t a Puno backup, or the file is damaged.')
+  if (!ok) throw new Error(WARN.badFileText)
   return { ...EMPTY, active: s.active, past: s.past, settings: { ...EMPTY.settings, ...s.settings } }
 }
 
