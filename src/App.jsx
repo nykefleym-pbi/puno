@@ -305,9 +305,10 @@ const History = ({ c, past, onOpen, onDelete }) => {
   )
 }
 
-const Row = ({ icon, title, sub, onClick }) => (
+// red: it ends the saving
+const Row = ({ icon, title, sub, red, onClick }) => (
   <li>
-    <button type="button" className="row" onClick={onClick}>
+    <button type="button" className={`row ${red ? 'row--pula' : ''}`} onClick={onClick}>
       <Tile icon={icon} /><span><b>{title}</b>{sub && <small>{sub}</small>}</span><Icon name="next" />
     </button>
   </li>
@@ -326,8 +327,8 @@ function Settings({ c, today, settings, onOpen, onBackUp, onRestore }) {
         <ul className="grupo">
           <Row icon="bell" title={REMIND.title} sub={REMIND.row(c.paalala)} onClick={() => onOpen({ type: 'reminder' })} />
           {missed(c, today).length > 0 && <Row icon="usog" title={MOVE.title} sub={MOVE.row} onClick={() => onOpen({ type: 'move' })} />}
-          <Row icon="pahinga" title={SETTINGS.stop} sub={SETTINGS.stopSub} onClick={() => onOpen({ type: 'stop' })} />
-          {!isFull(c) && <Row icon="bukas" title={SETTINGS.early} sub={SETTINGS.earlySub} onClick={() => onOpen({ type: 'early' })} />}
+          <Row red icon="pahinga" title={SETTINGS.stop} sub={SETTINGS.stopSub} onClick={() => onOpen({ type: 'stop' })} />
+          {!isFull(c) && <Row red icon="bukas" title={SETTINGS.early} sub={SETTINGS.earlySub} onClick={() => onOpen({ type: 'early' })} />}
         </ul>
       </section>}
       <section>

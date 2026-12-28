@@ -413,6 +413,7 @@ button.row, label.row { cursor: pointer; }
 .row > span:not([class]) { flex: 1; min-width: 0; }
 .row b, .row small { display: block; }
 .row small { color: var(--ink-soft); }
+.row--pula { color: var(--pula); }
 .row > .ip-ic { width: 16px; height: 16px; opacity: .45; }
 .tala { font: 400 1.3125rem/1 var(--display); letter-spacing: -.02em; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .tala--out { color: var(--pula); }
