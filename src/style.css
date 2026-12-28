@@ -138,7 +138,7 @@ small { font-size: .9375rem; }
 .tuldok button { appearance: none; border: 0; background: none; cursor: pointer; padding: 6px 4px; -webkit-tap-highlight-color: transparent; }
 .tuldok button::before { content: ""; display: block; width: 5px; height: 5px; border-radius: 9px; background: var(--krema); opacity: .42; transition: width .2s, opacity .2s; }
 .tuldok button[aria-current]::before { width: 15px; opacity: 1; }
-.sabi { padding: 2px 13px 14px; }
+.sabi { padding: 10px 13px 12px; }
 .sabi h2 { text-wrap: balance; font-size: 1.3125rem; line-height: 1.2; }
 .sabi .ip-btn { margin-top: 14px; }
 .paa { padding: 0 13px 16px; }
