@@ -202,7 +202,7 @@ html:has(.simula, .pagpili) { background: #fef7f5; }
 .pagpili { height: 100dvh; min-height: 480px; padding: calc(10px + env(safe-area-inset-top)) 16px calc(18px + env(safe-area-inset-bottom)); }
 .pagpili .balik { align-self: flex-start; margin: 0; }
 .pagpili h1 { font-size: min(2.125rem, 8.6vw); }
-.pagpili__apat { flex: 1 1 0; min-height: 0; width: 100%; display: grid; grid-template: repeat(2, minmax(0, 1fr)) / repeat(2, minmax(0, 1fr)); gap: 6px 10px; margin: 8px 0 6px; }
+.pagpili__apat { flex: 1 1 0; min-height: 0; width: 100%; display: grid; grid-template: repeat(2, minmax(0, 236px)) / repeat(2, minmax(0, 1fr)); align-content: center; gap: 14px 10px; margin: 8px 0 6px; }
 .pagpili label { position: relative; min-height: 0; display: flex; flex-direction: column; align-items: center; cursor: pointer; border-radius: 22px; }
 .pagpili label img { flex: 1 1 0; min-height: 0; width: 100%; object-fit: contain; object-position: 50% 100%; transform-origin: 50% 90%; filter: grayscale(1); opacity: .38; transition: opacity .2s, filter .2s; }
 .pagpili label b { padding: 2px 0 6px; font-size: 1.125rem; line-height: 1.2; white-space: nowrap; color: #75686b; }
