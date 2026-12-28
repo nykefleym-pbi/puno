@@ -165,6 +165,22 @@ export const FULL = {
   finish: 'Tapusin ang challenge', got: 'Nakuha ko na', closedAlt: 'Punong alkansya, may nakausli pang hulog', openAlt: 'Bukas na alkansya, umaapaw ang laman',
 }
 
+// ---------- the moment it is opened, and the cards to share ----------
+export const BUKAS = {
+  silip: 'Silipin muna natin ang loob…', laktaw: 'Laktawan', saya: 'Babaeng nakataas ang dalawang kamay sa tuwa',
+  gamit: { same: 'Abrelata, please!', growing: 'Itak time! Atras muna.', board: 'Martilyo! Sa gilid lang ang palo.', bill: 'Sorry, baboy. Para sa pangarap ’to.' },
+}
+const para = (name) => (name === SETUP.noName ? '' : ` para sa “${name}”`)
+export const KARD = {
+  open: 'Gumawa ng share card', titleStart: 'Simula na!', titleFull: 'Ipagyabang mo na!', lineStart: 'I-share mo ang unang araw mo, para may kasabay kang mag-ipon.', lineFull: 'Baka mahawa sila at mag-ipon din.',
+  selfie: 'Mag-selfie', again: 'Ulitin ang selfie', remove: 'Alisin ang selfie', share: 'I-share', save: 'I-save sa phone', later: 'Mamaya na', saved: 'Na-save ang card.',
+  note: 'Sa phone mo lang ginawa ang card na ito. Walang picture na itinatago ang Punô, at walang halagang nakasulat.',
+  start: ['Simula na ng', 'ipon ko!'], startLine: (name) => `Nag-iipon ako${para(name)}. Walang bibitaw!`, first: (c) => [`${unitOf(c)} 1`, `of ${c.circles.length}`],
+  full: ['Punô na ang', 'alkansya ko!'], fullLine: (name) => `Nakaipon ako${para(name)}. Barya-barya lang, umabot din!`,
+  early: ['Nabuksan ko na', 'ang alkansya ko!'], alt: 'Ang share card mo',
+  invite: 'Ikaw naman! Mag-ipon na sa', url: 'puno-iponchallenge.vercel.app', text: 'Ikaw naman! Mag-ipon na sa Punô: https://puno-iponchallenge.vercel.app', file: 'puno-ipon-challenge.jpg',
+}
+
 // ---------- sheets ----------
 export const COMMON = { cancel: 'Cancel', close: 'Isara', save: 'I-save', back: 'Bumalik' }
 export const MONEY = {

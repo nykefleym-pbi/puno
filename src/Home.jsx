@@ -2,11 +2,12 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { barya, BUNTON, lugar, taas } from './barya.js'
 import { dueOf, endDate, filled, isFull, loose, missed, openCount, streak, target, total } from './money.js'
 import { peso } from './format.js'
-import { BADGES, FULL, HOME, KINDS, MOVE, PAANO, TANSAN, reached, shake, unitOf } from './words.js'
+import { BADGES, FULL, HOME, KARD, KINDS, MOVE, PAANO, TANSAN, reached, shake, unitOf } from './words.js'
 import { HAND, PISO, TOP, openPic, papel, tansanPic } from './art.js'
 import { galaw, rinig, uga } from './galaw.js'
 import { kalog, tela, tunog } from './tunog.js'
 import { Button, Icon, Lila, Note } from './ui.jsx'
+import { Bukas, Papelitos, Saya, kaya } from './Bukas.jsx'
 
 // The alkansya itself: a top with its slot, over a body that is as tall as what is printed on it.
 // top: what stands in for the still picture; amount: which bill the hand holds. The hand rests at the slot while a drop is waiting.
@@ -254,14 +255,15 @@ const Loose = ({ heap, sum }) => {
 
 // Full: first the closed alkansya, then the moment everyone waits for. early: opened before it was full, so only what is in it shows.
 export function Full({ c, act, early, onFinish, onOpen }) {
-  const [opened, setOpened] = useState(!!early)
+  const [scene, setScene] = useState(!!early && kaya()) // it is being opened, for all to see
+  const [opened, setOpened] = useState(!!early && !scene)
   const title = useRef(null), alk = useRef(null)
   const paper = c.kind === 'bill'
   useKalog(alk, c, opened)
   useEffect(() => {
     if (!opened) return
     title.current.focus({ preventScroll: true }); scrollTo(0, 0)
-    tunog(`${tela(c.kind)}-bukas`); tunog(paper ? 'papel' : 'barya-dami', 450)
+    if (!scene) { tunog(`${tela(c.kind)}-bukas`); tunog(paper ? 'papel' : 'barya-dami', 450); tunog('saya', 200) }
   }, [opened])
   useEffect(() => {
     const more = act ? total(c) - total(act.from) : 0
@@ -270,8 +272,10 @@ export function Full({ c, act, early, onFinish, onOpen }) {
   }, [act])
   const all = paper ? 25 : 30, lay = rows(all), inside = early ? filled(c).size : all
   return (
-    <main className={`bahay puno kulay--${c.kind}`}>
+    <main className={`bahay puno kulay--${c.kind} ${opened ? 'bukas-na' : ''}`}>
       <Lila name="sulok" from={1} />
+      {scene && <Bukas c={c} onOpen={() => setOpened(true)} onEnd={() => setScene(false)} />}
+      {opened && <><Saya /><Papelitos /></>}
       <div className="itaas">
         <h1 className="ip-title ip-title--xl" ref={title} tabIndex={-1}>{opened ? FULL.title2 : FULL.title}</h1>
         {!opened && <p><b>{reached(c.goal - .01, c.goal, c.goal).join(' ')}</b> {FULL.line(c.name)}{openCount(c) > 0 && ` ${FULL.open}`}</p>}
@@ -281,8 +285,10 @@ export function Full({ c, act, early, onFinish, onOpen }) {
           <Amount n={total(c)} />
         </section>
         {opened
-          ? <div className="sabi"><p>{FULL.line2(c)} {FULL.warn(c.name)}</p><Button wide onClick={onFinish}>{early ? FULL.got : FULL.finish}</Button></div>
-          : <Button wide data-tunog="" onClick={() => setOpened(true)}>{KINDS[c.kind].open}</Button>}
+          ? <div className="sabi"><p>{FULL.line2(c)} {FULL.warn(c.name)}</p>
+            <div className="mga-btn"><Button wide look="second" onClick={() => onOpen({ type: 'kard', c, early: early && total(c) < c.goal })}>{KARD.open}</Button><Button wide onClick={onFinish}>{early ? FULL.got : FULL.finish}</Button></div>
+          </div>
+          : <Button wide data-tunog="" onClick={() => (kaya() ? setScene(true) : setOpened(true))}>{KINDS[c.kind].open}</Button>}
         <div className="mga-hulog" style={lay} aria-hidden="true">
           <ul className="tumpok">{Array.from({ length: all }, (_, i) => <li key={i} style={place(lay, i)}><span className={`numero ${kind(c)} ${mukha(i)} ${i < inside ? 'is-done' : ''}`} /></li>)}</ul>
         </div>

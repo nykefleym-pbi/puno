@@ -37,6 +37,7 @@ afterEach(() => { cleanup(); vi.useRealTimers() })
 const begin = async () => {
   await tap('Simulan na!')
   await go('')
+  await user.click(within(screen.getByRole('dialog', { name: 'Simula na!' })).getByRole('button', { name: 'Isara' })) // the card of the first day
   await user.click(await screen.findByRole('link', { name: 'Idagdag sa Google Calendar' }, { timeout: 3000 }))
   await tap('Oo, naka-set na')
 }
@@ -305,6 +306,7 @@ test('the reminder has to be set, and the app asks whether it was', async () => 
   await go('growing')
   await tap('Simulan na!')
   await go('')
+  await tap('Isara')
   const sheet = within(await screen.findByRole('dialog', { name: 'Paalala' }, { timeout: 3000 }))
   expect(sheet.getByText('Magdadagdag tayo ng paalala sa calendar ng phone mo para sa hulog ng Basta ipon, simula Sat, Jan 2, 2027.')).toBeTruthy()
   expect(sheet.queryByRole('button', { name: /Isara|Cancel|Mamaya/ })).toBeNull()
