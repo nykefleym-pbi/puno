@@ -320,6 +320,19 @@ test('the reminder has to be set, and the app asks whether it was', async () => 
   expect(button(/^Paalala *Naka-set, 8:00 PM/)).toBeTruthy()
 })
 
+test('the music and the sounds can be switched off, and stay off', async () => {
+  await startWeekly()
+  await go('settings')
+  const isOn = () => screen.getByRole('switch', { name: 'Musika at tunog' }).getAttribute('aria-checked')
+  expect(isOn()).toBe('true')
+  await user.click(screen.getByRole('switch'))
+  expect(screen.getByText('Naka-off. Shh, secret ang ipon.')).toBeTruthy()
+  await open()
+  expect(isOn()).toBe('false')
+  await user.click(screen.getByRole('switch'))
+  expect(isOn()).toBe('true')
+})
+
 test('stop, go on later, and open early', async () => {
   await startWeekly()
   await drop()

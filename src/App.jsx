@@ -6,7 +6,7 @@ import { schedule } from './calendar.js'
 import { BRASO, DALIRI, LOGO, LOLA, SIMULA, TUBO, tansanPic } from './art.js'
 import { MAX, forget, keep, load, parse, resume, running, save, shelve, start } from './store.js'
 import { nextTansan, tansan } from './tansan.js'
-import { pahina, payag, tigil, tunog } from './tunog.js'
+import { pahina, payag, tahimik, tigil, tunog } from './tunog.js'
 import { Alert, Button, Dialog, Icon, Lila, Note, Sheet } from './ui.jsx'
 import { Kard } from './Kard.jsx'
 import { Pick, Setup } from './Setup.jsx'
@@ -97,6 +97,7 @@ export default function App() {
   const tab = ['tansan', 'history', 'settings'].includes(view) && (c || past.length) ? view : 'home'
   const caps = tansan(state, today)
   const page = setup ? view : tab !== 'home' ? tab : (early ?? c)?.kind
+  useEffect(() => tahimik(!!settings.tahimik), [settings.tahimik])
   useEffect(() => { pahina(page); return tigil }, [view, page, c?.id])
   // What comes up by itself: the reminder, until this alkansya has one, and once, after the first drop has landed, the home screen.
   const quiet = tab === 'home' && !setup && !sheet && !early && c && !isFull(c)
@@ -122,7 +123,7 @@ export default function App() {
         : past.length > 0 ? <Again paused={stopped.length > 0} onOpen={setSheet} /> : <Welcome onRestore={restore} />)}
       {tab === 'tansan' && <Caps c={c} today={today} caps={caps} />}
       {tab === 'history' && <History c={c} past={past} onOpen={setSheet} onDelete={onDelete} />}
-      {tab === 'settings' && <Settings c={c} today={today} settings={settings} onOpen={setSheet} onBackUp={backUp} onRestore={restore} />}
+      {tab === 'settings' && <Settings c={c} today={today} settings={settings} onOpen={setSheet} onSet={set} onBackUp={backUp} onRestore={restore} />}
 
       <div className="dock">
         {toast && <div className="ip-toast" role="status" key={toast}>{toast}</div>}
@@ -340,7 +341,7 @@ const Row = ({ icon, title, sub, red, onClick }) => (
 
 const Tile = ({ icon }) => <span className="tile"><Icon name={icon} /></span>
 
-function Settings({ c, today, settings, onOpen, onBackUp, onRestore }) {
+function Settings({ c, today, settings, onOpen, onSet, onBackUp, onRestore }) {
   const add = useAddToHome()
   return (
     <main className="screen">
@@ -355,6 +356,13 @@ function Settings({ c, today, settings, onOpen, onBackUp, onRestore }) {
           {!isFull(c) && <Row red icon="bukas" title={SETTINGS.early} sub={SETTINGS.earlySub} onClick={() => onOpen({ type: 'early' })} />}
         </ul>
       </section>}
+      <ul className="grupo">
+        <li>
+          <button type="button" className="row" role="switch" aria-checked={!settings.tahimik} aria-label={SETTINGS.sound} data-tunog="" onClick={() => onSet({ tahimik: !settings.tahimik })}>
+            <Tile icon="tunog" /><span><b>{SETTINGS.sound}</b><small>{settings.tahimik ? SETTINGS.soundOff : SETTINGS.soundOn}</small></span><i className="switch" />
+          </button>
+        </li>
+      </ul>
       <section>
         <h2 className="ip-title2">{SETTINGS.record}</h2>
         <ul className="grupo">

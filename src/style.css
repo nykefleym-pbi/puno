@@ -24,7 +24,9 @@
 
 /* ---------- page ---------- */
 *, *::before, *::after { box-sizing: border-box; }
-html { background: var(--papel); }
+html { background: var(--papel); -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; } /* the rest of this is in bantay.js */
+input, textarea { -webkit-user-select: text; user-select: text; }
+@media print { body { display: none; } }
 body { margin: 0; font: 400 1.0625rem/1.4 var(--text); color: var(--ink); -webkit-text-size-adjust: 100%; }
 #root { min-height: 100dvh; max-width: 480px; margin: 0 auto; overflow-x: clip; }
 p, h1, h2, ul, dl, dd { margin: 0; padding: 0; }
@@ -437,7 +439,7 @@ input[type=date], input[type=time] { appearance: none; -webkit-appearance: none;
 .screen { padding: calc(26px + env(safe-area-inset-top)) 16px calc(var(--tabs) + 105px); }
 .screen > p { margin-top: 6px; }
 .lumipat .ip-btn { margin-top: 20px; }
-.screen > section { margin-top: 28px; }
+.screen > section, .screen > .grupo { margin-top: 28px; }
 .screen > section > h2 { font-size: 1.3125rem; }
 .screen > section + .ip-note { margin-top: 20px; }
 .screen > .buwan:first-child { margin-top: 0; }
@@ -488,6 +490,10 @@ li:nth-child(3n) .barya { background-image: url("pics/barya-2.webp"); }
 .tile { flex: none; width: 40px; height: 40px; display: grid; place-items: center; background: var(--papel-dim); border-radius: 50%; box-shadow: inset 0 3px 3px -1px rgba(90, 50, 20, .35); }
 .tile .ip-ic { width: 21px; height: 21px; }
 .screen .banda + .grupo { margin-top: 12px; }
+.switch { flex: none; width: 52px; height: 32px; padding: 4px; border: 2px solid var(--ink-soft); border-radius: 16px; }
+.switch::before { content: ""; display: block; width: 20px; height: 20px; border-radius: 50%; background: var(--ink-soft); transition: translate .15s; }
+[aria-checked=true] > .switch { border-color: var(--ink); background: var(--ink); }
+[aria-checked=true] > .switch::before { background: var(--krema); translate: 20px; }
 .paano { display: grid; gap: 16px; }
 .paano li { display: flex; gap: 12px; line-height: 1.3; }
 .paano b { display: block; }

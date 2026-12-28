@@ -6,6 +6,7 @@ import { dropped, reached } from './words.js'
 const played = [], levels = []
 class Sound {
   currentTime = 0; state = 'running'; destination = {}
+  constructor() { ctx = this }
   createDynamicsCompressor() { return { connect: () => {} } }
   createGain() { const gain = { cancelScheduledValues: () => {}, setTargetAtTime: (v) => { gain.value = v } }; levels.push(gain); return { gain, connect: () => {} } }
   createBufferSource() {
@@ -16,7 +17,7 @@ class Sound {
   async suspend() { this.state = 'suspended' }
   async resume() { this.state = 'running' }
 }
-let music
+let music, ctx
 const names = () => played.map((s) => s.name)
 let s
 beforeAll(async () => {
@@ -54,6 +55,18 @@ test('the music starts at the first tap, goes round without a seam, steps back f
   const was = music
   press('<button>Ihulog</button>')
   expect(music).toBe(was)
+})
+
+test('the switch in Settings turns everything off, whatever happens after it, and on again', () => {
+  s.tahimik(true)
+  press('<button>Ihulog</button>')
+  s.pahina('settings')
+  document.dispatchEvent(new Event('visibilitychange'))
+  expect(names()).toEqual([])
+  expect(ctx.state).toBe('suspended')
+  s.tahimik(false)
+  expect(ctx.state).toBe('running')
+  expect(names().map((x) => x.replace(/-\d$/, ''))).toEqual(['pihit'])
 })
 
 test('every page opens with its own sound, and the pig oinks', () => {
