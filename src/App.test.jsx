@@ -55,7 +55,7 @@ test('first drop, a double tap, the pop-up that follows it, and reopening the ap
   expect(document.querySelector('.is-waiting')).toBeTruthy() // the hand waits at the slot
   await drop()
   expect(jar().getByText('₱20')).toBeTruthy()
-  expect(within(screen.getByRole('main')).getByText(/^₱20, pasok!/)).toBeTruthy() // in the line under the name
+  expect(within(screen.getByRole('main')).getByText('₱20 pasok! Shopee, wag ka muna!')).toBeTruthy() // in the line under the name
   expect(document.querySelector('.ip-toast')).toBeNull()
   expect(document.querySelector('.is-waiting')).toBeNull() // nothing is due, so it is gone
   for (const gone of ['Bawiin', 'Maglagay ng paalala', 'Mga naunang hulog']) expect(screen.queryByRole('button', { name: gone })).toBeNull()
@@ -167,12 +167,13 @@ test('a new tansan waits in its own tab, and money from skipped spending keeps i
   await user.type(screen.getByLabelText('Magkano?'), '120')
   await user.selectOptions(screen.getByLabelText('Nakatipid sa...'), 'Nagbaon na lang')
   await tap('I-save')
-  expect(screen.getByText('Nagbaon na lang: ₱120, pasok!')).toBeTruthy()
+  expect(screen.getByText('₱100 na! Uy, may progress!')).toBeTruthy() // said once, in place of what went in
   await tap('Dagdag o sungkit')
   await user.type(screen.getByLabelText('Magkano?'), '35')
   await user.selectOptions(screen.getByLabelText('Nakatipid sa...'), 'Iba')
   await user.type(screen.getByRole('textbox', { name: 'Nakatipid sa...' }), 'Hindi nag-milk tea')
   await tap('I-save')
+  expect(screen.getByText('Hindi nag-milk tea: ₱35, pasok!')).toBeTruthy()
   await open() // the reason is part of the record
   await go('history')
   expect(screen.getByText('Nagbaon na lang')).toBeTruthy()
@@ -454,6 +455,7 @@ test('filling the last circle: the alkansya is full, gets opened, then goes to t
   for (let i = 0; i < 12; i++) await drop()
   expect(screen.getByRole('heading', { name: 'Punô na!' })).toBeTruthy()
   expect(screen.getByText('₱240')).toBeTruthy()
+  expect(screen.getByText('100% complete! LEGENDARY IPON ACHIEVED!')).toBeTruthy()
   await tap('Buksan ang lata!')
   expect(document.activeElement.textContent).toBe('Heto na!')
   await tap('Tapusin ang challenge')
@@ -514,4 +516,21 @@ test('a damaged backup is refused', () => {
   expect(bad((c) => { c.entries = [{ id: 1, type: 'drop', n: 500, amount: 50, date: '2027-01-02' }] })).toThrow()
   expect(bad((c) => { c.entries = [{ id: 1, type: 'out', n: null, amount: 50, date: '2027-01-02' }] })).toThrow()
   expect(() => parse('not json')).toThrow()
+})
+
+test('shaking the phone shakes the alkansya, and it says how full it is', async () => {
+  const shake = async () => act(async () => {
+    for (const x of [0, 25, -25, 25, -25]) window.dispatchEvent(Object.assign(new Event('devicemotion'), { accelerationIncludingGravity: { x, y: 0, z: 9.8 } }))
+  })
+  await startWeekly()
+  await drop()
+  await shake()
+  expect(screen.getByText('Klang! May laman na.')).toBeTruthy()
+  await tap('Dagdag o sungkit') // not behind a sheet
+  await user.type(screen.getByLabelText('Magkano?'), '7000')
+  await tap('I-save')
+  expect(screen.getByText('₱5,000 na! Angas mo naman! 25% complete! Tuloy ang laban!')).toBeTruthy()
+  vi.setSystemTime(new Date('2027-01-02T08:01:00'))
+  await shake()
+  expect(screen.getByText('Maingay na. Huwag iparinig sa mga utol.')).toBeTruthy()
 })

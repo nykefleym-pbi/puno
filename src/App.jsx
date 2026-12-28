@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
-import { amend, fill, filled, isFull, missed, streak, toISO, total } from './money.js'
-import { APP, BADGES, DONE, ENTRY, HOME, KINDS, LIPAT, LIST, MONEY, MOVE, REMIND, SETTINGS, TABS, TANSAN, TIPS, WARN, dropped } from './words.js'
+import { amend, fill, filled, isFull, missed, peak, streak, toISO, total } from './money.js'
+import { APP, BADGES, DONE, ENTRY, HOME, KINDS, LIPAT, LIST, MONEY, MOVE, REMIND, SETTINGS, TABS, TANSAN, TIPS, WARN, dropped, reached } from './words.js'
 import { brief, month, now, peso } from './format.js'
 import { schedule } from './calendar.js'
 import { BRASO, DALIRI, LOGO, LOLA, SIMULA, TUBO, tansanPic } from './art.js'
 import { MAX, forget, keep, load, parse, resume, running, save, shelve, start } from './store.js'
 import { nextTansan, tansan } from './tansan.js'
+import { pahina, payag, tunog } from './tunog.js'
 import { Alert, Button, Dialog, Icon, Lila, Note, Sheet } from './ui.jsx'
 import { Pick, Setup } from './Setup.jsx'
 import { Amount, Drop, Full, Home, Next, Pangalan } from './Home.jsx'
@@ -57,15 +58,15 @@ export default function App() {
   const close = () => setSheet(null)
   const change = (next, text) => { setState(next); setToast(text ?? null); close() }
   const changeActive = (active, text) => change({ ...state, active }, text)
-  const moveMoney = (active, text) => { setAct({ from: c, text }); changeActive(active) }
+  const moveMoney = (active, text) => { setAct({ from: c, text: reached(peak(c), total(active), c.goal) || text }); changeActive(active) }
   const set = (more) => setState({ ...state, settings: { ...settings, ...more } })
 
-  const onFill = (n) => {
+  const onFill = (n) => payag(() => {
     const next = fill(c, n, today, now())
     if (next === c) return
     moveMoney(next, dropped(next.entries.at(-1).amount, next.entries.length, streak(next, today)))
     navigator.storage?.persist?.() // asks the browser not to clear the record when space runs low
-  }
+  })
   const begin = (challenge) => { setState(start(state, challenge)); setToast(null); setAct(null); location.replace('#') }
   const go = (next, text) => { setAct(null); change(next, text); location.replace('#') } // to the alkansya
   const backedUp = () => { setState((s) => ({ ...s, settings: { ...s.settings, lastBackup: today } })); setToast(DONE.backup); close() }
@@ -94,6 +95,8 @@ export default function App() {
   const setup = mine.length < MAX && (view === 'pick' ? <Pick /> : KINDS[view] ? <Setup key={view} kind={view} today={today} onStart={begin} /> : null)
   const tab = ['tansan', 'history', 'settings'].includes(view) && (c || past.length) ? view : 'home'
   const caps = tansan(state, today)
+  const page = setup ? view : tab !== 'home' ? tab : (early ?? c)?.kind
+  useEffect(() => pahina(page), [view, page, c?.id])
   // What comes up by itself: the reminder, until this alkansya has one, and once, after the first drop has landed, the home screen.
   const quiet = tab === 'home' && !setup && !sheet && !early && c && !isFull(c)
   const must = quiet && !c.paalala && !!schedule(c, today)
@@ -225,6 +228,21 @@ function Tips({ onClose }) {
   )
 }
 
+// A tap flips a tansan into the air, and it lands spinning. One that is not theirs yet only rattles.
+function pitik(e, got) {
+  tunog('tansan-1', 0, got ? 1 : .6)
+  if (got) { tunog('tansan-2', 560); tunog('tansan-3', 640, .8) } else tunog('tansan-1', 130, .5)
+  const cap = e.currentTarget.querySelector('img')
+  if (!cap.animate || matchMedia('(prefers-reduced-motion: reduce)').matches) return
+  for (const a of cap.getAnimations()) a.cancel()
+  const pose = (offset, up, flip, tilt, easing) => ({ offset, easing, transform: `perspective(420px) translateY(${up}px) rotateX(${flip}deg) rotate(${tilt}deg)` })
+  if (got) cap.animate([
+    pose(0, 0, 0, 0, 'cubic-bezier(.2, .7, .4, 1)'), pose(.3, -74, 540, 8, 'cubic-bezier(.6, 0, .8, .5)'), pose(.56, 0, 1080, 14, 'ease-out'),
+    pose(.66, -13, 1062, -9, 'ease-in'), pose(.75, 0, 1080, 7, 'ease-out'), pose(.82, 0, 1092, -5, 'ease-in-out'), pose(.9, 0, 1074, 3, 'ease-in-out'), pose(1, 0, 1080, 0),
+  ], 1000)
+  else cap.animate({ rotate: ['0deg', '-9deg', '8deg', '-6deg', '3deg', '0deg'] }, 380)
+}
+
 function Caps({ c, today, caps }) {
   const next = c && nextTansan(caps)
   const row = c && c.circles[0].slot !== null ? streak(c, today) : 0
@@ -241,7 +259,7 @@ function Caps({ c, today, caps }) {
         <h2 className="ip-title2">{TANSAN.count(caps.filter((t) => t.got).length, caps.length)}</h2>
         <ul className="tansan">
           {caps.map(({ id, got }) => (
-            <li key={id}><img src={tansanPic(got ? id : 'wala')} alt={got ? TANSAN.got : TANSAN.not} /><b>{BADGES[id].name}</b><small>{BADGES[id].how}</small></li>
+            <li key={id}><button type="button" data-tunog="" onClick={(e) => pitik(e, got)}><img src={tansanPic(got ? id : 'wala')} alt={got ? TANSAN.got : TANSAN.not} /><b>{BADGES[id].name}</b><small>{BADGES[id].how}</small></button></li>
           ))}
         </ul>
       </section>
@@ -251,6 +269,7 @@ function Caps({ c, today, caps }) {
 
 // A tap knocks the stacks over, and the coins hop back up one after another.
 function kalat(e) {
+  tunog('barya-dami', 180)
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return
   for (const [s, li] of [...e.currentTarget.children].entries()) {
     const coins = [...li.querySelectorAll('i')], { left, right } = coins[0].getBoundingClientRect(), wide = (coins.length - 1) * 9 + 6
@@ -260,6 +279,7 @@ function kalat(e) {
       const falls = 260 + i * 25, hops = 620 + s * 60 + i * 95, lands = hops + 270, all = lands + 130
       const at = (ms, x, y, turn, easing) => ({ offset: ms / all, translate: `${x}px ${y}px`, rotate: `${turn}deg`, easing })
       for (const a of coin.getAnimations()) a.cancel()
+      tunog('barya', lands, .5, .92 + i * .04)
       coin.animate([
         at(0, 0, 0, 0, 'ease-in'), at(falls, side, down, side / 3, 'ease-out'), at(falls + 70, side * 1.06, down - 5, side / 4, 'ease-in'), at(falls + 140, side * 1.08, down, side / 5, 'linear'),
         at(hops, side * 1.08, down, side / 5, 'ease-out'), at(hops + 150, side * .35, -34, -side / 6, 'ease-in'), at(lands, 0, 0, 0, 'ease-out'), at(lands + 60, 0, -3, 0, 'ease-in'), at(all, 0, 0, 0),

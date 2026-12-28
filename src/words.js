@@ -87,8 +87,55 @@ const RUSTLE = [[0, 'Kalog-kalog… gutom pa ang baboy.'], [1e-9, 'Kaluskos! May
   [50, 'Kalahati na! Bundat na ang baboy.'], [75, 'Siksik na. Halos hindi na makatayo.'], [92, 'Konting subo na lang!']]
 export const shake = (percent, kind) => (kind === 'bill' ? RUSTLE : SHAKE).findLast(([from]) => percent >= from)[1]
 
-const QUIPS = ['', ' Isang milk tea ang nagtampo.', ' Ang sarap pakinggan.', ' Hindi ka nabudol today.', ' Mahal ka ng future mo.', ' Tinalo mo ang add to cart.']
-export const dropped = (a, n, row) => `${peso(a)}, pasok!${row > 2 && row % 5 === 0 ? ` ${HOME.streak(row)}` : QUIPS[n % QUIPS.length]}`
+// What follows a hulog. Each one comes up once before any comes back.
+const PASOK = [', pasok!', ', pasok! Isang milk tea ang nagtampo.', ', pasok! Ang sarap pakinggan.', ', pasok! Hindi ka nabudol today.', ', pasok! Mahal ka ng future mo.', ', pasok! Tinalo mo ang add to cart.',
+  ...`Budol-proof ka muna ngayon!
+Shopee, wag ka muna!
+Deserve mong yumaman!
+Hindi lahat ng cravings sinusunod!
+May self-control ka pala!
+Isang checkout ang naiwasan!
+Dasurv ng future self mo!
+Hindi ka na naman marupok!
+Proud sa’yo ang future self mo!
+Little steps, big dreams!
+May pangarap kang pinoprotektahan!
+Isang hakbang palapit sa goals mo!
+Thank you, past self!
+You’re doing great!
+Alagang-alaga ang future mo!
+Unti-unti, makakarating ka rin!
+Small ipon, big achievement!
+Let’s freaking go!
+Walang atrasan!
+Consistency is the key!
+Ipon mode: ON!
+Palaki nang palaki ang pangarap!
+Another win unlocked!
+Hindi ka papatalo sa gastos!
+Future millionaire in progress!
+Kayang-kaya mo ’yan!
+One step closer!
+Hindi muna tayo mag-Jollibee!
+Paumanhin, cravings!
+Si Lord na bahala sa wants mo!
+Hindi lahat ng sale kailangan bilhin!
+Mayaman sa disiplina!
+Bawal maging marupok sa 11.11!
+Talo ang budol!
+Nagtipid ka, hindi ka naghirap!
+Resibo ng pagiging responsible!
+Ang wallet mo ay nagpapasalamat!`.split('\n').map((x) => ` pasok! ${x}`)]
+export const dropped = (a, n, row) => peso(a) + (row > 2 && row % 5 === 0 ? `${PASOK[0]} ${HOME.streak(row)}` : PASOK[(n * 7) % PASOK.length]) // 7 steps at a time, so the old and the new ones take turns
+
+// Said once, when the money in the alkansya gets there: an amount, a part of the target, or both.
+const HALAGA = [[100, 'Uy, may progress!'], [500, 'Hindi na biro ’to!'], [1000, 'First thousand unlocked!'], [2000, 'Unti-unti nang lumalaki!'], [5000, 'Angas mo naman!'], [10000, 'Future self mo, umiiyak sa tuwa!']]
+const BAHAGI = [[25, 'Tuloy ang laban!'], [50, 'Halfway to your dreams!'], [75, 'Konting kembot na lang!'], [100, 'LEGENDARY IPON ACHIEVED!']]
+export function reached(was, now, goal) {
+  const last = (list, of) => list.findLast(([x]) => was < x * of && now >= x * of)
+  const a = last(HALAGA, 1), p = last(BAHAGI, goal / 100)
+  return [a && `${peso(a[0])} na! ${a[1]}`, p && `${p[0]}% complete! ${p[1]}`].filter(Boolean).join(' ')
+}
 
 // ---------- tansan, the badges: name, how to get it, and what is left when saving more brings it closer ----------
 export const TANSAN = {

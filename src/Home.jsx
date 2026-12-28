@@ -2,9 +2,10 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { barya, BUNTON, lugar, taas } from './barya.js'
 import { dueOf, endDate, filled, isFull, loose, missed, openCount, streak, target, total } from './money.js'
 import { peso } from './format.js'
-import { BADGES, FULL, HOME, KINDS, MOVE, PAANO, TANSAN, shake, unitOf } from './words.js'
+import { BADGES, FULL, HOME, KINDS, MOVE, PAANO, TANSAN, reached, shake, unitOf } from './words.js'
 import { HAND, PISO, TOP, openPic, papel, tansanPic } from './art.js'
-import { galaw } from './galaw.js'
+import { galaw, rinig, uga } from './galaw.js'
+import { kalog, tela, tunog } from './tunog.js'
 import { Button, Icon, Lila, Note } from './ui.jsx'
 
 // The alkansya itself: a top with its slot, over a body that is as tall as what is printed on it.
@@ -56,12 +57,23 @@ export const Pangalan = ({ c, onOpen }) => (
 
 export const Home = (props) => (isFull(props.c) ? <Full key={props.c.id} {...props} /> : <Open key={props.c.id} {...props} />)
 
+// Shaking the phone shakes the alkansya, but not one behind a sheet.
+function useKalog(alk, c, open, then) {
+  useEffect(() => kalog(() => {
+    if (document.querySelector('dialog[open]')) return
+    const has = total(c) > 0, bills = has && c.kind === 'bill'
+    uga(alk.current, { kind: c.kind, percent: open ? 50 : (total(c) / c.goal) * 100, bills, coins: has && (!bills || barya(c).some((p) => p.v < 20)) })
+    then?.()
+  }), [c, open])
+}
+
 let shown = false // the pile moves aside once, to show there is more next to it
 function Open({ c, today, act, onFill, onOpen, onFinish }) {
   const pages = pagesOf(c)
   const next = target(c, today)
   const home = Math.max(0, pages.findIndex((cells) => cells.some((x) => x.n === next?.n)))
   const [at, setAt] = useState(home)
+  const [shaken, setShaken] = useState(false)
   const alk = useRef(null), roll = useRef(null)
   const heap = useMemo(() => barya(c), [c])
   const saved = total(c)
@@ -72,7 +84,8 @@ function Open({ c, today, act, onFill, onOpen, onFinish }) {
   const row = next && next.slot !== null && !waiting ? streak(c, today) : 0 // once today's drop is in
   const cells = pages[at], more = pages.length > 1
   // the line under the name: what just went in or out, or else how it is going
-  const line = act?.text ?? (row > 2 ? HOME.rest(row, dueOf(c, next)) : shake(percent, c.kind))
+  const line = (!shaken && (act?.text ?? (row > 2 && HOME.rest(row, dueOf(c, next))))) || shake(percent, c.kind)
+  useKalog(alk, c, false, () => setShaken(true))
 
   const turnTo = (p, behavior) => { const el = roll.current; if (el.scrollTo) el.scrollTo({ left: p * el.clientWidth, behavior }); else setAt(p) }
   useLayoutEffect(() => { if (home) turnTo(home, 'instant') }, []) // it opens where you are
@@ -86,6 +99,7 @@ function Open({ c, today, act, onFill, onOpen, onFinish }) {
   // What changed since `act.from` is shown happening: numbers filled or opened again, and loose money that came, went or was changed.
   useLayoutEffect(() => {
     if (!act) return
+    setShaken(false)
     const before = filled(act.from), after = filled(c), old = barya(act.from)
     const fresh = [...after].filter((n) => !before.has(n)), open = [...before].filter((n) => !after.has(n)).reverse()
     const page = pages.findIndex((list) => list.some((x) => x.n === (fresh[0] ?? open[0])))
@@ -105,7 +119,7 @@ function Open({ c, today, act, onFill, onOpen, onFinish }) {
     const used = change.flatMap(([, list]) => list.map((p) => p.id)), rain = heap.filter((p) => !had(p) && !p.from)
     const small = new Map(change.flatMap(([, list]) => list.map((p) => [p.id, there(had(p) ?? p)])))
     const show = galaw(alk.current, {
-      resting: isWaiting(act.from, today), again: waiting, papel: c.kind === 'bill' && papel(c.amount), hold: hawak([...rain, ...change.flatMap(([, list]) => list.filter((p) => !had(p)))]),
+      kind: c.kind, bill: c.kind === 'bill' && fresh.length > 0 && c.amount, resting: isWaiting(act.from, today), again: waiting, papel: c.kind === 'bill' && papel(c.amount), hold: hawak([...rain, ...change.flatMap(([, list]) => list.filter((p) => !had(p)))]),
       fell: fresh.map(number),
       rain: [...change.flatMap(([, list]) => list.filter((p) => !had(p)).map((p) => small.get(p.id))), ...rain.map(here)],
       change: change.map(([p, list]) => ({ ...here(p), parts: list.map((q) => small.get(q.id)) })),
@@ -126,7 +140,7 @@ function Open({ c, today, act, onFill, onOpen, onFinish }) {
       <button type="button" className="alam" aria-label={PAANO.open} onClick={() => onOpen({ type: 'paano' })}><Icon name="info" /></button>
       <div className="itaas">
         <h1 className="pangalan" tabIndex={-1}><Pangalan c={c} onOpen={onOpen} /></h1>
-        <p role="status"><span key={line} className={act ? 'bago' : undefined}>{line}</span></p>
+        <p role="status"><span key={line} className={act || shaken ? 'bago' : undefined}>{line}</span></p>
       </div>
       <Alkansya kind={c.kind} amount={c.amount} waiting={waiting} ref={alk}>
         <section className="laman" aria-label={HOME.region}>
@@ -211,7 +225,7 @@ function Tracker({ c, today, pages, at, roll, onFill, onOpen, onTurn }) {
         <ul key={cells[0].n} className={`tumpok ${board ? 'tabla' : ''}`} aria-hidden={p !== at || undefined}>
           {cells.map((x, i) => (
             <li key={x.n} style={board ? undefined : place(lay, i)}>
-              <button type="button" data-n={x.n} tabIndex={p === at ? undefined : -1} className={`numero ${kind(c)} ${mukha(i)} ${state(x)}`} aria-label={describe(x)}
+              <button type="button" data-n={x.n} data-tunog={done.has(x.n) ? 'barya' : undefined} tabIndex={p === at ? undefined : -1} className={`numero ${kind(c)} ${mukha(i)} ${state(x)}`} aria-label={describe(x)}
                 onClick={() => (done.has(x.n) ? onOpen({ type: 'entry', id: c.entries.find((e) => e.type === 'drop' && e.n === x.n).id }) : onFill(x.n))}><b>{x.n}</b></button>
             </li>
           ))}
@@ -238,25 +252,35 @@ const Loose = ({ heap, sum }) => {
 }
 
 // Full: first the closed alkansya, then the moment everyone waits for. early: opened before it was full, so only what is in it shows.
-export function Full({ c, early, onFinish, onOpen }) {
+export function Full({ c, act, early, onFinish, onOpen }) {
   const [opened, setOpened] = useState(!!early)
-  const title = useRef(null)
-  useEffect(() => { if (opened) { title.current.focus({ preventScroll: true }); scrollTo(0, 0) } }, [opened])
-  const all = c.kind === 'bill' ? 25 : 30, lay = rows(all), inside = early ? filled(c).size : all
+  const title = useRef(null), alk = useRef(null)
+  const paper = c.kind === 'bill'
+  useKalog(alk, c, opened)
+  useEffect(() => {
+    if (!opened) return
+    title.current.focus({ preventScroll: true }); scrollTo(0, 0)
+    tunog(`${tela(c.kind)}-bukas`); tunog(paper ? 'papel' : 'barya-dami', 450)
+  }, [opened])
+  useEffect(() => {
+    const more = act ? total(c) - total(act.from) : 0
+    rinig(c.kind, { out: more < 0, paper, into: more > 0, bill: paper && more > 0 && c.amount })
+  }, [act])
+  const all = paper ? 25 : 30, lay = rows(all), inside = early ? filled(c).size : all
   return (
     <main className={`bahay puno kulay--${c.kind}`}>
       <Lila name="sulok" from={1} />
       <div className="itaas">
         <h1 className="ip-title ip-title--xl" ref={title} tabIndex={-1}>{opened ? FULL.title2 : FULL.title}</h1>
-        {!opened && <p>{FULL.line(c.name)}{openCount(c) > 0 && ` ${FULL.open}`}</p>}
+        {!opened && <p><b>{reached(c.goal - .01, c.goal, c.goal)}</b> {FULL.line(c.name)}{openCount(c) > 0 && ` ${FULL.open}`}</p>}
       </div>
-      <Alkansya kind={c.kind} top={opened && <img src={openPic(c, early && total(c) < c.goal / 2)} alt="" />} className={opened ? 'bukas' : 'siksik'}>
+      <Alkansya ref={alk} kind={c.kind} top={opened && <img src={openPic(c, early && total(c) < c.goal / 2)} alt="" />} className={opened ? 'bukas' : 'siksik'}>
         <section className="laman">
           <Amount n={total(c)} />
         </section>
         {opened
           ? <div className="sabi"><p>{FULL.line2(c)} {FULL.warn(c.name)}</p><Button wide onClick={onFinish}>{early ? FULL.got : FULL.finish}</Button></div>
-          : <Button wide onClick={() => setOpened(true)}>{KINDS[c.kind].open}</Button>}
+          : <Button wide data-tunog="" onClick={() => setOpened(true)}>{KINDS[c.kind].open}</Button>}
         <div className="mga-hulog" style={lay} aria-hidden="true">
           <ul className="tumpok">{Array.from({ length: all }, (_, i) => <li key={i} style={place(lay, i)}><span className={`numero ${kind(c)} ${mukha(i)} ${i < inside ? 'is-done' : ''}`} /></li>)}</ul>
         </div>

@@ -204,6 +204,7 @@ small { font-size: .9375rem; }
 .banda .susunod { margin-top: 0; }
 .banda .halaga ~ p { margin: 6px 0 16px; }
 .tansan { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px 12px; margin-top: 16px; text-align: center; line-height: 1.2; }
+.tansan button { appearance: none; border: 0; padding: 0; width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; font: inherit; line-height: inherit; color: inherit; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .tansan img { width: min(100%, 104px); margin: 0 auto 8px; }
 .tansan b { display: block; }
 .tansan small { display: block; margin-top: 3px; color: var(--ink-soft); }
