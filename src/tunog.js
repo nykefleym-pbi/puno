@@ -8,7 +8,7 @@ export const OINK = { 20: 'oink-antok', 50: 'oink-amoy', 100: 'oink-1', 500: 'oi
 
 const loob = {} // the recordings, ready to play
 const turn = {} // of the ones that are numbered, which was played last
-let ctx, out, himig, awake = false, off = false, later = [] // later: what is still to come
+let ctx, out, himig, awake = false, off = true, later = [] // off: until the app has read the switch in Settings. later: what is still to come
 if (window.AudioContext) {
   ctx = new AudioContext()
   out = ctx.createDynamicsCompressor() // many coins at once stay clear
@@ -22,7 +22,7 @@ if (window.AudioContext) {
 export function tunog(name, at = 0, volume = 1, speed = 1) {
   const all = loob[name] ? [name] : Object.keys(loob).filter((x) => x.replace(/-\d$/, '') === name).sort()
   if (off || !awake || !all.length) return
-  if (ctx.state !== 'running') ctx.resume().catch(() => {})
+  if (ctx.state !== 'running') gising()
   const source = ctx.createBufferSource(), level = ctx.createGain(), when = ctx.currentTime + at / 1000
   source.buffer = loob[all[turn[name] = ((turn[name] ?? -1) + 1) % all.length]]
   source.playbackRate.value = speed * (.96 + Math.random() * .08)
@@ -45,25 +45,32 @@ async function tugtog() {
     Object.assign(source, { loop: true, loopStart: SIMULA, loopEnd: SIMULA + HABA })
     source.connect(himig)
     source.start(0, SIMULA)
-    hina(false)
-  } catch { himig = null } // no signal: the next tap tries again
+    himig.gain.setTargetAtTime(LAKAS, ctx.currentTime, .05) // at full strength from its first note
+  } catch { himig = null } // no signal: the next touch tries again
 }
 // quiet: the music steps back, for the moment before an alkansya opens. It comes back once the cheer has rung out.
 export function hina(quiet) {
   himig?.gain.cancelScheduledValues(ctx.currentTime)
   himig?.gain.setTargetAtTime(quiet ? 0 : LAKAS, ctx.currentTime + (quiet ? 0 : 1), quiet ? .25 : .9)
 }
-document.addEventListener('visibilitychange', () => { if (awake && !off) (document.hidden ? ctx?.suspend() : ctx?.resume())?.catch(() => {}) })
-
-// The switch in Settings. What is off keeps its place, so the music goes on from there.
-export function tahimik(now) {
-  if (off === now) return
-  off = now
-  if (off) { tigil(); ctx?.suspend().catch(() => {}) } else if (awake) { gising(); tunog(tela('settings')) }
-}
+// The music starts as the app opens where the browser allows it, such as from the home screen on Android. Everywhere else a browser
+// holds back all sound until the first touch, so the music waits, loaded, and any touch lets it go. What is off, or off the
+// screen, keeps its place and goes on from there.
 function gising() {
+  if (!ctx) return
+  if (off || document.hidden) return void ctx.suspend().catch(() => {})
   tugtog()
-  if (ctx && ctx.state !== 'running') ctx.resume().catch(() => {})
+  if (ctx.state !== 'running') ctx.resume().catch(() => {})
+}
+document.addEventListener('visibilitychange', gising)
+for (const touch of ['pointerdown', 'pointerup', 'touchend', 'keydown']) window.addEventListener(touch, gising, true) // which of them counts differs by browser
+
+// The switch in Settings.
+export function tahimik(now) {
+  off = now
+  if (off) tigil()
+  gising()
+  tunog(tela('settings'))
 }
 
 // Calls off what is still to come; what has begun rings out.
@@ -80,7 +87,7 @@ export function pahina(now) {
 }
 // data-tunog on a button names another sound, or none.
 function press(e) {
-  awake = true // browsers play nothing before the first tap
+  awake = true // only the music comes before the first tap
   if (off) return
   gising()
   const el = e.target.closest?.('button, a, select, input:is([type=radio], [type=file])')
