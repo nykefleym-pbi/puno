@@ -240,6 +240,7 @@ small { font-size: .9375rem; }
 /* ---------- full, then opened ---------- */
 .puno { min-height: 100dvh; }
 .puno .itaas > p { color: var(--ink); max-width: 14rem; margin-top: 10px; }
+.puno .itaas > p > b { display: block; margin-bottom: 6px; }
 /* the heap has room above it for its highest coins */
 .bukas { margin-top: -36px; }
 .puno .hugis > .ip-btn { width: calc(100% - 26px); margin: 4px 13px 16px; }

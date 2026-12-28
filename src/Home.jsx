@@ -266,6 +266,7 @@ export function Full({ c, act, early, onFinish, onOpen }) {
   useEffect(() => {
     const more = act ? total(c) - total(act.from) : 0
     rinig(c.kind, { out: more < 0, paper, into: more > 0, bill: paper && more > 0 && c.amount })
+    if (more > 0) tunog(paper ? 'papel' : 'barya-dami', 300)
   }, [act])
   const all = paper ? 25 : 30, lay = rows(all), inside = early ? filled(c).size : all
   return (

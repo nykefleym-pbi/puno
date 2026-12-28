@@ -39,7 +39,8 @@ let page
 export function pahina(now) {
   page = now
   if (now === 'pick') ['lata', 'kawayan', 'kahon', 'baboy'].forEach((x, i) => tunog(x, i * 140, .6))
-  else tunog({ tansan: 'tansan-3', history: 'pahina' }[now] ?? tela(now), 0, .8)
+  else if (now === 'tansan' || now === 'history') tunog(now === 'tansan' ? 'tansan-3' : 'pahina', 0, 1.3) // thin sounds, so louder
+  else tunog(tela(now), 0, .8)
   if (now === 'bill') tunog('oink-1', 160, .7)
 }
 // data-tunog on a button names another sound, or none.

@@ -231,8 +231,8 @@ function Tips({ onClose }) {
 // A tap flips a tansan into the air, and it lands spinning. One that is not theirs yet only rattles.
 function pitik(e, got) {
   tigil()
-  tunog('tansan-1', 0, got ? 1 : .6)
-  if (got) { tunog('tansan-2', 560); tunog('tansan-3', 640, .8) } else tunog('tansan-1', 130, .5)
+  tunog('tansan-1', 0, got ? 1.4 : .8)
+  if (got) { tunog('tansan-2', 560, 1.4); tunog('tansan-3', 640, 1.2) } else tunog('tansan-1', 130, .5)
   const cap = e.currentTarget.querySelector('img')
   if (!cap.animate || matchMedia('(prefers-reduced-motion: reduce)').matches) return
   for (const a of cap.getAnimations()) a.cancel()
