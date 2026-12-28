@@ -132,6 +132,7 @@ small { font-size: .9375rem; }
 .laman .target { grid-area: 1 / 2; justify-self: end; margin: 2px 0 5px; font-weight: 500; line-height: 1.2; white-space: nowrap; }
 .laman .ip-btn { grid-area: 2 / 2; padding-inline: 14px; font-size: 1rem; white-space: nowrap; }
 .puno .laman .halaga { grid-area: 1 / 1 / 2 / 3; font-size: min(5rem, calc((var(--wide) - 54px) / var(--n))); margin-bottom: 8px; }
+.puno { --min: 34px; } /* so it all shows without scrolling */
 .saan { grid-area: 3 / 1 / 4 / 3; display: flex; align-items: center; gap: 8px; margin-top: 6px; padding-left: 2px; font-weight: 700; white-space: nowrap; }
 /* one dot for every page; the long one is this page */
 .tuldok { display: flex; min-width: 0; padding-top: 3px; }
