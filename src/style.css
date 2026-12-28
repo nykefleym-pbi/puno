@@ -6,7 +6,7 @@
   --dilaw: #ffc21c; --pula: #b1230d;
   --display: "Bitter", Georgia, serif; --text: "Alegreya Sans", system-ui, sans-serif;
   --bilog: 14px;
-  --wide: min(100vw, 480px); --dock: calc(130px + env(safe-area-inset-bottom)); --taas: calc(420px + var(--wide) * .303 + env(safe-area-inset-top) + env(safe-area-inset-bottom));
+  --wide: min(100vw, 480px); --tabs: calc(57px + env(safe-area-inset-bottom)); --button: 74px;
 }
 .kulay--same { --body: #c92f13; --lit: #ee5429; --deep: #8f1c0c; }
 .kulay--growing { --body: #2d7327; --lit: #64a031; --deep: #154f2c; }
@@ -112,23 +112,29 @@ small { font-size: .9375rem; }
 .papel { display: block; aspect-ratio: 1; background: url("pics/papel.webp") var(--ika) 0 / 500% 100%; }
 .is-in--piso { aspect-ratio: 1; background: url("pics/hulog.webp") 100% 0 / 1200% 100%; } /* twelve turns of the same coin, side by side */
 
-.bahay { min-height: 100svh; display: flex; flex-direction: column; padding-bottom: var(--dock); }
-.bahay.kulay--board:not(.puno) { padding-bottom: calc(57px + env(safe-area-inset-bottom)); } /* no button of its own */
+.bahay { min-height: 100svh; display: flex; flex-direction: column; padding-bottom: var(--tabs); }
+/* The alkansya fills what the name leaves, down to the tabs. The button lies on it, and the money stops above the button. */
+.bahay .alk { flex: 1 0 auto; display: flex; flex-direction: column; }
+.bahay .alk__body { flex: 1 0 auto; display: flex; flex-direction: column; padding-bottom: 6px; box-shadow: 0 60px 0 var(--body); }
+.may-hulog .alk__body { padding-bottom: calc(var(--button) + 4px); }
 .itaas { flex: 1 0 auto; padding: calc(20px + env(safe-area-inset-top)) 16px 6px; }
 .itaas > p { max-width: calc(var(--wide) * .5); margin-top: 5px; line-height: 1.3; text-wrap: balance; color: var(--ink-soft); }
+.bahay .itaas { flex: none; }
+.bahay .itaas > p { min-height: 2.6em; } /* room for two lines, so nothing moves when the words change */
 .itaas > .pangalan { max-width: 58%; }
 .alam { appearance: none; border: 0; background: none; color: var(--ink); cursor: pointer; position: absolute; z-index: 5; top: calc(8px + env(safe-area-inset-top)); right: 8px; width: 48px; height: 48px; padding: 0; display: grid; place-items: center; -webkit-tap-highlight-color: transparent; }
 .alam::before { content: ""; position: absolute; inset: 7px; border-radius: 50%; background: var(--krema); box-shadow: 0 1px 3px rgba(60, 20, 10, .35); }
 .alam:active::before { background: var(--papel-dim); }
 .alam .ip-ic { position: relative; width: 18px; height: 18px; }
-/* the money and where you are on the left, what it is for and what else can be done on the right */
-.laman { display: grid; grid-template-columns: 1fr auto; column-gap: 12px; align-items: end; padding: 0 13px 10px 12px; }
-.laman .halaga { grid-area: 1 / 1 / 2 / 3; margin-bottom: 8px; }
-.laman__saan { grid-area: 3 / 1; align-self: center; padding-left: 2px; font-weight: 700; white-space: nowrap; }
-.laman .target { grid-area: 2 / 2; justify-self: end; padding-bottom: 5px; font-weight: 500; line-height: 1.2; white-space: nowrap; }
-.laman .ip-btn { grid-area: 3 / 2; padding-inline: 14px; font-size: 1rem; white-space: nowrap; }
+/* the money on the left; what it is for and what else can be done beside it, from the same height; then which numbers these are */
+.laman { display: grid; grid-template-columns: 1fr auto; column-gap: 12px; align-items: start; padding: 0 13px 0 12px; }
+.laman .halaga { grid-area: 1 / 1 / 3 / 2; font-size: min(5rem, calc((var(--wide) * .964 - 190px) / var(--n))); }
+.laman .target { grid-area: 1 / 2; justify-self: end; margin: 2px 0 5px; font-weight: 500; line-height: 1.2; white-space: nowrap; }
+.laman .ip-btn { grid-area: 2 / 2; padding-inline: 14px; font-size: 1rem; white-space: nowrap; }
+.puno .laman .halaga { grid-area: 1 / 1 / 2 / 3; font-size: min(5rem, calc((var(--wide) - 54px) / var(--n))); margin-bottom: 8px; }
+.saan { grid-area: 3 / 1 / 4 / 3; display: flex; align-items: center; gap: 8px; margin-top: 6px; padding-left: 2px; font-weight: 700; white-space: nowrap; }
 /* one dot for every page; the long one is this page */
-.tuldok { grid-area: 4 / 1; display: flex; margin: -5px 0 -3px -2px; }
+.tuldok { display: flex; min-width: 0; padding-top: 3px; }
 .tuldok button { appearance: none; border: 0; background: none; cursor: pointer; padding: 6px 4px; -webkit-tap-highlight-color: transparent; }
 .tuldok button::before { content: ""; display: block; width: 5px; height: 5px; border-radius: 9px; background: var(--krema); opacity: .42; transition: width .2s, opacity .2s; }
 .tuldok button[aria-current]::before { width: 15px; opacity: 1; }
@@ -137,25 +143,26 @@ small { font-size: .9375rem; }
 .sabi .ip-btn { margin-top: 14px; }
 .paa { padding: 0 13px 16px; }
 
-/* The pages lie side by side, and a finger moves them. */
-.mga-hulog { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; scrollbar-width: none; margin: -8px 0; padding: 8px 0; }
+/* The pages lie side by side, and a finger moves them. The rows share the height there is, up to as far apart as the columns are. */
+.mga-hulog { --col: calc((var(--wide) * .964 - 26px) / var(--across)); container-type: size; box-sizing: content-box; flex: 1 1 auto; min-height: calc(var(--rows) * var(--min, 40px)); max-height: calc(var(--rows) * var(--col)); margin: auto 0; padding: 6px 0; display: flex; overflow-x: auto; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; scrollbar-width: none; }
 .mga-hulog::-webkit-scrollbar { display: none; }
-.mga-hulog > * { flex: none; scroll-snap-align: center; scroll-snap-stop: always; }
-/* Money piles up from the bottom. It shrinks to stay above the thumb, down to coins that are still easy to tap. */
-.tumpok { --malaki: min(100% - 22px, max(var(--min, 41px) * var(--across), (100svh - var(--taas) - var(--note, 0px) - var(--heap, 0) * var(--wide) * .118) * var(--across) / var(--high))); position: relative; width: var(--malaki); margin: 0 calc((100% - var(--malaki)) / 2); }
-.tumpok li { position: absolute; width: var(--w); aspect-ratio: 1; }
-.tabla { --across: 7; width: calc(100% - 22px); display: grid; grid-template-columns: repeat(7, 1fr); margin: 0 11px; }
-.tabla li { position: relative; aspect-ratio: 1; }
+.mga-hulog > * { flex: none; width: 100%; scroll-snap-align: center; scroll-snap-stop: always; }
+.tumpok { --row: calc(100cqh / var(--rows)); --d: calc(min(var(--col), var(--row)) * .87); display: grid; grid-template: repeat(var(--rows), minmax(0, 1fr)) / repeat(var(--across), var(--col)); justify-content: center; }
+.tumpok:has(.numero--papel) { --d: min(var(--col) * .87, var(--row) * 1.16); }
+.tumpok li { position: relative; display: grid; place-items: center; }
 /* An empty place is a hollow; a saved coin lies in it: a real edge, its own tilt, and a shadow. Every coin gets the same light. */
-.numero { appearance: none; position: relative; border: 0; padding: 0; width: 100%; height: 100%; display: grid; place-items: center; cursor: pointer; font: 700 calc(6.9rem / var(--across)) / 1 var(--text); color: var(--krema); background: none; -webkit-tap-highlight-color: transparent; }
+.numero { appearance: none; position: relative; border: 0; padding: 0; width: var(--d); height: var(--d); display: grid; place-items: center; cursor: pointer; font: 700 clamp(.875rem, var(--d) * .38, 1.375rem) / 1 var(--text); color: var(--krema); background: none; -webkit-tap-highlight-color: transparent; }
 .numero b { position: relative; }
-.tumpok li::before, .tabla li::before { content: ""; position: absolute; inset: 3px; border-radius: 50%; background: color-mix(in srgb, var(--deep) 72%, transparent); box-shadow: inset 0 3px 3px -1px rgba(20, 4, 2, .42), 0 1px 0 rgba(255, 240, 214, .2); }
+.numero::after { content: ""; position: absolute; inset: -7%; } /* a little more to tap */
+.tumpok li::before { content: ""; position: absolute; width: calc(var(--d) - 6px); height: calc(var(--d) - 6px); border-radius: 50%; background: color-mix(in srgb, var(--deep) 72%, transparent); box-shadow: inset 0 3px 3px -1px rgba(20, 4, 2, .42), 0 1px 0 rgba(255, 240, 214, .2); }
 .tabla li::before { border-radius: 3px; }
-.tumpok li:has(.numero--papel)::before { inset: 13% 2px; border-radius: 2px; }
+.numero--papel { height: calc(var(--d) * .78); }
+.numero--papel::after { inset: 0 -7%; }
+.tumpok li:has(.numero--papel)::before { width: calc(var(--d) - 4px); height: calc(var(--d) * .74); border-radius: 2px; }
 .numero, .numero::before { border-radius: 50%; }
 .numero::before { content: ""; position: absolute; inset: 3px; }
 .tabla .numero, .tabla .numero::before { border-radius: 3px; }
-.numero--papel::before { inset: 13% 2px; border-radius: 2px; }
+.numero--papel::before { inset: 2.5% 2px; border-radius: 2px; }
 .is-today::before, .numero:active::before { background: var(--krema); }
 .is-today b, .numero:active b { color: var(--ink); }
 .is-missed::before { background: var(--deep); border: 2.5px dashed var(--krema); }
@@ -164,21 +171,23 @@ small { font-size: .9375rem; }
 .numero.is-done.mukha-3::before, .maluwag.mukha-3::before { background-image: url("pics/barya-3.webp"); }
 .numero.is-done.mukha-4::before, .maluwag.mukha-4::before { background-image: url("pics/barya-4.webp"); }
 .is-done b, .maluwag b { color: #4d2a00; text-shadow: 0 1px 0 rgba(255, 244, 196, .75); }
-.numero--papel.is-done::before { inset: -8%; background: url("pics/lilibuhin.webp") var(--ika) 0 / 500% 300%; }
+.numero--papel.is-done::before { inset: -24.4% -8%; background: url("pics/lilibuhin.webp") var(--ika) 0 / 500% 300%; }
 .numero--papel.is-done:is(.mukha-2, .mukha-4)::before { background-image: url("pics/lilibuhin.webp"); }
 .numero--papel.is-done.mukha-2::before { background-position-y: 50%; }
 .numero--papel.is-done.mukha-3::before { background-image: url("pics/lilibuhin.webp"); background-position-y: 100%; }
 .numero--papel.is-done b { color: var(--sulat); text-shadow: none; }
 .numero:focus-visible { z-index: 3; outline-offset: -2px; }
-/* The loose coins under the numbers: a small heap on the bottom, each on the ones below it. */
-.bunton { position: relative; aspect-ratio: 8 / var(--heap); margin: 4px 11px 10px; }
-.bunton[aria-hidden] { aspect-ratio: auto; height: 0; }
+/* The loose coins and bills under the numbers: a small heap on the bottom, each on the ones below it. */
+.bunton { flex: none; position: relative; isolation: isolate; aspect-ratio: 8 / var(--heap); margin: 2px 11px 8px; }
+.bunton[aria-hidden] { aspect-ratio: auto; height: 0; margin-block: 0; }
 .maluwag { position: absolute; width: 12.5%; aspect-ratio: 1; display: grid; place-items: center; font: 700 calc(var(--wide) * .029) / 1 var(--text); letter-spacing: -.02em; }
-.maluwag::before { content: ""; position: absolute; inset: -12%; rotate: var(--ikot); }
+.maluwag::before { content: ""; position: absolute; inset: -6%; rotate: var(--ikot); }
 .maluwag b { position: relative; rotate: var(--ikot); }
-.maluwag--maliit::before { inset: 0; }
-.note ~ .mga-hulog { --note: 122px; --min: 38px; }
-.note:has(.ip-btn--wide) ~ .mga-hulog { --note: 164px; }
+.maluwag--maliit::before { inset: 2%; }
+.maluwag.maluwag--papel::before { inset: -15%; rotate: calc(var(--ikot) * .4); background: url("pics/lilibuhin.webp") var(--ika) 0 / 500% 300%; }
+.maluwag--papel.mukha-2::before { background-position-y: 50%; }
+.maluwag--papel.mukha-3::before { background-position-y: 100%; }
+.maluwag--papel b { rotate: calc(var(--ikot) * .4); color: var(--sulat); text-shadow: none; }
 
 /* ---------- tansan: the badges ---------- */
 .susunod { display: flex; align-items: center; gap: 12px; min-height: 64px; margin-top: 14px; padding: 8px 12px; color: inherit; text-decoration: none; line-height: 1.25; background: rgba(20, 4, 2, .2); border-radius: var(--bilog); }
@@ -204,7 +213,7 @@ small { font-size: .9375rem; }
 
 /* ---------- under the thumb ---------- */
 .dock { position: fixed; inset: auto 0 0; max-width: 480px; margin: 0 auto; z-index: 4; }
-.ibaba { background: var(--papel); padding: 1px 0 env(safe-area-inset-bottom); }
+
 /* The one thing to press on this screen. It has an edge like the coin beside it, and goes down when pressed. */
 .hulog { appearance: none; border: 0; cursor: pointer; width: calc(100% - 24px); min-height: 60px; margin: 8px 12px 6px; padding: 6px 16px 6px 10px; display: flex; align-items: center; gap: 10px; text-align: left; color: var(--ink); background: var(--dilaw); border-radius: 16px; box-shadow: 0 4px 0 #c27a06; font-family: var(--text); line-height: 1.15; }
 .hulog:active { transform: translateY(3px); box-shadow: 0 1px 0 #c27a06; }
@@ -213,7 +222,7 @@ small { font-size: .9375rem; }
 .hulog b { display: block; font: 400 1.4375rem/1.05 var(--display); letter-spacing: -.02em; }
 .hulog small { font-weight: 500; }
 .ip-tab:focus-visible { outline-offset: -5px; }
-.ip-tabs { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; }
+.ip-tabs { background: var(--papel); padding: 1px 0 env(safe-area-inset-bottom); display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; }
 .ip-tab { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-height: 56px; color: var(--ink-soft); text-decoration: none; font-weight: 500; font-size: .875rem; line-height: 1; }
 .ip-tab .ip-ic { width: 25px; height: 25px; opacity: .62; }
 .ip-tab[aria-current=page] { color: var(--ink); font-weight: 700; }
@@ -255,7 +264,7 @@ html:has(.simula) { background: #fef7f5; }
 .isapa { min-height: 100dvh; display: flex; flex-direction: column; }
 .isapa__lola { position: relative; flex: 1 1 0; min-height: 44dvh; }
 .isapa__lola > * { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; object-position: 100% 100%; } /* the paper goes on around the picture, so nothing is ever cut off */
-.isapa > div:last-child { padding: 18px 16px calc(var(--dock) - 40px); }
+.isapa > div:last-child { padding: 18px 16px calc(var(--tabs) + 33px); }
 .isapa h1 { font-size: 5.25rem; line-height: 1; margin-left: -4px; }
 .isapa p { text-wrap: balance; margin: 14px 0 18px; max-width: 24rem; font-size: 1.1875rem; line-height: 1.3; }
 .balik { justify-content: flex-start; margin: -6px 0 2px -2px; }
@@ -354,7 +363,7 @@ input[type=date], input[type=time] { appearance: none; -webkit-appearance: none;
 .bayad .ip-btn:disabled { background: rgba(255, 246, 230, .25); color: var(--krema); box-shadow: none; transform: none; }
 
 /* ---------- listahan and settings ---------- */
-.screen { padding: calc(26px + env(safe-area-inset-top)) 16px calc(var(--dock) + 32px); }
+.screen { padding: calc(26px + env(safe-area-inset-top)) 16px calc(var(--tabs) + 105px); }
 .screen > p { margin-top: 6px; }
 .screen > section { margin-top: 28px; }
 .screen > section > h2 { font-size: 1.3125rem; }
@@ -424,7 +433,7 @@ dialog::backdrop { background: rgba(29, 25, 27, .66); }
 
 /* ---------- a short screen, like a phone browser with its bars showing: everything still fits above the thumb ---------- */
 @media (max-height: 769px) {
-  :root { --dock: calc(118px + env(safe-area-inset-bottom)); --taas: calc(326px + var(--wide) * .303 + env(safe-area-inset-top) + env(safe-area-inset-bottom)); }
+  :root { --tabs: calc(51px + env(safe-area-inset-bottom)); --button: 68px; }
   .hulog { min-height: 54px; margin: 8px 12px 6px; }
   .hulog img, .hulog .papel { width: 42px; height: 42px; }
   .ip-tab { min-height: 50px; gap: 2px; }
@@ -432,8 +441,7 @@ dialog::backdrop { background: rgba(29, 25, 27, .66); }
   .alam { top: env(safe-area-inset-top); right: 4px; }
   .bahay .pangalan { font-size: 1.625rem; }
   .itaas > p { margin-top: 2px; font-size: .9375rem; line-height: 1.2; }
-  .laman { padding-bottom: 8px; }
-  .laman .halaga { grid-area: 1 / 1 / 3 / 2; margin-bottom: 4px; font-size: min(3.5rem, calc((var(--wide) - 196px) / var(--n))); }
+  .laman .halaga { font-size: min(3.75rem, calc((var(--wide) * .964 - 190px) / var(--n))); }
   .puno .laman .halaga { font-size: min(4.25rem, calc((var(--wide) - 54px) / var(--n))); }
   .laman .target { font-size: 1rem; }
   .laman .ip-btn { min-height: 38px; padding-block: 5px; }
@@ -469,7 +477,7 @@ dialog::backdrop { background: rgba(29, 25, 27, .66); }
   .siksik .alk__top > img { animation: siksik 1.8s infinite ease-in-out; transform-origin: 30% 90%; }
   .sheet[open], .alert[open] { animation: angat .2s ease-out; }
   .ip-toast { animation: baba .22s ease-out backwards; }
-  .ip-toast--late { animation-delay: 1.15s; }
+  .itaas > p > span { animation: litaw .35s .45s backwards; }
   .braso { animation: abot 4.2s infinite ease-in-out; }
   .kusing { animation: hulog 4.2s infinite, ikot-hulog 4.2s infinite; }
   .coin-pick[aria-pressed=true] { animation: paikot 1.1s steps(20) infinite; }
@@ -499,6 +507,7 @@ dialog::backdrop { background: rgba(29, 25, 27, .66); }
 @media (prefers-reduced-motion: reduce) { :is(.coins, .pera):has([aria-pressed=true]) [aria-pressed=false] { opacity: .45; } }
 @keyframes balik { from { transform: translate(70%, -60%); } }
 @keyframes siksik { 0%, 64%, 100% { transform: none; } 70%, 84% { transform: translateY(-5px) rotate(-1.4deg); } 77%, 91% { transform: none; } }
+@keyframes litaw { from { opacity: 0; } }
 @keyframes baba { from { transform: translateY(-100%); } }
 @keyframes angat { from { transform: translateY(40px); opacity: 0; } }
 /* her arm comes down, lets the coin go, and lifts; the next coin comes out from behind the palm */

@@ -10,7 +10,7 @@ export const LOGO = pic('logo'), SIMULA = pic('simula'), DALIRI = pic('daliri'),
 
 // Every bill has its own colour, in every place it shows. The pictures hold all five side by side, and style.css finds the right one.
 export const BILLS = [20, 50, 100, 500, 1000]
-const known = (amount) => (BILLS.includes(amount) ? amount : 20)
+const known = (amount) => (BILLS.includes(amount) ? amount : amount > 1000 ? 1000 : 20)
 export const papel = (amount) => `papel--${known(amount)}`
 export const openPic = (c) => (c.kind === 'bill' ? pic(`bill-open-${known(c.amount)}`) : OPEN[c.kind])
 

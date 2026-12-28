@@ -134,17 +134,29 @@ test('a record from before keeps its total, and the numbers that were taken out 
   expect(settle(now)).toBe(now)
 })
 
-test('loose coins are always worth what was added, look the same every time, and never fill the screen', () => {
+test('loose money is always worth what was added, looks the same every time, and never fills the screen', () => {
   let c = weekly20()
-  const worth = () => Math.round(barya(c).reduce((a, v) => a + v * 100, 0)) / 100
+  const worth = (heap) => heap.reduce((a, p) => a + p.cents, 0) / 100
   for (const [type, amount] of [['extra', 1], ['extra', 500], ['out', 20.5], ['extra', 48500], ['extra', 0.99 + 1], ['out', 700], ['extra', 1e6], ['out', 999999]]) {
     const had = barya(c)
     c = addMoney(c, type, amount, '2027-01-02')
-    expect(worth()).toBe(loose(c))
-    expect(barya(c)).toEqual(barya(c))
-    if (type === 'extra' && had.length < 10) expect(barya(c).slice(0, had.length)).toEqual(had) // new ones land on top
-    expect(barya(c).length).toBeLessThanOrEqual(28)
+    const heap = barya(c)
+    expect(worth(heap)).toBe(loose(c))
+    expect(barya(c)).toEqual(heap)
+    expect(heap.map((p) => p.at).sort((a, b) => a - b)).toEqual(heap.map((_, i) => i)) // each in its own place, none left empty below
+    if (type === 'extra') expect(had.every((p) => heap.some((q) => q.id === p.id || q.from))).toBe(true) // adding never takes any away
+    expect(heap.length).toBeLessThanOrEqual(22)
   }
+})
+
+test('when small coins pile up they are changed for a bill worth the same', () => {
+  let c = weekly20()
+  for (let i = 0; i < 6; i++) c = addMoney(c, 'extra', 20, '2027-01-02')
+  const heap = barya(c)
+  expect(heap.length).toBeLessThanOrEqual(8)
+  const bill = heap.find((p) => p.v >= 20)
+  expect(bill.from.length).toBeGreaterThan(1)
+  expect(bill.from.reduce((a, p) => a + p.v, 0)).toBe(bill.v)
 })
 
 test('a full jar stays full after the money is spent', () => {

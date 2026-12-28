@@ -43,12 +43,13 @@ test('first drop, a double tap, the pop-up that follows it, and reopening the ap
   expect(screen.getByRole('heading', { name: 'Aking alkansyang digital' })).toBeTruthy()
   await startWeekly()
   expect(jar().getByText('Target').textContent).toBe('Target ₱27,560')
-  expect(jar().getByText('Week 1 - 52')).toBeTruthy()
+  expect(jar().getByText('Week 1 - 30 of 52')).toBeTruthy()
   expect(screen.getByText('Week 1, ngayon')).toBeTruthy()
   expect(document.querySelector('.is-waiting')).toBeTruthy() // the hand waits at the slot
   await drop()
   expect(jar().getByText('₱20')).toBeTruthy()
-  expect(screen.getByText(/^₱20, pasok!/)).toBeTruthy()
+  expect(within(screen.getByRole('main')).getByText(/^₱20, pasok!/)).toBeTruthy() // in the line under the name
+  expect(document.querySelector('.ip-toast')).toBeNull()
   expect(document.querySelector('.is-waiting')).toBeNull() // nothing is due, so it is gone
   for (const gone of ['Bawiin', 'Maglagay ng paalala', 'Mga naunang hulog']) expect(screen.queryByRole('button', { name: gone })).toBeNull()
   expect(screen.queryByText(/Kulang pa ng|Susunod na tansan|Bagong tansan|I.tap kapag/)).toBeNull()
@@ -213,6 +214,7 @@ test('the number board: any number, never late', async () => {
   await go('board')
   await tap('Simulan na!')
   await go('')
+  await tap('Numero 26 - 50')
   await tap('Numero 42, hindi pa')
   expect(jar().getByText('₱42')).toBeTruthy()
   expect(screen.getByText('Naihulog ngayon: ₱42')).toBeTruthy()

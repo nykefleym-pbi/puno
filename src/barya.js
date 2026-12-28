@@ -1,54 +1,75 @@
-// The loose coins: what every dagdag looks like at the bottom of the alkansya, always worth exactly what is there.
+// The loose money: what every dagdag looks like at the bottom of the alkansya, always worth exactly what is there.
 import { signed } from './money.js'
 
-const COINS = [1e6, 5e5, 1e5, 5e4, 1e4, 5000, 1000, 500, 100, 50, 20, 10, 5, 1].map((v) => v * 100) // in centavos
-const MOST = 20 // more than this, and they are changed for bigger ones
+// Coins up to ₱10, bills from ₱20. Past ₱1,000 a bill stands for a bundle.
+const WORTH = [1e6, 5e5, 1e5, 5e4, 1e4, 5000, 1000, 500, 100, 50, 20, 10, 5, 1].map((v) => v * 100) // in centavos
+const UP = [...WORTH.filter((v) => v >= 2000).reverse(), 1000, 500] // small ones become a bill if they can, or else a bigger coin
+export const BUNTON = 8 // how many lie side by side; with more than that, small ones are changed
 
 // The same id always breaks an amount the same way, so the heap looks the same every time the app opens.
 const luck = (seed) => () => { seed = (seed * 48271) % 2147483647; return seed / 2147483647 }
 
 const fewest = (left) => {
   const out = []
-  for (const v of COINS) for (; left >= v; left -= v) out.push(v)
+  for (const v of WORTH) for (; left >= v; left -= v) out.push(v)
   return left ? [...out, left] : out
 }
 function handful(amount, id) {
   const next = luck(id * 7919 + 17)
-  const coins = fewest(amount)
+  const money = fewest(amount)
   const want = 4 + Math.floor(next() * 4)
-  for (let tries = 0; coins.length < want && tries < 12; tries++) {
-    const i = Math.floor(next() * coins.length)
-    const smaller = COINS.find((v) => v < coins[i])
-    if (!smaller || coins[i] / smaller > 5) continue
-    coins.splice(i, 1, ...fewest(coins[i] - smaller), smaller)
+  for (let tries = 0; money.length < want && tries < 12; tries++) {
+    const i = Math.floor(next() * money.length)
+    const smaller = WORTH.find((v) => v < money[i])
+    if (!smaller || money[i] / smaller > 5) continue
+    money.splice(i, 1, ...fewest(money[i] - smaller), smaller)
   }
-  return coins.map((v) => [next(), v]).sort((a, b) => a[0] - b[0]).map(([, v]) => v)
+  return money.map((v) => [next(), v]).sort((a, b) => a[0] - b[0]).map(([, v]) => v)
 }
+// As many of the smaller ones as can make exactly `sum` together.
+function group(heap, sum) {
+  const small = heap.filter((p) => p.cents < sum)
+  if (small.reduce((a, p) => a + p.cents, 0) < sum) return
+  const best = new Map([[0, []]])
+  for (const p of small) for (const [had, some] of [...best]) {
+    const now = had + p.cents
+    if (now <= sum && !(best.get(now)?.length > some.length)) best.set(now, [...some, p])
+  }
+  return best.get(sum)
+}
+const swap = (heap) => { for (const to of UP) { const from = group(heap, to); if (from) return { to, from } } }
 
 // Newest on top. What is taken out comes off the top, and change goes back on it.
+// Each piece: what it is worth, `at`, its place in the heap, and `from`, the small ones it was changed for.
 export function barya(c) {
-  let heap = [], owed = 0
+  let heap = []
   for (const e of c.entries) {
     if (e.type === 'drop') continue
-    owed -= Math.round(signed(e) * 100)
-    while (owed > 0 && heap.length) owed -= heap.pop()
-    if (owed < 0) { heap.push(...handful(-owed, e.id)); owed = 0 }
-    if (heap.length > MOST) heap = fewest(heap.reduce((a, b) => a + b, 0)).reverse()
+    let owed = -Math.round(signed(e) * 100), k = 0
+    const free = () => { let i = 0; while (heap.some((p) => p.at === i)) i++; return i }
+    const put = (cents, at, from) => heap.push({ id: `${e.id}.${k++}`, v: cents / 100, cents, at, from })
+    while (owed > 0 && heap.length) owed -= heap.pop().cents
+    if (owed < 0) for (const v of handful(-owed, e.id)) put(v, free())
+    while (heap.length > BUNTON) {
+      const found = swap(heap)
+      if (!found) break
+      heap = heap.filter((p) => !found.from.includes(p))
+      put(found.to, Math.min(...found.from.map((p) => p.at)), found.from)
+    }
+    for (const p of heap) if (p.at >= heap.length) p.at = free() // nothing hangs in the air over an empty place
   }
-  return heap.map((v) => v / 100)
+  return heap
 }
 
-// Where each one lies, in coin widths: a heap that is highest in the middle, each coin on the ones below it.
+// Where each one lies, in widths of one: a heap that is highest in the middle, each on the ones below it.
 const RISE = .56, MIDDLE = 4.1
 const SPOTS = []
-for (let row = 0; row < 5; row++) for (let i = 0; i < 8 - row; i++) SPOTS.push([i + row / 2 + .5, row])
-SPOTS.sort((a, b) => (a[1] * 1.9 + Math.abs(a[0] - MIDDLE)) - (b[1] * 1.9 + Math.abs(b[0] - MIDDLE)))
-export const HEAP = 8 // coins side by side at the bottom
-const rows = (count) => SPOTS.slice(0, count).reduce((a, [, row]) => Math.max(a, row + 1), 0)
-export const heapHigh = (count) => (count ? 1 + (rows(count) - 1) * RISE : 0)
-export function heapSpot(i, count) {
-  const [x, row] = SPOTS[Math.min(i, SPOTS.length - 1)]
-  const next = luck(i * 104729 + 5)
+for (let row = 0; row < 5; row++) for (let i = 0; i < BUNTON - row; i++) SPOTS.push([i + row / 2 + .5, row])
+SPOTS.sort((a, b) => (a[1] * 9 + Math.abs(a[0] - MIDDLE)) - (b[1] * 9 + Math.abs(b[0] - MIDDLE)))
+export function lugar(at) {
+  const [x, row] = SPOTS[Math.min(at, SPOTS.length - 1)]
+  const next = luck(at * 104729 + 5)
   next()
-  return { x: x - .5 + (next() - .5) * .22, y: heapHigh(count) - 1 - row * RISE, turn: Math.round((next() - .5) * 56), face: 1 + Math.floor(next() * 4) }
+  return { x: x - .5 + (next() - .5) * .22, up: row * RISE, turn: Math.round((next() - .5) * 56), face: 1 + Math.floor(next() * 4) }
 }
+export const taas = (heap) => heap.reduce((high, p) => Math.max(high, 1 + lugar(p.at).up), 0)

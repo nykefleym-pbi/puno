@@ -29,7 +29,7 @@ export default function App() {
   const [state, setState] = useState(load)
   const [sheet, setSheet] = useState(null)
   const [toast, setToast] = useState(null)
-  const [act, setAct] = useState(null) // the money that just moved, so Home can show it: { from: the alkansya before }
+  const [act, setAct] = useState(null) // the money that just moved, so Home can show it: { from: the alkansya before, text }
   const [kept, setKept] = useState(true)
   const [badFile, setBadFile] = useState(null)
   const view = useHash()
@@ -52,9 +52,9 @@ export default function App() {
   }, [view])
 
   const close = () => setSheet(null)
-  const change = (next, text) => { setState(next); setToast(text ? { text } : null); close() }
+  const change = (next, text) => { setState(next); setToast(text ?? null); close() }
   const changeActive = (active, text) => change({ ...state, active }, text)
-  const moveMoney = (active, text) => { setAct({ from: c }); changeActive(active, text); setToast({ text, late: true }) }
+  const moveMoney = (active, text) => { setAct({ from: c, text }); changeActive(active) }
   const set = (more) => setState({ ...state, settings: { ...settings, ...more } })
 
   const onFill = (n) => {
@@ -107,11 +107,9 @@ export default function App() {
       {tab === 'settings' && <Settings c={c} today={today} settings={settings} onOpen={setSheet} onBackUp={backUp} onRestore={restore} onStop={() => { change(shelve(state, 'stopped'), DONE.stopped); location.replace('#') }} />}
 
       <div className="dock">
-        {toast && <div className={`ip-toast ${toast.late ? 'ip-toast--late' : ''}`} role="status" key={toast.text}>{toast.text}</div>}
-        {(c || past.length > 0) && <div className="ibaba">
-          {tab === 'home' && c && <Drop c={c} today={today} onFill={onFill} />}
-          <Tabs tab={tab} />
-        </div>}
+        {toast && <div className="ip-toast" role="status" key={toast}>{toast}</div>}
+        {tab === 'home' && c && <Drop c={c} today={today} onFill={onFill} />}
+        {(c || past.length > 0) && <Tabs tab={tab} />}
       </div>
 
       {sheet?.type === 'money' && <Money c={c} today={today} onChange={moveMoney} onClose={close} />}
