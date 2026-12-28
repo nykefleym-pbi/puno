@@ -374,6 +374,12 @@ test('three alkansyas at a time, each with its own money, reminder and settings'
   expect(screen.getByRole('heading', { name: 'Una' })).toBeTruthy()
   await open()
   await go('settings')
+  for (const [from, to] of [['Una', /^Pangatlo/], ['Pangatlo', /^Una/]]) { // the settings follow the alkansya that is picked there
+    await tap(from)
+    await user.click(within(screen.getByRole('dialog', { name: 'Mga alkansya mo' })).getByRole('button', { name: to }))
+    expect(screen.getByRole('heading', { level: 1, name: 'Settings' })).toBeTruthy()
+    expect(screen.getByRole('heading', { level: 2, name: to })).toBeTruthy()
+  }
   await user.click(button(/Ihinto ang Pag-iipon/))
   await tap('Ihinto muna')
   await go('')
