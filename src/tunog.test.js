@@ -53,9 +53,10 @@ test('every page opens with its own sound, and the pig oinks', () => {
   expect(opens(undefined)).toEqual(['barya'])
 })
 
-test('a sound that is still to come can be called off, and every name that is used has a recording', () => {
-  s.tunog('magnet')()
-  s.tunog('magnet', 300)()
+test('what is still to come can be called off, and every name that is used has a recording', () => {
+  s.tunog('magnet')
+  s.tunog('magnet', 300)
+  s.tigil()
   expect(played.map((x) => [x.when, !!x.stopped])).toEqual([[0, false], [300, true]])
   const files = readdirSync('src/tunog').filter((f) => f.endsWith('.mp3')).map((f) => f.slice(0, -4))
   for (const name of [...Object.values(s.OINK), 'magnet', 'dikit-1', 'papel-1', 'barya-dami', 'lata-bukas', 'kawayan-bukas', 'kahon-bukas', 'baboy-bukas']) expect(files).toContain(name)
@@ -93,8 +94,8 @@ test('each line after a hulog comes up once before any comes back; amounts and p
   expect(lines).toContain('₱50 pasok! Budol-proof ka muna ngayon!')
   expect(lines).toContain('₱50, pasok! Ang sarap pakinggan.')
   expect(dropped(50, 5, 5)).toBe('₱50, pasok! 5 sunod na!')
-  expect(reached(80, 100, 7300)).toBe('₱100 na! Uy, may progress!')
-  expect(reached(100, 120, 7300)).toBe('')
-  expect(reached(4950, 5000, 10000)).toBe('₱5,000 na! Angas mo naman! 50% complete! Halfway to your dreams!')
-  expect(reached(7280, 7300, 7300)).toBe('100% complete! LEGENDARY IPON ACHIEVED!')
+  expect(reached(80, 100, 7300)).toEqual(['₱100 na! Uy, may progress!'])
+  expect(reached(100, 120, 7300)).toEqual([])
+  expect(reached(4950, 5000, 10000)).toEqual(['₱5,000 na! Angas mo naman!', '50% complete! Halfway to your dreams!'])
+  expect(reached(7280, 7300, 7300)).toEqual(['100% complete! LEGENDARY IPON ACHIEVED!'])
 })

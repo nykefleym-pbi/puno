@@ -6,7 +6,7 @@ import { schedule } from './calendar.js'
 import { BRASO, DALIRI, LOGO, LOLA, SIMULA, TUBO, tansanPic } from './art.js'
 import { MAX, forget, keep, load, parse, resume, running, save, shelve, start } from './store.js'
 import { nextTansan, tansan } from './tansan.js'
-import { pahina, payag, tunog } from './tunog.js'
+import { pahina, payag, tigil, tunog } from './tunog.js'
 import { Alert, Button, Dialog, Icon, Lila, Note, Sheet } from './ui.jsx'
 import { Pick, Setup } from './Setup.jsx'
 import { Amount, Drop, Full, Home, Next, Pangalan } from './Home.jsx'
@@ -31,7 +31,7 @@ export default function App() {
   const [state, setState] = useState(load)
   const [sheet, setSheet] = useState(null)
   const [toast, setToast] = useState(null)
-  const [act, setAct] = useState(null) // the money that just moved, so Home can show it: { from: the alkansya before, text }
+  const [act, setAct] = useState(null) // the money that just moved, so Home can show it: { from: the alkansya before, text, then: what is said after that }
   const [early, setEarly] = useState(null) // one that was opened before it was full, while they look at what was in it
   const [kept, setKept] = useState(true)
   const [badFile, setBadFile] = useState(null)
@@ -58,7 +58,7 @@ export default function App() {
   const close = () => setSheet(null)
   const change = (next, text) => { setState(next); setToast(text ?? null); close() }
   const changeActive = (active, text) => change({ ...state, active }, text)
-  const moveMoney = (active, text) => { setAct({ from: c, text: reached(peak(c), total(active), c.goal) || text }); changeActive(active) }
+  const moveMoney = (active, text) => { const [said = text, then] = reached(peak(c), total(active), c.goal); setAct({ from: c, text: said, then }); changeActive(active) }
   const set = (more) => setState({ ...state, settings: { ...settings, ...more } })
 
   const onFill = (n) => payag(() => {
@@ -96,7 +96,7 @@ export default function App() {
   const tab = ['tansan', 'history', 'settings'].includes(view) && (c || past.length) ? view : 'home'
   const caps = tansan(state, today)
   const page = setup ? view : tab !== 'home' ? tab : (early ?? c)?.kind
-  useEffect(() => pahina(page), [view, page, c?.id])
+  useEffect(() => { pahina(page); return tigil }, [view, page, c?.id])
   // What comes up by itself: the reminder, until this alkansya has one, and once, after the first drop has landed, the home screen.
   const quiet = tab === 'home' && !setup && !sheet && !early && c && !isFull(c)
   const must = quiet && !c.paalala && !!schedule(c, today)
@@ -230,6 +230,7 @@ function Tips({ onClose }) {
 
 // A tap flips a tansan into the air, and it lands spinning. One that is not theirs yet only rattles.
 function pitik(e, got) {
+  tigil()
   tunog('tansan-1', 0, got ? 1 : .6)
   if (got) { tunog('tansan-2', 560); tunog('tansan-3', 640, .8) } else tunog('tansan-1', 130, .5)
   const cap = e.currentTarget.querySelector('img')
@@ -269,6 +270,7 @@ function Caps({ c, today, caps }) {
 
 // A tap knocks the stacks over, and the coins hop back up one after another.
 function kalat(e) {
+  tigil()
   tunog('barya-dami', 180)
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return
   for (const [s, li] of [...e.currentTarget.children].entries()) {
