@@ -20,15 +20,21 @@ export const Button = ({ look, wide, small, className = '', ...rest }) => (
   <button type="button" {...rest} className={['ip-btn', look && `ip-btn--${look}`, wide && 'ip-btn--wide', small && 'ip-btn--small', className].filter(Boolean).join(' ')} />
 )
 
-export function Field({ label, hint, error, peso, children, ...input }) {
+// With options it is a dropdown: each one is a value, or a value and its text. `end` is a button inside the box.
+export function Field({ label, hint, error, peso, options, end, children, ...input }) {
   const id = useId()
   const note = error || hint
+  const Box = options ? 'select' : 'input'
   return (
     <div className={['ip-field', peso && 'ip-field--amount', error && 'is-error'].filter(Boolean).join(' ')}>
       <label className="ip-label" htmlFor={id}>{label}</label>
       <div className="ip-field__box">
         {peso && <span className="ip-peso" aria-hidden="true">₱</span>}
-        <input id={id} autoComplete="off" inputMode={peso ? 'decimal' : undefined} aria-invalid={!!error} aria-describedby={note ? id + 'n' : undefined} {...input} />
+        <Box id={id} autoComplete="off" inputMode={peso ? 'decimal' : undefined} aria-invalid={!!error} aria-describedby={note ? id + 'n' : undefined} {...input}>
+          {options?.map((o) => { const [v, text = v] = [o].flat(); return <option key={v} value={v}>{text}</option> })}
+        </Box>
+        {options && <Icon name="next" />}
+        {end}
       </div>
       {note && <div className="ip-field__msg" id={id + 'n'} role={error ? 'alert' : undefined}>{error && <Icon name="warning" />}<span>{note}</span></div>}
       {children}
@@ -74,11 +80,12 @@ export const Bills = ({ label, options, value, onPick }) => (
   </div>
 )
 
-export const Choice = ({ label, hint, options, value, onPick }) => {
+// quiet: the choices say it all, so only a screen reader gets the label
+export const Choice = ({ label, quiet, hint, options, value, onPick }) => {
   const name = useId()
   return (
     <fieldset className="pili">
-      <legend className="ip-label">{label}</legend>
+      <legend className={quiet ? 'ip-sr' : 'ip-label'}>{label}</legend>
       <div className="pili__row">
         {options.map(([v, text]) => <label key={v}><input type="radio" name={name} checked={v === value} onChange={() => onPick(v)} />{text}</label>)}
       </div>
@@ -95,22 +102,23 @@ export const Note = ({ kind, title, live = 'status', children }) => (
 export const Back = () => <Button look="quiet" className="ip-btn--icon balik" aria-label={COMMON.back} onClick={() => history.back()}><Icon name="back" /></Button>
 
 // The browser's own dialog keeps focus inside, and Android's Back button closes it before anything else.
-export function Dialog({ className, label, onClose, children }) {
+export function Dialog({ className, label, must, onClose, children }) {
   const ref = useRef(null)
   useEffect(() => { ref.current.showModal() }, [])
   return (
-    <dialog ref={ref} className={className} aria-label={label} onClose={onClose} onClick={(e) => e.target === ref.current && onClose()}>
+    <dialog ref={ref} className={className} aria-label={label} onCancel={(e) => must && e.preventDefault()} onClose={onClose} onClick={(e) => e.target === ref.current && !must && onClose()}>
       {children}
     </dialog>
   )
 }
 
-export const Sheet = ({ title, done = COMMON.save, onDone, onClose, children }) => (
-  <Dialog className="sheet" label={title} onClose={onClose}>
-    <form className="ip-sheet" noValidate onSubmit={(e) => { e.preventDefault(); onDone() }}>
+// must: it has no way out but its own buttons
+export const Sheet = ({ title, done = COMMON.save, must, onDone, onClose, children }) => (
+  <Dialog className="sheet" label={title} must={must} onClose={onClose}>
+    <form className="ip-sheet" noValidate onSubmit={(e) => { e.preventDefault(); onDone?.() }}>
       <header>
         <h2 className="ip-title">{title}</h2>
-        <Button look="quiet" small onClick={onClose}>{onDone ? COMMON.cancel : COMMON.close}</Button>
+        {!must && <Button look="quiet" small onClick={onClose}>{onDone ? COMMON.cancel : COMMON.close}</Button>}
       </header>
       {children}
       {onDone && <Button wide type="submit">{done}</Button>}
@@ -118,13 +126,15 @@ export const Sheet = ({ title, done = COMMON.save, onDone, onClose, children }) 
   </Dialog>
 )
 
-export const Alert = ({ title, text, keep, act, onAct, onClose }) => (
+// Something to be sure about first. With `good` the answer that acts is the expected one; without `act` there is only something to know.
+export const Alert = ({ title, text, keep, act, good, onAct, onClose }) => (
   <Dialog className="alert" label={title} onClose={onClose}>
     <div className="ip-alert">
       <h2 className="pangalan">{title}</h2>
       <p>{text}</p>
-      <Button look="second" wide onClick={onClose}>{keep}</Button>
-      <Button look="danger" wide onClick={onAct}>{act}</Button>
+      {good && <Button wide onClick={onAct}>{act}</Button>}
+      <Button look={good ? 'quiet' : 'second'} wide onClick={onClose}>{keep}</Button>
+      {act && !good && <Button look="danger" wide onClick={onAct}>{act}</Button>}
     </div>
   </Dialog>
 )
