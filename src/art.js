@@ -16,3 +16,12 @@ export const papel = (amount) => `papel--${known(amount)}`
 export const openPic = (c, early) => (c.kind === 'bill' ? pic(`bill-${early ? 'konti' : 'open'}-${known(c.amount)}`) : early ? KONTI[c.kind] : OPEN[c.kind])
 
 export const tansanPic = (id) => pic(`tansan-${id}`)
+
+// the opening: the parts of each scene (their places are in eksena.js), the money inside, and the girl with her two arms
+export const eksena = (n) => pic(`e-${n}`)
+export const LAMAN = { barya: pic('laman-barya'), papel: pic('laman-papel'), halo: pic('laman-halo') }
+export const SAYA = [pic('saya'), pic('saya-1'), pic('saya-2')]
+export const barya = (n) => pic(`barya-${n}`)
+
+// what only the share card needs besides: its heaps, the light on the alkansya, and the money in the hand
+export const KARD_BUNTON = { barya: pic('kard-barya'), papel: pic('kard-papel') }, LIWANAG = [pic('light-lit'), pic('light-deep')], HAWAK = [pic('hawak-piso'), pic('hawak')]

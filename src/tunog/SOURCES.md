@@ -19,3 +19,11 @@ Every sound is cut and layered from recordings in the public domain (CC0 1.0): n
 | `pahina`, `pihit` | a page that is turned, a metal click | Kenney, RPG Audio |
 
 Kenney is at kenney.nl, VCSL at github.com/sgossner/VCSL. The recordings were taken from the npm packages `game-sound-effects` 0.2.6 and `@nice2dev/assets-audio` 1.1.0, which list the license of each file.
+
+## The music
+
+`himig.mp3` (goes round for as long as the app is open) and `saya.mp3` (when an alkansya opens) were written for Punô. They are played by the MuseScore General sound font through FluidSynth: ukulele, kalimba, nylon guitar, mandolin, upright bass, strings and light hands. The sound font is MIT licensed, with parts in the public domain:
+
+> MuseScore General: Copyright (c) 2018-2021 S. Christian Collins. Fluid (R3) Mono: Copyright (c) 2014-2017 Michael Cowgill. Fluid (R3): Copyright (c) 2000-2002, 2008 Frank Wen.
+
+`himig.mp3` holds a quarter of a second of its own other end on both sides, so it can go round without a seam: `src/tunog.js` plays it from 0.25 s, for 32 bars at 98 beats a minute.

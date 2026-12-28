@@ -8,6 +8,7 @@ import { MAX, forget, keep, load, parse, resume, running, save, shelve, start } 
 import { nextTansan, tansan } from './tansan.js'
 import { pahina, payag, tigil, tunog } from './tunog.js'
 import { Alert, Button, Dialog, Icon, Lila, Note, Sheet } from './ui.jsx'
+import { Kard } from './Kard.jsx'
 import { Pick, Setup } from './Setup.jsx'
 import { Amount, Drop, Full, Home, Next, Pangalan } from './Home.jsx'
 import { Earlier, Entries, Entry, Lipat, Mga, Money, Move, Paano, Reminder, byMonth } from './Sheets.jsx'
@@ -67,7 +68,7 @@ export default function App() {
     moveMoney(next, dropped(next.entries.at(-1).amount, next.entries.length, streak(next, today)))
     navigator.storage?.persist?.() // asks the browser not to clear the record when space runs low
   })
-  const begin = (challenge) => { setState(start(state, challenge)); setToast(null); setAct(null); location.replace('#') }
+  const begin = (challenge) => { setState(start(state, challenge)); setToast(null); setAct(null); setSheet({ type: 'kard', c: challenge, start: true }); location.replace('#') }
   const go = (next, text) => { setAct(null); change(next, text); location.replace('#') } // to the alkansya
   const backedUp = () => { setState((s) => ({ ...s, settings: { ...s.settings, lastBackup: today } })); setToast(DONE.backup); close() }
   const backUp = async () => {
@@ -116,7 +117,7 @@ export default function App() {
   return (
     <>
       <div className="top-notes">{problems}</div>
-      {tab === 'home' && (early ? <Full c={early} early onFinish={() => setEarly(null)} /> : c
+      {tab === 'home' && (early ? <Full c={early} early onOpen={setSheet} onFinish={() => setEarly(null)} /> : c
         ? <Home c={c} today={today} act={act} onFill={onFill} onOpen={setSheet} onFinish={() => (isFull(c) ? finish() : setSheet({ type: 'finish' }))} />
         : past.length > 0 ? <Again paused={stopped.length > 0} onOpen={setSheet} /> : <Welcome onRestore={restore} />)}
       {tab === 'tansan' && <Caps c={c} today={today} caps={caps} />}
@@ -130,6 +131,7 @@ export default function App() {
       </div>
 
       {sheet?.type === 'money' && <Money c={c} today={today} onChange={moveMoney} onClose={close} />}
+      {sheet?.type === 'kard' && <Kard c={sheet.c} start={sheet.start} early={sheet.early} onClose={close} />}
       {sheet?.type === 'paano' && <Paano c={c} onClose={close} />}
       {sheet?.type === 'lipat' && <Lipat list={mine} now={c?.id} onPick={(id) => { setAct(null); change(resume(state, id)) }} onOld={stopped.length > 0 && (() => setSheet({ type: 'ituloy' }))} onClose={close} />}
       {sheet?.type === 'ituloy' && <Sheet title={LIPAT.old} onClose={close}><Mga list={stopped} onPick={(id) => go(resume(state, id), DONE.resumed)} /></Sheet>}

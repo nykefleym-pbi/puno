@@ -1,12 +1,14 @@
-// Every sound in the app, and the shaking of the phone. The recordings are in tunog/, with where each one comes from beside them.
-const FILES = Object.entries(import.meta.glob('./tunog/*.mp3', { eager: true, query: '?url', import: 'default' }))
+// Every sound in the app, its music, and the shaking of the phone. The recordings are in tunog/, with where each one comes from beside them.
+import HIMIG from './tunog/himig.mp3?url'
+
+const FILES = Object.entries(import.meta.glob(['./tunog/*.mp3', '!./tunog/himig.mp3'], { eager: true, query: '?url', import: 'default' }))
 const TELA = { same: 'lata', growing: 'kawayan', board: 'kahon', bill: 'baboy', tansan: 'tansan', history: 'papel', settings: 'pihit' } // what a page is made of
 export const tela = (page) => TELA[page] ?? 'barya'
 export const OINK = { 20: 'oink-antok', 50: 'oink-amoy', 100: 'oink-1', 500: 'oink-2', 1000: 'oink-3' } // the bigger the bill, the louder the pig
 
 const loob = {} // the recordings, ready to play
 const turn = {} // of the ones that are numbered, which was played last
-let ctx, out, rest, awake = false, later = [] // later: what is still to come
+let ctx, out, himig, awake = false, later = [] // later: what is still to come
 if (window.AudioContext) {
   ctx = new AudioContext()
   out = ctx.createDynamicsCompressor() // many coins at once stay clear
@@ -21,8 +23,6 @@ export function tunog(name, at = 0, volume = 1, speed = 1) {
   const all = loob[name] ? [name] : Object.keys(loob).filter((x) => x.replace(/-\d$/, '') === name).sort()
   if (!awake || !all.length) return
   if (ctx.state !== 'running') ctx.resume().catch(() => {})
-  clearTimeout(rest)
-  rest = setTimeout(() => ctx.suspend(), at + 8000) // so it does not use the battery
   const source = ctx.createBufferSource(), level = ctx.createGain(), when = ctx.currentTime + at / 1000
   source.buffer = loob[all[turn[name] = ((turn[name] ?? -1) + 1) % all.length]]
   source.playbackRate.value = speed * (.96 + Math.random() * .08)
@@ -31,6 +31,30 @@ export function tunog(name, at = 0, volume = 1, speed = 1) {
   source.start(when)
   if (at) later.push(() => { if (ctx.currentTime < when) source.stop() })
 }
+// The music goes round for as long as the app is on the screen, well under everything else. The file holds a little of its own
+// other end on both sides, so there is no seam.
+const LAKAS = .2, SIMULA = .25, HABA = 32 * 4 * 60 / 98
+async function tugtog() {
+  if (himig || !ctx) return
+  himig = ctx.createGain()
+  himig.gain.value = 0
+  himig.connect(ctx.destination)
+  try {
+    const source = ctx.createBufferSource()
+    source.buffer = await ctx.decodeAudioData(await (await fetch(HIMIG)).arrayBuffer())
+    Object.assign(source, { loop: true, loopStart: SIMULA, loopEnd: SIMULA + HABA })
+    source.connect(himig)
+    source.start(0, SIMULA)
+    hina(false)
+  } catch { himig = null } // no signal: the next tap tries again
+}
+// quiet: the music steps back, for the moment before an alkansya opens. It comes back once the cheer has rung out.
+export function hina(quiet) {
+  himig?.gain.cancelScheduledValues(ctx.currentTime)
+  himig?.gain.setTargetAtTime(quiet ? 0 : LAKAS, ctx.currentTime + (quiet ? 0 : 1), quiet ? .25 : .9)
+}
+document.addEventListener('visibilitychange', () => { if (awake) (document.hidden ? ctx?.suspend() : ctx?.resume())?.catch(() => {}) })
+
 // Calls off what is still to come; what has begun rings out.
 export function tigil() { for (const stop of later.splice(0)) stop() }
 
@@ -46,6 +70,8 @@ export function pahina(now) {
 // data-tunog on a button names another sound, or none.
 function press(e) {
   awake = true // browsers play nothing before the first tap
+  tugtog()
+  if (ctx && ctx.state !== 'running') ctx.resume().catch(() => {})
   const el = e.target.closest?.('button, a, select, input:is([type=radio], [type=file])')
   if (!el || (el.hash && el.hash !== location.hash && el.origin === location.origin)) return // a link to another page: that page sounds
   const own = el.dataset.tunog

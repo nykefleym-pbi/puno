@@ -3,18 +3,20 @@ import { beforeAll, beforeEach, expect, test, vi } from 'vitest'
 import { dropped, reached } from './words.js'
 
 // Stands in for the browser's sound: it notes what is played, and when.
-const played = []
+const played = [], levels = []
 class Sound {
   currentTime = 0; state = 'running'; destination = {}
   createDynamicsCompressor() { return { connect: () => {} } }
-  createGain() { return { gain: {}, connect: () => {} } }
+  createGain() { const gain = { cancelScheduledValues: () => {}, setTargetAtTime: (v) => { gain.value = v } }; levels.push(gain); return { gain, connect: () => {} } }
   createBufferSource() {
-    const source = { playbackRate: {}, connect: (x) => x, start: (when) => { played.push(source); source.name = source.buffer; source.when = Math.round(when * 1000) }, stop: () => { source.stopped = true } }
+    const source = { playbackRate: {}, connect: (x) => x, start: (when) => { if (source.loop) { music = source; return } played.push(source); source.name = source.buffer; source.when = Math.round(when * 1000) }, stop: () => { source.stopped = true } }
     return source
   }
   async decodeAudioData(data) { return data }
-  suspend() {}
+  async suspend() { this.state = 'suspended' }
+  async resume() { this.state = 'running' }
 }
+let music
 const names = () => played.map((s) => s.name)
 let s
 beforeAll(async () => {
@@ -39,6 +41,19 @@ test('nothing sounds before the first tap; then every button has the sound of it
   expect(names()).toHaveLength(2)
   press('<button data-tunog="barya">₱20</button>')
   expect(names().at(-1)).toBe('barya-1')
+})
+
+test('the music starts at the first tap, goes round without a seam, steps back for an opening, and rests when the app is not on the screen', async () => {
+  await vi.waitFor(() => expect(music?.buffer).toBe('himig'))
+  expect(music.loopEnd - music.loopStart).toBeCloseTo(78.367, 2)
+  expect(levels[0].value).toBe(.2)
+  s.hina(true)
+  expect(levels[0].value).toBe(0)
+  s.hina(false)
+  expect(levels[0].value).toBe(.2)
+  const was = music
+  press('<button>Ihulog</button>')
+  expect(music).toBe(was)
 })
 
 test('every page opens with its own sound, and the pig oinks', () => {
