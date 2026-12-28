@@ -5,7 +5,7 @@ import { day, fullDay, peso } from './format.js'
 export const APP = {
   name: 'Punô, ipon challenge',
   title: ['Aking alkansyang', 'digital'],
-  pitch: ['Mas madali ng mag\u2011ipon ngayon!', 'Ang ipon challenge na hawak mo sa iyong kamay!'],
+  pitch: ['Mas madali nang mag\u2011ipon ngayon!', 'Ang ipon challenge na hawak mo sa iyong kamay!'],
   start: 'Simulang mag\u2011ipon',
   restore: 'May dati ka nang ipon? Ibalik natin.',
   again: 'Isa pa?',
@@ -39,7 +39,7 @@ export const SETUP = {
   mixed: (c) => `Parang bunutan sa tindahan: ${peso(c.amount)} hanggang ${peso(Math.max(...c.circles.map((x) => x.amount)))}, hindi sunod-sunod.`,
   bill: 'Anong papel ang itatago mo?',
   start: 'Kailan ang simula?', startError: 'Pumili ng petsa mula ngayon.',
-  plan: 'Aking pangako', full: 'Ako’y makaka-ipon ng', reason: 'Parang panggastos sa',
+  plan: 'Aking pangako', full: 'Ako’y makaka-ipon ng', reason: 'Para panggastos sa',
   firstDrop: 'Uumpisahan ko sa', lastDrop: 'At matatapos sa', count: 'Skedyul ng Hulog', heaviest: 'Pinakamabigat',
   countOf: (n, often) => `${n}, ${often}`, countBoard: '100 numero, walang late', countBill: (a) => `100 piraso ng ${peso(a)}`,
   december: 'Disyembre ang pinakamabigat. Kasabay ng mga inaanak.',
