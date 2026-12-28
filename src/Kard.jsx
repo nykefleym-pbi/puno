@@ -14,6 +14,10 @@ export function Kard({ c, start, early, onClose }) {
     e.target.value = ''
     if (file) try { setSelfie(await createImageBitmap(file)) } catch { /* not a picture */ }
   }
+  useEffect(() => { const f = (e) => { if (e.key !== 's') return // only for looking at it: a stand-in for a selfie
+    const t = Object.assign(document.createElement('canvas'), { width: 720, height: 960 }), x = t.getContext('2d')
+    x.fillStyle = '#9fc3d6'; x.fillRect(0, 0, 720, 960); x.fillStyle = '#7a4a2e'; x.beginPath(); x.ellipse(360, 420, 170, 220, 0, 0, 7); x.fill(); x.fillStyle = '#333'; x.fillRect(160, 660, 400, 300)
+    createImageBitmap(t).then(setSelfie) }; addEventListener('keydown', f); return () => removeEventListener('keydown', f) }, [])
   const save = (blob) => { download(KARD.file, 'image/jpeg', blob); setSaved(true) }
   const share = async () => {
     const blob = await larawan(canvas.current), files = [new File([blob], KARD.file, { type: 'image/jpeg' })]
