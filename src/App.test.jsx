@@ -143,9 +143,7 @@ test('every challenge starts with the plan’s numbers', async () => {
   const plan = () => screen.getByRole('region', { name: 'Aking pangako' }).textContent
   await go('growing')
   expect(plan()).toContain('₱27,560')
-  expect(plan()).toContain('₱4,040, Dec 4 – Dec 25')
   await user.click(screen.getByLabelText('Malaki'))
-  expect(plan()).toContain('₱4,040, Jan 2 – Jan 23')
   expect(screen.getByText('Week 1: ₱1,040. Week 52: ₱20.')).toBeTruthy()
   await user.click(screen.getByLabelText('Daily'))
   expect(plan()).toContain('₱66,795')
@@ -159,12 +157,24 @@ test('every challenge starts with the plan’s numbers', async () => {
   expect(plan()).toContain('24, tuwing 15 at katapusan')
   await user.clear(screen.getByLabelText('Maghuhulog ako ng halagang...'))
   expect(button('Simulan na!').disabled).toBe(true)
+  await go('growing')
+  expect(screen.getByLabelText('Ang pinakamaliit na mahuhulog ko ay...')).toBeTruthy()
+  expect(screen.getByRole('group', { name: 'Gusto kong maghulog umpisa sa...' })).toBeTruthy()
+  expect(screen.getByLabelText('Uumpisahan kong maghulog sa...')).toBeTruthy()
+  expect(plan()).not.toContain('Pinakamabigat')
   await go('bill')
   expect(plan()).toContain('₱5,000')
+  for (const [bill, goal] of [['₱20', '₱2,000'], ['₱100', '₱10,000'], ['₱500', '₱50,000'], ['₱1,000', '₱100,000'], ['₱50', '₱5,000']]) {
+    await user.click(button(bill))
+    expect(button(bill).getAttribute('aria-pressed')).toBe('true')
+    expect(plan()).toContain(goal)
+  }
   await tap('Simulan na!')
   await go('')
   await drop()
   expect(jar().getByText('₱50')).toBeTruthy()
+  await go('history')
+  expect(button(/^Tago 1/)).toBeTruthy()
 })
 
 test('choosing an alkansya: all four are there, and a tap opens that one', async () => {

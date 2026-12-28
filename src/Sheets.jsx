@@ -4,6 +4,7 @@ import { day, fullDay, month, peso, readAmount } from './format.js'
 import { ENTRY, LIST, MONEY, MOVE, REMIND, SETUP } from './words.js'
 import { googleLink, icsFile, schedule } from './calendar.js'
 import { download } from './store.js'
+import { papel } from './art.js'
 import { Button, Choice, Coins, Field, Sheet } from './ui.jsx'
 import { Amount } from './Home.jsx'
 
@@ -124,7 +125,7 @@ export function Entries({ c, onPick }) {
         {list.map((e) => (
           <li key={e.id}>
             <Row className="row" type={onPick && 'button'} onClick={onPick && (() => onPick(e.id))}>
-              <span className={`barya ${e.type === 'out' ? 'barya--wala' : c.kind === 'bill' ? 'barya--papel' : ''}`} aria-hidden="true">{e.type === 'drop' ? e.n : e.type === 'out' ? '−' : '+'}</span>
+              <span className={`barya ${e.type === 'out' ? 'barya--wala' : c.kind === 'bill' ? `barya--papel ${papel(c.amount)}` : ''}`} aria-hidden="true">{e.type === 'drop' ? e.n : e.type === 'out' ? '−' : '+'}</span>
               <span><b>{ENTRY.title(c, e)}</b><small>{day(e.date)}</small></span>
               <span className={`tala ${e.type === 'out' ? 'tala--out' : ''}`}>{e.type === 'out' ? '−' : '+'}{peso(e.amount)}</span>
             </Row>

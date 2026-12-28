@@ -1,7 +1,8 @@
 import { useEffect, useId, useRef } from 'react'
 import PATHS from './icons.js'
 import { LILA } from './lila.js'
-import { LILAC } from './art.js'
+import { LILAC, papel } from './art.js'
+import { peso } from './format.js'
 import { COMMON } from './words.js'
 
 export function Icon({ name }) {
@@ -58,6 +59,18 @@ export function Lila({ name, from = 0 }) {
 export const Coins = ({ label, options, value, onPick }) => (
   <div className="coins" role="group" aria-label={label}>
     {options.map(([v, text]) => <button key={v} type="button" className="coin-pick" aria-pressed={v === value} onClick={() => onPick(v)}><b>{text}</b></button>)}
+  </div>
+)
+
+// The bills to save, each in its own colour. The chosen one keeps folding and opening: its right half turns over the left, and shows its back.
+export const Bills = ({ label, options, value, onPick }) => (
+  <div className="pera" role="group" aria-label={label}>
+    {options.map((v) => (
+      <button key={v} type="button" className={`pera__isa ${papel(v)}`} aria-label={peso(v)} aria-pressed={v === value} onClick={() => onPick(v)}>
+        <span className="kalahati"><b>{peso(v)}</b></span>
+        <span className="tiklop"><span className="kalahati"><b>{peso(v)}</b></span><span className="kalahati likod"><b>{peso(v)}</b></span></span>
+      </button>
+    ))}
   </div>
 )
 
