@@ -37,8 +37,8 @@ h1:focus { outline: none; }
 /* ---------- lilac patches behind the pictures and in a page's corner; their outlines are in lila.js ---------- */
 .lila { display: block; width: 100%; pointer-events: none; }
 main:has(> .lila) { position: relative; isolation: isolate; }
-.lila--sulok { position: absolute; z-index: -1; top: 0; right: 0; width: 62%; }
-.screen > .lila--sulok { width: 46%; }
+.lila--sulok { position: absolute; z-index: -1; top: 0; right: 0; width: 54%; }
+.screen > .lila--sulok { width: 38%; }
 
 /* ---------- type: a heavy slab for money, titles and names, like the lettering on a karatula, and a plain hand for the rest ---------- */
 .ip-title { font: 400 2.375rem/1.06 var(--display); letter-spacing: -.025em; text-wrap: balance; overflow-wrap: anywhere; }
