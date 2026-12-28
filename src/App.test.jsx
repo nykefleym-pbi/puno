@@ -173,6 +173,8 @@ test('every challenge starts with the plan’s numbers', async () => {
   await go('')
   await drop()
   expect(jar().getByText('₱50')).toBeTruthy()
+  await go('history')
+  expect(button(/^Tago 1/)).toBeTruthy()
 })
 
 test('choosing an alkansya: all four are there, and a tap opens that one', async () => {

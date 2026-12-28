@@ -4,6 +4,7 @@ import { day, fullDay, month, peso, readAmount } from './format.js'
 import { ENTRY, LIST, MONEY, MOVE, REMIND, SETUP } from './words.js'
 import { googleLink, icsFile, schedule } from './calendar.js'
 import { download } from './store.js'
+import { papel } from './art.js'
 import { Button, Choice, Coins, Field, Sheet } from './ui.jsx'
 import { Amount } from './Home.jsx'
 
