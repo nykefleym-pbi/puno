@@ -73,7 +73,7 @@ function Open({ c, today, act, onFill, onOpen, onFinish }) {
   const next = target(c, today)
   const home = Math.max(0, pages.findIndex((cells) => cells.some((x) => x.n === next?.n)))
   const [at, setAt] = useState(home)
-  const [shaken, setShaken] = useState(false)
+  const [shaken, setShaken] = useState(false), [later, setLater] = useState(false)
   const alk = useRef(null), roll = useRef(null)
   const heap = useMemo(() => barya(c), [c])
   const saved = total(c)
@@ -84,7 +84,7 @@ function Open({ c, today, act, onFill, onOpen, onFinish }) {
   const row = next && next.slot !== null && !waiting ? streak(c, today) : 0 // once today's drop is in
   const cells = pages[at], more = pages.length > 1
   // the line under the name: what just went in or out, or else how it is going
-  const line = (!shaken && (act?.text ?? (row > 2 && HOME.rest(row, dueOf(c, next))))) || shake(percent, c.kind)
+  const line = (!shaken && ((later && act?.then) || (act?.text ?? (row > 2 && HOME.rest(row, dueOf(c, next)))))) || shake(percent, c.kind)
   useKalog(alk, c, false, () => setShaken(true))
 
   const turnTo = (p, behavior) => { const el = roll.current; if (el.scrollTo) el.scrollTo({ left: p * el.clientWidth, behavior }); else setAt(p) }
@@ -99,7 +99,7 @@ function Open({ c, today, act, onFill, onOpen, onFinish }) {
   // What changed since `act.from` is shown happening: numbers filled or opened again, and loose money that came, went or was changed.
   useLayoutEffect(() => {
     if (!act) return
-    setShaken(false)
+    setShaken(false); setLater(false)
     const before = filled(act.from), after = filled(c), old = barya(act.from)
     const fresh = [...after].filter((n) => !before.has(n)), open = [...before].filter((n) => !after.has(n)).reverse()
     const page = pages.findIndex((list) => list.some((x) => x.n === (fresh[0] ?? open[0])))
@@ -131,7 +131,8 @@ function Open({ c, today, act, onFill, onOpen, onFinish }) {
     })
     // when a page is full, the next one comes by itself
     const t = more && next && fresh.length && home !== page && setTimeout(() => turnTo(home, 'smooth'), (show?.end ?? 0) + 500)
-    return () => { clearTimeout(t); show?.clean() }
+    const then = act.then && setTimeout(() => setLater(true), 4000)
+    return () => { clearTimeout(t); clearTimeout(then); show?.clean() }
   }, [act])
 
   return (
@@ -272,7 +273,7 @@ export function Full({ c, act, early, onFinish, onOpen }) {
       <Lila name="sulok" from={1} />
       <div className="itaas">
         <h1 className="ip-title ip-title--xl" ref={title} tabIndex={-1}>{opened ? FULL.title2 : FULL.title}</h1>
-        {!opened && <p><b>{reached(c.goal - .01, c.goal, c.goal)}</b> {FULL.line(c.name)}{openCount(c) > 0 && ` ${FULL.open}`}</p>}
+        {!opened && <p><b>{reached(c.goal - .01, c.goal, c.goal).join(' ')}</b> {FULL.line(c.name)}{openCount(c) > 0 && ` ${FULL.open}`}</p>}
       </div>
       <Alkansya ref={alk} kind={c.kind} top={opened && <img src={openPic(c, early && total(c) < c.goal / 2)} alt="" />} className={opened ? 'bukas' : 'siksik'}>
         <section className="laman">

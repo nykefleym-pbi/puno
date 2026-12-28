@@ -6,7 +6,7 @@ export const OINK = { 20: 'oink-antok', 50: 'oink-amoy', 100: 'oink-1', 500: 'oi
 
 const loob = {} // the recordings, ready to play
 const turn = {} // of the ones that are numbered, which was played last
-let ctx, out, rest, awake = false
+let ctx, out, rest, awake = false, later = [] // later: what is still to come
 if (window.AudioContext) {
   ctx = new AudioContext()
   out = ctx.createDynamicsCompressor() // many coins at once stay clear
@@ -16,10 +16,10 @@ if (window.AudioContext) {
   }
 }
 
-// Plays `name`, or the next one of name-1, name-2 and so on, in `at` milliseconds. What it returns stops it, unless it has begun.
+// Plays `name`, or the next one of name-1, name-2 and so on, in `at` milliseconds.
 export function tunog(name, at = 0, volume = 1, speed = 1) {
   const all = loob[name] ? [name] : Object.keys(loob).filter((x) => x.replace(/-\d$/, '') === name).sort()
-  if (!awake || !all.length) return () => {}
+  if (!awake || !all.length) return
   if (ctx.state !== 'running') ctx.resume().catch(() => {})
   clearTimeout(rest)
   rest = setTimeout(() => ctx.suspend(), at + 8000) // so it does not use the battery
@@ -29,8 +29,10 @@ export function tunog(name, at = 0, volume = 1, speed = 1) {
   level.gain.value = volume
   source.connect(level).connect(out)
   source.start(when)
-  return () => { if (ctx.currentTime < when) source.stop() }
+  if (at) later.push(() => { if (ctx.currentTime < when) source.stop() })
 }
+// Calls off what is still to come; what has begun rings out.
+export function tigil() { for (const stop of later.splice(0)) stop() }
 
 // ---------- every page has its own sound, and so does everything that is pressed on it
 let page

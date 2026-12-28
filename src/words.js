@@ -128,13 +128,13 @@ Resibo ng pagiging responsible!
 Ang wallet mo ay nagpapasalamat!`.split('\n').map((x) => ` pasok! ${x}`)]
 export const dropped = (a, n, row) => peso(a) + (row > 2 && row % 5 === 0 ? `${PASOK[0]} ${HOME.streak(row)}` : PASOK[(n * 7) % PASOK.length]) // 7 steps at a time, so the old and the new ones take turns
 
-// Said once, when the money in the alkansya gets there: an amount, a part of the target, or both.
+// Said once, when the money in the alkansya gets there: an amount, a part of the target, or both, one after the other.
 const HALAGA = [[100, 'Uy, may progress!'], [500, 'Hindi na biro ’to!'], [1000, 'First thousand unlocked!'], [2000, 'Unti-unti nang lumalaki!'], [5000, 'Angas mo naman!'], [10000, 'Future self mo, umiiyak sa tuwa!']]
 const BAHAGI = [[25, 'Tuloy ang laban!'], [50, 'Halfway to your dreams!'], [75, 'Konting kembot na lang!'], [100, 'LEGENDARY IPON ACHIEVED!']]
 export function reached(was, now, goal) {
   const last = (list, of) => list.findLast(([x]) => was < x * of && now >= x * of)
   const a = last(HALAGA, 1), p = last(BAHAGI, goal / 100)
-  return [a && `${peso(a[0])} na! ${a[1]}`, p && `${p[0]}% complete! ${p[1]}`].filter(Boolean).join(' ')
+  return [a && `${peso(a[0])} na! ${a[1]}`, p && `${p[0]}% complete! ${p[1]}`].filter(Boolean)
 }
 
 // ---------- tansan, the badges: name, how to get it, and what is left when saving more brings it closer ----------
