@@ -103,6 +103,7 @@ export default function App() {
     const t = setTimeout(() => setSheet({ type: must ? 'reminder' : 'tips', must }), act ? 2600 : 700)
     return () => clearTimeout(t)
   }, [must, tips, act, c?.id])
+  const stopped = past.filter((x) => x.status === 'stopped')
   const problems = <>
     {!kept && <Note kind="bad" live="alert" title={WARN.notSaved}><p>{WARN.notSavedText}</p><Button look="danger" small onClick={backUp}>{WARN.notSavedAct}</Button></Note>}
     {badFile && <Note kind="bad" live="alert" title={WARN.badFile}><p>{badFile} {WARN.unchanged}</p></Note>}
@@ -114,7 +115,7 @@ export default function App() {
       <div className="top-notes">{problems}</div>
       {tab === 'home' && (early ? <Full c={early} early onFinish={() => setEarly(null)} /> : c
         ? <Home c={c} today={today} act={act} onFill={onFill} onOpen={setSheet} onFinish={() => (isFull(c) ? finish() : setSheet({ type: 'finish' }))} />
-        : past.length > 0 ? <Again paused={past.some((x) => x.status === 'stopped')} onOpen={setSheet} /> : <Welcome onRestore={restore} />)}
+        : past.length > 0 ? <Again paused={stopped.length > 0} onOpen={setSheet} /> : <Welcome onRestore={restore} />)}
       {tab === 'tansan' && <Caps c={c} today={today} caps={caps} />}
       {tab === 'history' && <History c={c} past={past} onOpen={setSheet} onDelete={onDelete} />}
       {tab === 'settings' && <Settings c={c} today={today} settings={settings} onOpen={setSheet} onBackUp={backUp} onRestore={restore} />}
@@ -127,8 +128,8 @@ export default function App() {
 
       {sheet?.type === 'money' && <Money c={c} today={today} onChange={moveMoney} onClose={close} />}
       {sheet?.type === 'paano' && <Paano c={c} onClose={close} />}
-      {sheet?.type === 'lipat' && <Lipat list={mine} now={c?.id} onPick={(id) => go(resume(state, id))} onClose={close} />}
-      {sheet?.type === 'ituloy' && <Sheet title={LIPAT.old} onClose={close}><Mga list={past.filter((x) => x.status === 'stopped')} onPick={(id) => go(resume(state, id), DONE.resumed)} /></Sheet>}
+      {sheet?.type === 'lipat' && <Lipat list={mine} now={c?.id} onPick={(id) => go(resume(state, id))} onOld={stopped.length > 0 && (() => setSheet({ type: 'ituloy' }))} onClose={close} />}
+      {sheet?.type === 'ituloy' && <Sheet title={LIPAT.old} onClose={close}><Mga list={stopped} onPick={(id) => go(resume(state, id), DONE.resumed)} /></Sheet>}
       {sheet?.type === 'tips' && <Tips onClose={() => { set({ tipsDone: true }); close() }} />}
       {sheet?.type === 'backup' && <Alert good title={WARN.backup} text={WARN.backupText(sheet.name)} keep={WARN.backupKeep} act={WARN.backupAct} onClose={close} onAct={backedUp} />}
       {sheet?.type === 'stop' && <Alert title={WARN.stop(c.name)} text={WARN.stopText} keep={WARN.stopKeep} act={WARN.stopAct} onClose={close} onAct={() => go(shelve(state, 'stopped'), DONE.stopped(c.name))} />}
@@ -139,7 +140,7 @@ export default function App() {
       {sheet?.type === 'entry' && <Entry c={c} id={sheet.id} today={today} onChange={changeActive} onDelete={() => onDelete(sheet.id)} onClose={close} />}
       {sheet?.type === 'move' && <Move c={c} today={today} onChange={changeActive} onClose={close} />}
       {sheet?.type === 'reminder' && <Reminder c={c} today={today} time={settings.time} must={sheet.must} onClose={close}
-        onSet={(time) => change({ ...state, active: { ...c, paalala: time }, settings: { ...settings, time } }, REMIND.done)} />}
+        onSet={(time) => change({ ...state, active: { ...c, paalala: time }, settings: { ...settings, time } })} />}
       {sheet?.type === 'earlier' && <Earlier c={past.find((x) => x.id === sheet.id)} busy={mine.length >= MAX} onClose={close}
         onResume={() => go(resume(state, sheet.id), DONE.resumed)} onDelete={() => setSheet({ type: 'delete', id: sheet.id })} />}
       {sheet?.type === 'delete' && <Alert title={WARN.delete(past.find((x) => x.id === sheet.id).name)} text={WARN.deleteText}
@@ -252,9 +253,10 @@ function Caps({ c, today, caps }) {
 function kalat(e) {
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return
   for (const [s, li] of [...e.currentTarget.children].entries()) {
-    const coins = [...li.querySelectorAll('i')]
+    const coins = [...li.querySelectorAll('i')], { left, right } = coins[0].getBoundingClientRect(), wide = (coins.length - 1) * 9 + 6
+    const inward = Math.max(0, wide - left) - Math.max(0, right + wide - document.documentElement.clientWidth) // so no coin falls off the screen
     for (const [i, coin] of coins.entries()) {
-      const side = (i - (coins.length - 1) / 2) * 17 + ((i * 7 + s * 3) % 5) - 2, down = i * 8 // to where the lowest one stands
+      const side = inward + (i - (coins.length - 1) / 2) * 17 + ((i * 7 + s * 3) % 5) - 2, down = i * 8 // to where the lowest one stands
       const falls = 260 + i * 25, hops = 620 + s * 60 + i * 95, lands = hops + 270, all = lands + 130
       const at = (ms, x, y, turn, easing) => ({ offset: ms / all, translate: `${x}px ${y}px`, rotate: `${turn}deg`, easing })
       for (const a of coin.getAnimations()) a.cancel()

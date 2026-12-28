@@ -380,6 +380,11 @@ test('three alkansyas at a time, each with its own money, reminder and settings'
   expect(screen.getByRole('heading', { name: 'Pangalawa' })).toBeTruthy() // the next one comes to the screen
   await go('history')
   expect(screen.getAllByRole('button', { name: / sa ₱27,560/ }).map((b) => b.textContent)).toEqual(['Una₱20 sa ₱27,560, nakahinto'])
+  await tap('Pangalawa') // and a stopped one can go on beside it
+  await tap('Ituloy natin ang dating ipon?')
+  await user.click(within(screen.getByRole('dialog', { name: 'Ituloy natin ang dating ipon?' })).getByRole('button', { name: /^Una/ }))
+  await go('')
+  expect(jar().getByText('₱20')).toBeTruthy()
 })
 
 test('a record can be pulled to the left to change it, and to the right to delete it', async () => {

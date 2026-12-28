@@ -143,7 +143,7 @@ export const REMIND = {
   line: (c, first) => `Magdadagdag tayo ng paalala sa calendar ng phone mo para sa hulog ng ${c.name}, simula ${fullDay(first)}.`,
   google: 'Idagdag sa Google Calendar', mine: 'Idagdag sa calendar ko', other: 'Ibang calendar app',
   note: 'Susundin ang alert settings mo sa Google Calendar (karaniwang 30 minuto bago ang bawat hulog). Maaari mo itong baguhin bago idagdag ang paalala.', moveFirst: 'Iusog muna ang mga petsa, para may susunod na ipapaalala.',
-  ask: 'Na-save mo na ba sa calendar?', askText: 'Kailangan ang paalala sa bawat alkansya, para maging habit ang ipon.', yes: 'Oo, naka-set na', have: 'May paalala na ako nito', done: 'Naka-set na ang paalala.',
+  ask: 'Na-save mo na ba sa calendar?', askText: 'Kailangan ang paalala sa bawat alkansya, para maging habit ang ipon.', yes: 'Oo, naka-set na', have: 'May paalala na ako nito',
   event: (c) => `Hulog para sa ${c.name}`, details: (url) => `Ilagay sa alkansya, bangko o e-wallet, tapos i-tap ang Ihulog sa Punô: ${url}`,
 }
 export const TIPS = {

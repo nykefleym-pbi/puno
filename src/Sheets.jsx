@@ -84,10 +84,13 @@ export const Mga = ({ list, now, onPick }) => (
   </ul>
 )
 
-export const Lipat = ({ list, now, onPick, onClose }) => (
+export const Lipat = ({ list, now, onPick, onOld, onClose }) => (
   <Sheet title={LIPAT.title} onClose={onClose}>
     <Mga list={list} now={now} onPick={onPick} />
-    {list.length < MAX ? <a className="ip-btn ip-btn--wide" href="#pick" onClick={onClose}>{LIPAT.add}</a> : <p className="ip-note">{LIPAT.full}</p>}
+    {list.length < MAX ? <div className="mga-btn">
+      <a className="ip-btn ip-btn--wide" href="#pick" onClick={onClose}>{LIPAT.add}</a>
+      {onOld && <Button look="second" wide onClick={onOld}>{LIPAT.old}</Button>}
+    </div> : <p className="ip-note">{LIPAT.full}</p>}
   </Sheet>
 )
 

@@ -104,7 +104,7 @@ export const Back = () => <Button look="quiet" className="ip-btn--icon balik" ar
 // The browser's own dialog keeps focus inside, and Android's Back button closes it before anything else.
 export function Dialog({ className, label, must, onClose, children }) {
   const ref = useRef(null)
-  useEffect(() => { ref.current.showModal() }, [])
+  useEffect(() => { ref.current.showModal(); if (must) ref.current.querySelector('h2').focus() }, []) // not on a field, that would open the keyboard
   return (
     <dialog ref={ref} className={className} aria-label={label} onCancel={(e) => must && e.preventDefault()} onClose={onClose} onClick={(e) => e.target === ref.current && !must && onClose()}>
       {children}
@@ -117,7 +117,7 @@ export const Sheet = ({ title, done = COMMON.save, must, onDone, onClose, childr
   <Dialog className="sheet" label={title} must={must} onClose={onClose}>
     <form className="ip-sheet" noValidate onSubmit={(e) => { e.preventDefault(); onDone?.() }}>
       <header>
-        <h2 className="ip-title">{title}</h2>
+        <h2 className="ip-title" tabIndex={-1}>{title}</h2>
         {!must && <Button look="quiet" small onClick={onClose}>{onDone ? COMMON.cancel : COMMON.close}</Button>}
       </header>
       {children}
