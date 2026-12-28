@@ -91,7 +91,7 @@ export async function pintahan(canvas, { c, start, early, selfie }) {
     katawanUlit()
     function katawanUlit() { // the front of the alkansya, over the foot of the heap
       const edge = top + hh - 30
-      x.save(); x.beginPath(); x.rect(0, edge, W, H); x.clip(); katawan(edge); x.restore()
+      x.save(); x.beginPath(); x.rect(0, edge, W, H); x.clip(); x.fillStyle = v('--papel'); x.fillRect(0, edge, W, H); katawan(edge); x.restore()
       x.fillStyle = v('--krema'); x.fillRect(W * .0359, edge, W, 10)
     }
   }

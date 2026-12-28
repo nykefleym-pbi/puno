@@ -46,10 +46,10 @@ const Laman = ({ c, level, tago }) => {
   )
 }
 
-export function Bukas({ c, onOpen, onEnd }) {
+export function Bukas({ c, early, onOpen, onEnd }) {
   const el = useRef(null), k = EKSENA[c.kind], level = Math.min(1, total(c) / c.goal), done = useRef({ onOpen, onEnd })
   done.current = { onOpen, onEnd }
-  useLayoutEffect(() => palabas(el.current, { c, k, level, onOpen: () => done.current.onOpen(), onEnd: () => done.current.onEnd() }), [])
+  useLayoutEffect(() => palabas(el.current, { c, k, level, early, onOpen: () => done.current.onOpen(), onEnd: () => done.current.onEnd() }), [])
   const paper = c.kind === 'bill', mixed = barya(c).filter((p) => p.v >= 20)
   const piece = (i) => (paper ? i % 6 !== 5 : mixed.length > 0 && i % 5 === 4) ? `lilipad--papel ${papel(paper ? c.amount : mixed[i % mixed.length].v)}` : `mukha-${(i % 4) + 1}`
   const [dx, dy] = k.dulo, [ax, ay, aw] = AT[k.gamit]
@@ -85,7 +85,7 @@ export function Bukas({ c, onOpen, onEnd }) {
 }
 
 // The whole show, in milliseconds from the tap.
-function palabas(el, { c, k, level, onOpen, onEnd }) {
+function palabas(el, { c, k, level, early, onOpen, onEnd }) {
   const runs = [], queue = [], p = (n) => el.querySelector(`[data-p="${n}"]`), all = (n) => [...el.querySelectorAll(`[data-${n}]`)], { kind } = c, paper = kind === 'bill', sum = total(c)
   // one element, from its first moment to its last: [when, how it looks then, how it goes on from there]
   const track = (x, keys) => {
@@ -195,7 +195,7 @@ function palabas(el, { c, k, level, onOpen, onEnd }) {
   sound(`${tela(kind)}-bukas`, B, 1.2); sound('saya', B + 120, 1); sound(paper ? 'papel' : 'barya-dami', B + 150); sound('barya-dami', B + 520, .8)
   if (paper) sound('oink-3', B + 420, .8)
   at(B + 760, onOpen)
-  track(el, [[0, { opacity: 0 }], [220, { opacity: 1 }], [B + 760, { opacity: 1 }], [B + 1150, { opacity: 0 }]])
+  track(el, [[0, { opacity: early ? 1 : 0 }], [220, { opacity: 1 }], [B + 760, { opacity: 1 }], [B + 1150, { opacity: 0 }]])
   at(B + 1140, onEnd)
 
   // Everything waits until the pictures are there, but not for long. From then on the page, the numbers and the sounds follow the clock of the moving parts.

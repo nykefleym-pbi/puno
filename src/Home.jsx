@@ -274,12 +274,12 @@ export function Full({ c, act, early, onFinish, onOpen }) {
   return (
     <main className={`bahay puno kulay--${c.kind} ${opened ? 'bukas-na' : ''} ${low ? 'konti' : ''}`}>
       <Lila name="sulok" from={1} />
-      {scene && <Bukas c={c} onOpen={() => setOpened(true)} onEnd={() => setScene(false)} />}
+      {scene && <Bukas c={c} early={early} onOpen={() => setOpened(true)} onEnd={() => setScene(false)} />}
       {opened && <Papelitos />}
       <div className="itaas">
         {opened && <Saya />}
-        <h1 className="ip-title ip-title--xl" ref={title} tabIndex={-1}>{opened ? FULL.title2 : FULL.title}</h1>
-        {!opened && <p><b>{reached(c.goal - .01, c.goal, c.goal).join(' ')}</b> {FULL.line(c.name)}{openCount(c) > 0 && ` ${FULL.open}`}</p>}
+        <h1 className="ip-title ip-title--xl" ref={title} tabIndex={-1}>{opened || early ? FULL.title2 : FULL.title}</h1>
+        {!opened && !early && <p><b>{reached(c.goal - .01, c.goal, c.goal).join(' ')}</b> {FULL.line(c.name)}{openCount(c) > 0 && ` ${FULL.open}`}</p>}
       </div>
       <Alkansya ref={alk} kind={c.kind} top={opened && <img src={openPic(c, low)} alt="" />} className={opened ? 'bukas' : 'siksik'}>
         <section className="laman">
