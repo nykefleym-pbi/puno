@@ -43,11 +43,13 @@ export async function pintahan(canvas, { c, start, early, selfie }) {
     for (const [im, color] of [[lit, '--lit'], [deep, '--deep']]) x.drawImage(kulayan(im, Math.round(w * 1.038), Math.round(h), v(color)), W - Math.round(w * 1.038), top)
   }
   const papelitos = (n, clear) => {
+    let seed = 7
+    const r = () => ((seed = (seed * 48271) % 2147483647) / 2147483647) // the same card every time
     for (let i = 0; i < n; i++) {
-      const r = (k) => ((i * 7919 + k * 104729 + 31) % 997) / 997, px = r(1) * W, py = r(2) * 700 + 14
+      const px = r() * W, py = r() * 640 + 14, turn = r() * 6.3, more = r() * 5
       if (clear(px, py)) continue
-      x.save(); x.translate(px, py); x.rotate(r(3) * 6.3); x.fillStyle = PAPELITO[i % 7]
-      if (i % 3 === 2) { x.beginPath(); x.arc(0, 0, 9 + r(4) * 5, 0, 7); x.fill() } else x.fillRect(-7, -13, i % 3 ? 11 : 16, i % 3 ? 30 : 24)
+      x.save(); x.translate(px, py); x.rotate(turn); x.fillStyle = PAPELITO[i % 7]
+      if (i % 3 === 2) { x.beginPath(); x.arc(0, 0, 9 + more, 0, 7); x.fill() } else x.fillRect(-7, -13, i % 3 ? 11 : 16, i % 3 ? 30 : 24)
       x.restore()
     }
   }
@@ -65,26 +67,26 @@ export async function pintahan(canvas, { c, start, early, selfie }) {
     const [big1, small] = KARD.first(c)
     x.fillStyle = v('--ink'); x.textAlign = 'left'
     let size = 176; do x.font = `400 ${size -= 6}px Bitter`; while (x.measureText(big1).width > 500)
-    x.fillText(big1, 56, 330); x.font = '400 78px Bitter'; x.fillText(small, 60, 418)
+    x.fillText(big1, 56, 330); x.font = '400 78px Bitter'; x.fillText(small, 60, 436)
     y = y0 + th + 92
   } else {
     const [heap, body, left, right, ...coins] = own
     if (selfie) {
-      const r = 316, cx = W / 2, cy = 384, side = Math.min(selfie.width, selfie.height)
-      papelitos(70, (px, py) => Math.hypot(px - cx, py - cy) < r + 40)
+      const r = 270, cx = W / 2, cy = 330, side = Math.min(selfie.width, selfie.height)
+      papelitos(80, (px, py) => Math.hypot(px - cx, py - cy) < r + 40)
       x.beginPath(); x.arc(cx, cy, r + 18, 0, 7); x.fillStyle = v('--krema'); x.shadowColor = 'rgba(60, 20, 10, .35)'; x.shadowBlur = 30; x.shadowOffsetY = 10; x.fill(); x.shadowColor = 'transparent'
       x.save(); x.beginPath(); x.arc(cx, cy, r, 0, 7); x.clip()
       x.drawImage(selfie, (selfie.width - side) / 2, (selfie.height - side) * .38, side, side, cx - r, cy - r, r * 2, r * 2); x.restore()
     } else {
-      papelitos(70, (px, py) => px > 250 && px < 830 && py > 170)
-      const w = 880, h = (w * 514) / 648
-      for (const im of [left, right, body]) x.drawImage(im, (W - w) / 2 + 6, 66, w, h)
+      papelitos(80, (px, py) => px > 270 && px < 810 && py > 130)
+      const w = 800, h = (w * 514) / 648
+      for (const im of [left, right, body]) x.drawImage(im, (W - w) / 2 + 6, 48, w, h)
     }
-    const hw = 1160, hh = (hw * heap.height) / heap.width, top = 610
+    const hw = 1160, hh = (hw * heap.height) / heap.width, top = 520
     katawan(top + hh - 128)
     x.drawImage(paper ? kulayan(heap, hw, Math.round(hh), v('--kulay'), 'multiply') : heap, (W - hw) / 2, top, hw, hh)
     if (paper) coins.forEach((im, i) => x.drawImage(im, [120, 420, 690, 930][i], top + [150, 90, 170, 130][i], 96, 96))
-    y = top + hh + 62
+    y = top + hh + 74
     katawanUlit()
     function katawanUlit() { // the front of the alkansya, over the foot of the heap
       const edge = top + hh - 30
@@ -95,7 +97,7 @@ export async function pintahan(canvas, { c, start, early, selfie }) {
 
   x.fillStyle = v('--krema'); x.textAlign = 'left'
   const title = start ? KARD.start : early ? KARD.early : KARD.full
-  let size = 112; do x.font = `400 ${size -= 4}px Bitter`; while (Math.max(...title.map((t) => x.measureText(t).width)) > W - 150)
+  let size = 104; do x.font = `400 ${size -= 4}px Bitter`; while (Math.max(...title.map((t) => x.measureText(t).width)) > W - 150)
   for (const t of title) { x.fillText(t, 84, y); y += size * .98 }
   x.font = '500 46px "Alegreya Sans"'; y -= size * .98 - 72
   for (const t of hati(x, start ? KARD.startLine(c.name) : KARD.fullLine(c.name), W - 170).slice(0, 2)) { x.fillText(t, 86, y); y += 52 }
