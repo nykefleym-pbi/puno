@@ -92,7 +92,7 @@ function palabas(el, { c, k, level, onOpen, onEnd }) {
     const end = keys.at(-1)[0]
     runs.push(x.animate([...(keys[0][0] > 0 ? [{ ...keys[0][1], offset: 0 }] : []), ...keys.map(([ms, look, easing = 'linear']) => ({ ...look, offset: ms / end, easing }))], { duration: end, fill: 'both' }))
   }
-  const at = (ms, f) => waits.push(setTimeout(f, ms))
+  const at = (ms, f) => waits.push(setTimeout(() => window.HINTO || f(), ms))
   const show = (n, ms) => track(p(n), [[ms, { opacity: 0 }], [ms, { opacity: 1 }], [ms + 1, { opacity: 1 }]])
   const hide = (n, ms) => track(p(n), [[ms, { opacity: 1 }], [ms, { opacity: 0 }], [ms + 1, { opacity: 0 }]])
   const SILIP = 700, LAPIT = 1500, TAAS = 3500, LAYO = 4700, GAMIT = 5700
