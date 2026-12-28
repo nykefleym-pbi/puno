@@ -54,7 +54,7 @@ export function Setup({ kind, today, onStart }) {
         <div className="itaas">
           <Back />
           <h1 className="ip-title" tabIndex={-1}>{KINDS[kind].title}</h1>
-          <p>{KINDS[kind].what}</p>
+          <p>{KINDS[kind].whatOf?.(amount) ?? KINDS[kind].what}</p>
         </div>
         <Alkansya key={taps} kind={kind} waiting amount={amount} top={kind === 'bill' && <Baboy bill={amount} />} className={kind === 'bill' ? `saya--${amount}` : ''}>
           <Field label={SETUP.name} placeholder={SETUP.namePlaceholder} maxLength={40} value={name} onChange={(e) => setName(e.target.value)} />

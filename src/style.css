@@ -12,12 +12,12 @@
 .kulay--growing { --body: #2d7327; --lit: #64a031; --deep: #154f2c; }
 .kulay--board { --body: #0c6c6d; --lit: #2b938b; --deep: #063f4e; }
 .kulay--bill { --body: #c23f6b; --lit: #e06a94; --deep: #8f2350; }
-/* Five bills side by side in every picture of them: --ika is which one, --sulat the colour that reads on it. */
-.papel--20 { --ika: 0%; --sulat: #fff6e6; }
-.papel--50 { --ika: 25%; --sulat: #fff6e6; }
-.papel--100 { --ika: 50%; --sulat: #fff6e6; }
-.papel--500 { --ika: 75%; --sulat: #4d2a00; }
-.papel--1000 { --ika: 100%; --sulat: #0b2f52; }
+/* Five bills side by side in every picture of them: --ika is which one, --sulat the colour that reads on it, --lilim its shade. */
+.papel--20 { --ika: 0%; --sulat: #fff6e6; --lilim: #8a2606; }
+.papel--50 { --ika: 25%; --sulat: #fff6e6; --lilim: #6d0810; }
+.papel--100 { --ika: 50%; --sulat: #fff6e6; --lilim: #2c1266; }
+.papel--500 { --ika: 75%; --sulat: #4d2a00; --lilim: #b06c00; }
+.papel--1000 { --ika: 100%; --sulat: #0b2f52; --lilim: #1b5f96; }
 @font-face { font-family: "Bitter"; font-display: swap; src: url("fonts/Bitter.woff2") format("woff2"); }
 @font-face { font-family: "Alegreya Sans"; font-weight: 400 500; font-display: swap; src: url("fonts/AlegreyaSans.woff2") format("woff2"); }
 @font-face { font-family: "Alegreya Sans"; font-weight: 700; font-display: swap; src: url("fonts/AlegreyaSans-Bold.woff2") format("woff2"); }
@@ -256,7 +256,7 @@ html:has(.simula) { background: #fef7f5; }
 .tainga--2 { transform-origin: 120px 54px; }
 .nguso { transform-origin: 80px 96px; }
 .dila { transform-origin: 80px 120px; }
-.setup .alk--bill .alk__body { padding-top: 15.4%; } /* room for its chin */
+.setup .alk--bill .alk__body { padding-top: 16.8%; } /* room for its chin */
 
 /* ---------- setting one up: its name is written on the alkansya, and what it will hold stays in sight below ---------- */
 .setup form { min-height: 100svh; display: flex; flex-direction: column; }
@@ -295,7 +295,7 @@ input[type=date], input[type=time] { appearance: none; -webkit-appearance: none;
 .pera__isa { appearance: none; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; border: 0; padding: 0; cursor: pointer; position: relative; aspect-ratio: 112 / 70; background: none; perspective: 420px; filter: drop-shadow(1px 3px 1.5px rgba(70, 30, 10, .38)); font: 700 1.25rem/1 var(--text); color: var(--sulat); }
 .kalahati, .tiklop { position: absolute; top: 0; bottom: 0; left: 0; width: 50%; }
 .kalahati { overflow: hidden; background: url("pics/pera.webp") calc(var(--ika) * .88889) 0 / 1000% 200%; }
-.kalahati::after { content: ""; position: absolute; inset: 0; background: #2a0d05; opacity: 0; }
+.kalahati::after { content: ""; position: absolute; inset: 0; background: var(--lilim); opacity: 0; }
 .kalahati b { position: absolute; inset: 0 -100% 0 0; display: grid; place-items: center; }
 .tiklop { left: 50%; transform-origin: 0 50%; transform-style: preserve-3d; }
 .tiklop .kalahati { background-position-x: calc(var(--ika) * .88889 + 11.1111%); }
@@ -456,9 +456,9 @@ dialog::backdrop { background: rgba(29, 25, 27, .66); }
   .saya--50 .nguso { animation: singhot 3.4s .5s infinite; }
   .singhot { animation: singhot-guhit 3.4s .5s infinite backwards; }
   .saya--100 .ulo { animation: indayog 2.2s .2s ease-in-out; }
-  .puso g { animation: puso 2.4s .3s 3 ease-out both; }
-  .puso > :nth-child(2) g { animation-delay: .9s; }
-  .puso > :nth-child(3) g { animation-delay: 1.5s; }
+  .puso path { animation: puso 2.4s .3s 3 ease-out both; }
+  .puso > :nth-child(2) path { animation-delay: .9s; }
+  .puso > :nth-child(3) path { animation-delay: 1.5s; }
   .saya--500 .ulo { animation: gulat .9s .2s cubic-bezier(.3, 1.4, .5, 1); }
   .laki { animation: laki .7s .25s cubic-bezier(.3, 1.9, .5, 1) backwards; }
   .dila { animation: dila 1.6s .9s infinite ease-in-out; }
@@ -484,7 +484,7 @@ dialog::backdrop { background: rgba(29, 25, 27, .66); }
 @keyframes paikot { to { background-position-x: 105.263%; } }
 /* the right half of the bill comes over the left one, rests, and goes back */
 @keyframes tiklop { 0%, 14%, 92%, 100% { transform: none; } 42%, 64% { transform: rotateY(-178deg); } }
-@keyframes dilim { 0%, 14%, 42%, 64%, 92%, 100% { opacity: 0; } 28%, 78% { opacity: .34; } }
+@keyframes dilim { 0%, 14%, 42%, 64%, 92%, 100% { opacity: 0; } 28%, 78% { opacity: .5; } }
 @keyframes tango { 35% { transform: translateY(7px) rotate(3deg); } 60% { transform: translateY(-1px); } 80% { transform: translateY(3px); } }
 @keyframes kurap { 0%, 6%, 24%, 100% { transform: none; } 11%, 17% { transform: translateY(6px); } }
 @keyframes lapit { 0% { transform: translate(-7px, 3px) rotate(-6deg); } 55% { transform: translate(7px, -2px) rotate(4deg); } }
