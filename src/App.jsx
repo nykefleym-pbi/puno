@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { fill, filled, missed, streak, toISO, total } from './money.js'
 import { APP, BADGES, COMMON, DONE, HOME, KINDS, LIST, MOVE, REMIND, SETTINGS, TABS, TANSAN, TIPS, WARN, dropped } from './words.js'
 import { brief, month } from './format.js'
-import { HERO, LOLA, tansanPic } from './art.js'
+import { LOGO, LOLA, SIMULA, TUBO, tansanPic } from './art.js'
 import { download, forget, load, parse, resume, save, shelve, start } from './store.js'
 import { freshTansan, nextTansan, tansan } from './tansan.js'
 import { Alert, Button, Icon, Note } from './ui.jsx'
@@ -94,7 +94,7 @@ export default function App() {
       {tab === 'home' && (c
         ? <Home c={c} today={today} coin={coin} goal={nextTansan(caps)} onFill={onFill} onOpen={setSheet} onFinish={finish}
             tips={!settings.tipsDone && c.entries.length > 0 && <Tips onRemind={() => setSheet({ type: 'reminder' })} onDone={() => set({ tipsDone: true })} />} />
-        : <Welcome again={past.length > 0} onRestore={restore} />)}
+        : past.length > 0 ? <Again /> : <Welcome onRestore={restore} />)}
       {tab === 'tansan' && <Caps c={c} today={today} caps={caps} />}
       {tab === 'history' && <History c={c} past={past} onOpen={setSheet} />}
       {tab === 'settings' && <Settings c={c} today={today} settings={settings} onOpen={setSheet} onBackUp={backUp} onRestore={restore} onStop={() => { change(shelve(state, 'stopped'), DONE.stopped); location.replace('#') }} />}
@@ -144,15 +144,25 @@ const FilePick = ({ className, onFile, children }) => (
   </label>
 )
 
-const Welcome = ({ again, onRestore }) => (
-  <main className={`simula ${again ? 'simula--ulit' : ''}`}>
-    <img src={again ? LOLA : HERO} alt={again ? APP.lolaAlt : APP.heroAlt} />
+const Welcome = ({ onRestore }) => (
+  <main className="simula">
+    <img className="simula__logo" src={LOGO} alt={APP.name} />
+    <img className="simula__pic" src={SIMULA} alt={APP.heroAlt} />
+    <h1 className="ip-title" tabIndex={-1}>{APP.title[0]} <span>{APP.title[1]}</span></h1>
+    <p><b>{APP.pitch[0]}</b> {APP.pitch[1]}</p>
+    <a className="ip-btn ip-btn--lila" href="#pick"><Icon name="play" />{APP.start}<Icon name="arrow" /></a>
+    <FilePick className="ip-btn simula__balik" onFile={onRestore}><Icon name="cloud" />{APP.restore}</FilePick>
+    <img className="simula__tubo" src={TUBO} alt="" />
+  </main>
+)
+
+const Again = () => (
+  <main className="isapa">
+    <img src={LOLA} alt={APP.lolaAlt} />
     <div>
-      <h1 className="ip-title ip-title--xl" tabIndex={-1}>{again ? APP.again : APP.name}</h1>
-      <p>{again ? APP.againLine : APP.pitch}</p>
-      <a className="ip-btn ip-btn--wide" href="#pick">{again ? APP.againStart : APP.start}</a>
-      {!again && <FilePick className="ip-btn ip-btn--quiet" onFile={onRestore}>{APP.restore}</FilePick>}
-      {!again && <p className="ip-note">{APP.honest}</p>}
+      <h1 className="ip-title ip-title--xl" tabIndex={-1}>{APP.again}</h1>
+      <p>{APP.againLine}</p>
+      <a className="ip-btn ip-btn--wide" href="#pick">{APP.againStart}</a>
     </div>
   </main>
 )

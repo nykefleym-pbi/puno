@@ -33,10 +33,10 @@ export function Field({ label, hint, error, peso, children, ...input }) {
   )
 }
 
-// Quick amounts, as a row of coins.
+// Quick amounts, as a row of coins. The chosen one keeps turning.
 export const Coins = ({ label, options, value, onPick }) => (
   <div className="coins" role="group" aria-label={label}>
-    {options.map(([v, text]) => <button key={v} type="button" className="coin-pick" aria-pressed={v === value} onClick={() => onPick(v)}>{text}</button>)}
+    {options.map(([v, text]) => <button key={v} type="button" className="coin-pick" aria-pressed={v === value} onClick={() => onPick(v)}><b>{text}</b></button>)}
   </div>
 )
 
