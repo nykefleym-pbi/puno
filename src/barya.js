@@ -39,7 +39,13 @@ function group(heap, sum) {
 }
 const swap = (heap) => { for (const to of UP) { const from = group(heap, to); if (from) return { to, from } } }
 
-// Newest on top. What is taken out comes off the top, and change goes back on it.
+// Taking out: the pieces that fit, the biggest first, and only then is one broken and its change put back.
+const take = (heap, owed) => {
+  const out = heap.toSorted((a, b) => b.cents - a.cents).filter((p) => p.cents <= owed && (owed -= p.cents, true))
+  if (owed > 0) out.push(...heap.filter((p) => !out.includes(p)).sort((a, b) => a.cents - b.cents).slice(0, 1))
+  return out
+}
+
 // Each piece: what it is worth, `at`, its place in the heap, and `from`, the small ones it was changed for.
 export function barya(c) {
   let heap = []
@@ -48,8 +54,12 @@ export function barya(c) {
     let owed = -Math.round(signed(e) * 100), k = 0
     const free = () => { let i = 0; while (heap.some((p) => p.at === i)) i++; return i }
     const put = (cents, at, from) => heap.push({ id: `${e.id}.${k++}`, v: cents / 100, cents, at, from })
-    while (owed > 0 && heap.length) owed -= heap.pop().cents
-    if (owed < 0) for (const v of handful(-owed, e.id)) put(v, free())
+    if (owed > 0) {
+      const out = take(heap, owed)
+      heap = heap.filter((p) => !out.includes(p))
+      for (const p of out) owed -= p.cents
+    }
+    if (owed < 0) for (const v of e.type === 'out' ? fewest(-owed) : handful(-owed, e.id)) put(v, free())
     while (heap.length > BUNTON) {
       const found = swap(heap)
       if (!found) break

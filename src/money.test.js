@@ -159,6 +159,17 @@ test('when small coins pile up they are changed for a bill worth the same', () =
   expect(bill.from.reduce((a, p) => a + p.v, 0)).toBe(bill.v)
 })
 
+test('what is taken out is taken from the coins that fit, before a bill is broken', () => {
+  const heap = (...moves) => barya(moves.reduce((c, [type, amount]) => addMoney(c, type, amount, '2027-01-02'), weekly20()))
+  const worth = (list) => list.map((p) => p.v).sort((a, b) => b - a)
+  const had = heap(['extra', 50], ['extra', 20], ['extra', 7])
+  const bills = had.filter((p) => p.v >= 20)
+  const now = heap(['extra', 50], ['extra', 20], ['extra', 7], ['out', 7])
+  for (const p of bills) expect(now.some((q) => q.id === p.id)).toBe(true)
+  expect(worth(heap(['extra', 1000], ['out', 1000]))).toEqual([])
+  expect(worth(heap(['extra', 1], ['out', 0.5]))).toEqual([0.5])
+})
+
 test('a full jar stays full after the money is spent', () => {
   const c = fillTo(make('same', 'monthly', 1000), 12)
   expect(isFull(c)).toBe(true)
