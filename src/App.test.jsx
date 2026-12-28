@@ -531,6 +531,7 @@ test('shaking the phone shakes the alkansya, and it says how full it is', async 
   await tap('I-save')
   expect(screen.getByText('₱5,000 na! Angas mo naman!')).toBeTruthy()
   expect(await screen.findByText('25% complete! Tuloy ang laban!', {}, { timeout: 5000 })).toBeTruthy()
+  await tap('Mamaya na') // the pop-up about the home screen
   vi.setSystemTime(new Date('2027-01-02T08:01:00'))
   await shake()
   expect(screen.getByText('Maingay na. Huwag iparinig sa mga utol.')).toBeTruthy()
