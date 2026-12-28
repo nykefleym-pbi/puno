@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { fill, filled, missed, streak, toISO, total } from './money.js'
 import { APP, BADGES, COMMON, DONE, HOME, KINDS, LIST, MOVE, REMIND, SETTINGS, TABS, TANSAN, TIPS, WARN, dropped } from './words.js'
 import { brief, month } from './format.js'
-import { LOGO, LOLA, SIMULA, TUBO, tansanPic } from './art.js'
+import { BRASO, DALIRI, LOGO, LOLA, SIMULA, TUBO, tansanPic } from './art.js'
 import { download, forget, load, parse, resume, save, shelve, start } from './store.js'
 import { freshTansan, nextTansan, tansan } from './tansan.js'
 import { Alert, Button, Icon, Note } from './ui.jsx'
@@ -147,7 +147,15 @@ const FilePick = ({ className, onFile, children }) => (
 const Welcome = ({ onRestore }) => (
   <main className="simula">
     <img className="simula__logo" src={LOGO} alt={APP.name} />
-    <img className="simula__pic" src={SIMULA} alt={APP.heroAlt} />
+    <div className="simula__pic" role="img" aria-label={APP.heroAlt}>
+      {/* she, the fingers behind the coin, the coin, then her hand: the last three move as one arm */}
+      <div className="eksena">
+        <img src={SIMULA} alt="" />
+        <img className="braso" src={DALIRI} alt="" />
+        <i className="butas"><i className="braso"><i className="kusing" /></i></i>
+        <img className="braso" src={BRASO} alt="" />
+      </div>
+    </div>
     <h1 className="ip-title" tabIndex={-1}>{APP.title[0]} <span>{APP.title[1]}</span></h1>
     <p><b>{APP.pitch[0]}</b> {APP.pitch[1]}</p>
     <a className="ip-btn ip-btn--lila" href="#pick"><Icon name="play" />{APP.start}<Icon name="arrow" /></a>
