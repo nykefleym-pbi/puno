@@ -178,7 +178,7 @@ function palabas(el, { c, k, level, early, onOpen, onEnd }) {
   for (const [t, hard] of [...hits, [B, 2]]) at(t, () => navigator.vibrate?.(Math.round(18 * hard)))
 
   // ---------- open: a flash, money everywhere, some of it right at you
-  track(p('sabi'), [[LAYO, { opacity: 0 }], [LAYO + 500, { opacity: 1 }], [B, { opacity: 1 }], [B + 200, { opacity: 0 }]])
+  track(p('sabi'), [[LAYO + 650, { opacity: 0 }], [LAYO + 900, { opacity: 1 }], [B, { opacity: 1 }], [B + 200, { opacity: 0 }]])
   track(p('kislap'), [[B, { opacity: 0, transform: 'scale(.2)' }], [B + 90, { opacity: 1, transform: 'scale(1)' }, 'ease-out'], [B + 700, { opacity: 0, transform: 'scale(1.8)' }]])
   const throwTo = (x, vx, vy, g, long, big, turn, last) => { // thrown up, and down again by its own weight
     const n = 9, keys = Array.from({ length: n + 1 }, (_, i) => { const s = i / n; return [B + s * long, { opacity: 1, transform: `translate(${u(vx * s)}, ${u(vy * s + g * s * s)}) rotate(${turn * s}deg) scale(${.5 + (big - .5) * Math.min(1, s * 1.6)})` }] })
