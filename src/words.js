@@ -58,13 +58,13 @@ export const HOME = {
   today: 'ngayon', on: (d) => day(d), bill: 'basta may dumaan',
   finishWith: (a) => `Tapusin na sa ${peso(a)}`,
   allIn: 'Kumpleto na ang hulog', allInLine: 'May nasungkit lang, kaya hindi pa puno. Dagdagan, o tapusin na rito.',
-  pick: 'Pumili ng numero', pickLine: 'Ihulog ang ganoong piso, tapos i-tap ito.', picked: (list) => `Naihulog ngayon: ${list}`, pickedLine: 'Puwede pang humirit ng isa.',
+  pick: 'Pumili ng numero', pickLine: 'Ihulog ang ganoong piso, tapos i‑tap ito.', picked: (list) => `Naihulog ngayon: ${list}`, pickedLine: 'Puwede pang humirit ng isa.',
   missed: (n, a) => `${n} hulog ang naiwan: ${peso(a)}`, missedLine: 'Walang tubo. Ihulog kung kailan kaya.', dropOld: (c, x) => `Ihulog ang ${unitOf(c)} ${x.n}, ${peso(x.amount)}`,
   drops: 'Mga hulog mo', count: (done, all) => `${done} sa ${all} hulog`, each: (a) => `${peso(a)} bawat isa`, board: '₱1 hanggang ₱100',
-  hint: 'I-tap kapag naihulog na. I-tap ulit kung may babaguhin.',
+  hint: 'I‑tap kapag naihulog na. I‑tap ulit kung may babaguhin.',
   back: 'Mga naunang hulog', forward: 'Mga susunod na hulog', page: (unit, a, b) => `${unit} ${a} hanggang ${b}`,
   cell: (what, done, due) => `${what}, ${done ? 'naihulog na' : `hindi pa${due ? `, ${day(due)}` : ''}`}`,
-  more: 'Dagdag o sungkit', streak: (n) => `${n} sunod na!`, rest: (n, d) => `${n} sunod na! Kita-kits ulit sa ${day(d)}.`,
+  more: 'Dagdag o sungkit', streak: (n) => `${n} sunod na!`, rest: (n, d) => `${n} sunod na! Kita‑kits ulit sa ${day(d)}.`,
 }
 // What the alkansya sounds like when you shake it, from empty to nearly full.
 const SHAKE = [[0, 'Kalog-kalog… wala pang tunog.'], [1e-9, 'Klang! May laman na.'], [10, 'Klang-klang! Kumakalansing na.'], [25, 'Maingay na. Huwag iparinig sa mga utol.'],
@@ -130,7 +130,7 @@ export const REMIND = {
 export const TIPS = {
   title: 'Para hindi makalimutan', both: 'Magpalagay ng paalala, at itabi si Puno sa home screen.', how: 'Nasa Settings kung paano.', remindOnly: 'Magpalagay ng paalala para sa susunod na hulog.',
   remind: 'Maglagay ng paalala', add: 'Ilagay sa home screen', hide: 'Itago ito',
-  iphone: 'Sa Safari, i-tap ang Share, tapos Add to Home Screen.', android: 'Sa menu ng browser, i-tap ang Add to home screen o Install app.', addRow: 'Bubukas na parang app, kahit walang signal',
+  iphone: 'Sa Safari, i‑tap ang Share, tapos Add to Home Screen.', android: 'Sa menu ng browser, i‑tap ang Add to home screen o Install app.', addRow: 'Bubukas na parang app, kahit walang signal',
 }
 
 // ---------- listahan, settings, warnings ----------
@@ -142,7 +142,7 @@ export const LIST = {
 export const SETTINGS = {
   title: 'Settings', stop: 'Ipahinga ang challenge', stopSub: 'Naka-save ang total at listahan', delete: 'Burahin ang challenge',
   record: 'Ang record mo', backup: 'Mag-backup', backupSub: 'Wala pang backup. I-save bilang file.', lastBackup: (d) => `Huling backup: ${fullDay(d)}`, restore: 'Ibalik ang backup', restoreSub: 'Magbukas ng backup file',
-  note: 'Tagabilang lang si Puno. Nasa ’yo ang pera, at hindi lumalabas sa phone na ito ang record mo. Kapag na-clear ang browser o nawala ang phone, mawawala ang record kung walang backup.',
+  note: 'Tagabilang lang si Puno. Nasa ’yo ang pera, at hindi lumalabas sa phone na ito ang record mo. Kapag na‑clear ang browser o nawala ang phone, mawawala ang record kung walang backup.',
 }
 export const DONE = { finished: 'Tapos na ang challenge!', stopped: 'Nakapahinga na ang alkansya.', resumed: 'Balik-hulog na!', restored: 'Naibalik na ang backup.' }
 export const WARN = {

@@ -27,8 +27,11 @@ export function Alkansya({ kind, waiting, coin = 0, opened, className = '', chil
   )
 }
 
-// Long amounts get smaller type, so they stay on one line.
-export const Amount = ({ n, className = '' }) => { const text = peso(n); return <span className={`halaga ${className}`} style={{ '--n': text.length }}>{text}</span> }
+// Long amounts get smaller type, so they stay on one line: --n is how wide the amount is, in letter heights.
+export const Amount = ({ n, className = '' }) => {
+  const text = peso(n), digits = text.replace(/\D/g, '').length
+  return <span className={`halaga ${className}`} style={{ '--n': .67 + digits * .6 + (text.length - 1 - digits) * .23 }}>{text}</span>
+}
 
 // What to aim for: the next badge and how little is left.
 export const Next = ({ t }) => (

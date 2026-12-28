@@ -37,7 +37,7 @@ h1:focus { outline: none; }
 .ip-title--xl { font-size: 4.25rem; line-height: .95; }
 .ip-title2 { font: 700 1.125rem/1.35 var(--text); }
 .pangalan { font: 400 1.75rem/1.08 var(--display); letter-spacing: -.02em; overflow-wrap: anywhere; }
-.halaga { display: block; font: 400 1rem/.92 var(--display); letter-spacing: -.03em; white-space: nowrap; font-size: min(5rem, calc((var(--wide) - 54px) / (var(--n) * .54))); }
+.halaga { display: block; font: 400 1rem/.92 var(--display); letter-spacing: -.03em; white-space: nowrap; font-size: min(5rem, calc((var(--wide) - 54px) / var(--n))); }
 .ip-label { display: block; padding: 0; font: 700 1.0625rem/1.35 var(--text); }
 .ip-note { font-size: .9375rem; color: var(--ink-soft); }
 small { font-size: .9375rem; }
@@ -249,7 +249,7 @@ input[type=date], input[type=time] { appearance: none; -webkit-appearance: none;
 .facts dd { font-weight: 700; text-align: right; text-wrap: balance; }
 .bayad { position: sticky; bottom: 0; z-index: 4; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 10px 16px calc(12px + env(safe-area-inset-bottom)); background: var(--body); color: var(--krema); }
 .bayad p { min-width: 0; line-height: 1.1; }
-.bayad .halaga { font-size: min(2.25rem, calc((var(--wide) - 196px) / (var(--n) * .53))); margin-bottom: 3px; }
+.bayad .halaga { font-size: min(2.25rem, calc((var(--wide) - 196px) / var(--n))); margin-bottom: 3px; }
 .bayad .ip-btn { flex: none; margin-left: auto; color: var(--ink); background: var(--dilaw); box-shadow: 0 4px 0 #c27a06; border-radius: 16px; }
 .bayad .ip-btn:active { transform: translateY(3px); box-shadow: 0 1px 0 #c27a06; }
 .bayad .ip-btn:disabled { background: rgba(255, 246, 230, .25); color: var(--krema); box-shadow: none; transform: none; }
@@ -327,9 +327,9 @@ dialog::backdrop { background: rgba(29, 25, 27, .66); }
   .bahay:not(.puno) .itaas .kalog { display: none; }
   .paa .kalog { display: block; margin-bottom: 8px; }
   .bahay .pangalan { font-size: 1.625rem; }
-  .bahay .halaga { font-size: min(3.75rem, calc((var(--wide) - 196px) / (var(--n) * .53))); }
+  .bahay .halaga { font-size: min(3.75rem, calc((var(--wide) - 196px) / var(--n))); }
   .bahay .laman .halaga { grid-area: 1 / 1 / 4 / 2; margin: 0; }
-  .puno .laman .halaga { font-size: min(4.25rem, calc((var(--wide) - 54px) / (var(--n) * .54))); }
+  .puno .laman .halaga { font-size: min(4.25rem, calc((var(--wide) - 54px) / var(--n))); }
   .bahay .laman > :not(.halaga) { grid-area: 1 / 2; margin: 0; padding: 0; text-align: right; font-size: 1rem; line-height: 1.2; }
   .bahay .laman > .target { grid-row: 2; }
   .bahay .laman > .ip-btn { grid-row: 3; justify-self: end; }

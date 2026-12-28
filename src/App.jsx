@@ -186,7 +186,7 @@ function Caps({ c, today, caps }) {
       <h1 className="ip-title" tabIndex={-1}>{TANSAN.title}</h1>
       <p>{TANSAN.line}</p>
       {(next || row > 1) && <section className={`banda hugis kulay--${c.kind}`}>
-        {row > 1 && <div><span className="halaga" style={{ '--n': 9 }}>{TANSAN.row(row)}</span><p>{TANSAN.rowLine}</p></div>}
+        {row > 1 && <div><span className="halaga" style={{ '--n': 4.9 }}>{TANSAN.row(row)}</span><p>{TANSAN.rowLine}</p></div>}
         {next && <Next t={next} />}
       </section>}
       <section>
