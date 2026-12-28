@@ -1,271 +1,368 @@
-/* Puno looks like the things people really save in: a can with a printed wrapper, bamboo, a wooden box, a biscuit tin,
-   masking tape with a name in marker, yellow pad paper and a dark wooden table. Text sizes are in rem so they follow the phone's own text size. */
+/* Puno: every alkansya floods the screen with its own color, on warm off-white paper.
+   Yellow only ever means money: coins and the button that drops them. Everything else is ink, paper or the alkansya.
+   Texture sits in the shading alone, over flat color with hard edges. Text sizes are in rem so they follow the phone's own text size. */
 :root {
-  --shelf: linear-gradient(#a8683c 0 3px, #7d4524 3px 11px, #3f1f0f 11px 13px, transparent 13px) 0 100% / 100% 13px no-repeat;
-  --paper: #fde8cf; --card: #fff6e6; --sand: #f3d9b8; --stone: #8a7263;
-  --ink: #221d1f; --ink-soft: #55443d; --marker: #173a8a;
-  --gold: #fbbd16; --gold-light: #ffdc55; --gold-deep: #ee8a12; --gold-dark: #b9560f;
-  --red: #c52f15; --red-deep: #9d2116; --red-tint: #fcd5c2; --green: #1f6037;
-  --pad: #ffeaa0; --tape: #f1dcae; --tin: #dfe3ea; --wood: #7d4524; --cream: #ffeeda;
-  --display: "Paytone One", "Reddit Sans", system-ui, sans-serif; --text: "Reddit Sans", system-ui, sans-serif; --hand: "Permanent Marker", "Reddit Sans", cursive;
+  --papel: #feecd6; --papel-dim: #f3dabd; --krema: #fff6e6; --ink: #1d191b; --ink-soft: #5b4d4d; --linya: rgba(29, 25, 27, .18);
+  --dilaw: #ffc21c; --pula: #b1230d;
+  --display: "Bitter", Georgia, serif; --text: "Alegreya Sans", system-ui, sans-serif;
+  --bilog: 14px;
+  --wide: min(100vw, 480px); --dock: calc(130px + env(safe-area-inset-bottom)); --taas: calc(408px + var(--wide) * .27 + env(safe-area-inset-top) + env(safe-area-inset-bottom));
 }
-@font-face { font-family: "Paytone One"; font-display: swap; src: url("fonts/PaytoneOne.woff2") format("woff2"); }
-@font-face { font-family: "Permanent Marker"; font-display: swap; src: url("fonts/PermanentMarker.woff2") format("woff2"); }
-@font-face { font-family: "Reddit Sans"; font-weight: 400; font-display: swap; src: url("fonts/RedditSans-Regular.woff2") format("woff2"); }
-@font-face { font-family: "Reddit Sans"; font-weight: 600; font-display: swap; src: url("fonts/RedditSans-SemiBold.woff2") format("woff2"); }
-@font-face { font-family: "Reddit Sans"; font-weight: 700; font-display: swap; src: url("fonts/RedditSans-Bold.woff2") format("woff2"); }
+.kulay--same { --body: #c92f13; --lit: #ee5429; --deep: #8f1c0c; }
+.kulay--growing { --body: #2d7327; --lit: #64a031; --deep: #154f2c; }
+.kulay--board { --body: #0c6c6d; --lit: #2b938b; --deep: #063f4e; }
+.kulay--bill { --body: #2453c2; --lit: #5087e8; --deep: #142c78; }
+@font-face { font-family: "Bitter"; font-display: swap; src: url("fonts/Bitter.woff2") format("woff2"); }
+@font-face { font-family: "Alegreya Sans"; font-weight: 400 500; font-display: swap; src: url("fonts/AlegreyaSans.woff2") format("woff2"); }
+@font-face { font-family: "Alegreya Sans"; font-weight: 700; font-display: swap; src: url("fonts/AlegreyaSans-Bold.woff2") format("woff2"); }
 
 /* ---------- page ---------- */
 *, *::before, *::after { box-sizing: border-box; }
-html { background: var(--paper); }
-body { margin: 0; font: 400 1.0625rem/1.4375rem var(--text); color: var(--ink); background: var(--paper) url("pics/paper.webp") 0 0 / 320px; -webkit-text-size-adjust: 100%; }
+html { background: var(--papel); }
+body { margin: 0; font: 400 1.0625rem/1.4 var(--text); color: var(--ink); -webkit-text-size-adjust: 100%; }
 #root { min-height: 100dvh; max-width: 480px; margin: 0 auto; overflow-x: clip; }
-p { margin: 0; }
-.screen { display: flex; flex-direction: column; gap: 20px; padding: calc(16px + env(safe-area-inset-top)) 16px 200px; }
-.screen--alone { padding-bottom: calc(32px + env(safe-area-inset-bottom)); }
-.screen > .ip-top { margin: -8px -8px -12px; }
-.top-notes:not(:empty) { padding: 20px 16px 0; display: grid; gap: 16px; }
-.ip-stack { display: flex; flex-direction: column; gap: 12px; }
-.ip-stack.tight { gap: 8px; }
-.ip-stack.form { gap: 26px; }
-.ip-split { display: flex; justify-content: space-between; align-items: baseline; gap: 2px 12px; flex-wrap: wrap; }
+p, h1, h2, ul, dl, dd { margin: 0; padding: 0; }
+ul { list-style: none; }
+button { touch-action: manipulation; }
+img { display: block; }
 .ip-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-.ip-ic { width: 24px; height: 24px; flex: none; display: block; fill: currentColor; }
-:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+.ip-ic { width: 20px; height: 20px; flex: none; display: block; fill: currentColor; }
+:focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }
 h1:focus { outline: none; }
+.top-notes:not(:empty) { padding: 16px; display: grid; gap: 12px; }
+.top-notes .note { margin: 0; }
 
-/* ---------- type ---------- */
-.ip-title { font: 400 1.875rem/2.1875rem var(--display); margin: 0; text-wrap: balance; }
-.ip-title--xl { font-size: 2.75rem; line-height: 2.875rem; color: var(--red); }
-.ip-title2 { font: 400 1.25rem/1.5625rem var(--display); margin: 0; }
-.ip-label { font: 400 1.0625rem/1.375rem var(--display); margin: 0; }
-.ip-note { font-size: .8125rem; line-height: 1.125rem; color: var(--ink-soft); }
-.ip-of { color: var(--ink-soft); font-size: .9375rem; line-height: 1.25rem; }
-.ip-amt { font-family: var(--display); white-space: nowrap; }
-.ip-amt--xl { font-size: 3.125rem; line-height: 3.25rem; }
-.ip-amt--lg { font-size: 2.25rem; line-height: 2.625rem; }
-.ip-amt--row { font: 700 1.0625rem/1.375rem var(--text); font-variant-numeric: tabular-nums; }
-.ip-amt--in { color: var(--green); }
-.ip-amt--out { color: var(--red); }
-.kalog { font: 400 1.0625rem/1.4375rem var(--hand); color: var(--marker); text-wrap: balance; }
-.printed { font: 400 1.0625rem/1.25rem var(--display); letter-spacing: .03em; text-align: center; }
-.printed b { font-weight: 400; color: var(--red); }
+/* ---------- type: a heavy slab for money, titles and names, like the lettering on a karatula, and a plain hand for the rest ---------- */
+.ip-title { font: 400 2.375rem/1.06 var(--display); letter-spacing: -.025em; text-wrap: balance; overflow-wrap: anywhere; }
+.ip-title--xl { font-size: 4.25rem; line-height: .95; }
+.ip-title2 { font: 700 1.125rem/1.35 var(--text); }
+.pangalan { font: 400 1.75rem/1.08 var(--display); letter-spacing: -.02em; overflow-wrap: anywhere; }
+.halaga { display: block; font: 400 1rem/.92 var(--display); letter-spacing: -.03em; white-space: nowrap; font-size: min(5rem, calc((var(--wide) - 54px) / var(--n))); }
+.ip-label { display: block; padding: 0; font: 700 1.0625rem/1.35 var(--text); }
+.ip-note { font-size: .9375rem; color: var(--ink-soft); }
+small { font-size: .9375rem; }
 
-/* ---------- buttons: a thick gold piece that goes down when pressed ---------- */
-.ip-btn { appearance: none; border: 0; cursor: pointer; min-height: 56px; padding: 12px 24px 16px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; text-align: center; text-decoration: none; font: 400 1.125rem/1.375rem var(--display); color: var(--ink); border-radius: 16px; touch-action: manipulation;
-  background: linear-gradient(112deg, var(--gold-light) 0, var(--gold) 34% calc(100% - 44px), #f7a713 calc(100% - 43px) 100%); box-shadow: inset 0 -5px 0 var(--gold-dark); }
-.ip-btn:active { box-shadow: inset 0 -1px 0 var(--gold-dark); padding-block: 15px 13px; }
-.ip-btn--second { background: #fffaf0; box-shadow: inset 0 0 0 2px var(--ink), inset 0 -5px 0 var(--ink); }
-.ip-btn--second:active { box-shadow: inset 0 0 0 2px var(--ink); }
-.ip-btn--quiet, .ip-btn--danger { background: none; box-shadow: none; color: var(--marker); padding: 12px; font: 700 1.0625rem/1.375rem var(--text); text-decoration: underline 2px; text-underline-offset: 5px; }
-.ip-btn--quiet:active, .ip-btn--danger:active { box-shadow: none; padding: 12px; background: rgba(34, 29, 31, .08); }
-.ip-btn--danger { color: var(--red-deep); }
+/* ---------- a flat colored surface, cut by one plane of light and one of shade ---------- */
+.hugis { position: relative; isolation: isolate; background: var(--body); color: var(--krema); }
+.hugis::before, .hugis::after { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none; background: var(--lit); -webkit-mask: url("pics/light-lit.webp") 100% 0 / 103.8% 100% no-repeat; mask: url("pics/light-lit.webp") 100% 0 / 103.8% 100% no-repeat; }
+.hugis::after { background: var(--deep); -webkit-mask-image: url("pics/light-deep.webp"); mask-image: url("pics/light-deep.webp"); }
+.hugis > * { position: relative; z-index: 2; }
+
+/* ---------- buttons ---------- */
+.ip-btn { appearance: none; border: 0; cursor: pointer; min-height: 56px; padding: 14px 20px; display: inline-flex; align-items: center; justify-content: center; text-align: center; text-decoration: none; font: 700 1.1875rem/1.2 var(--text); color: var(--krema); background: var(--ink); border-radius: var(--bilog); }
+.ip-btn:active { background: #4a4043; }
+.ip-btn--second { color: var(--ink); background: var(--papel-dim); }
+.ip-btn--second:active { background: #e5c6a2; }
+.ip-btn--quiet, .ip-btn--danger { background: none; color: inherit; padding: 12px 0; font-size: 1.0625rem; text-decoration: underline 2px; text-underline-offset: 4px; }
+.ip-btn--quiet:active, .ip-btn--danger:active { background: none; opacity: .6; }
+.ip-btn--danger { color: var(--pula); }
+.ip-btn--pill { min-height: 44px; padding: 8px 16px; font-size: 1.0625rem; background: none; color: inherit; border-radius: 99px; box-shadow: inset 0 0 0 2px rgba(255, 246, 230, .55); }
+.ip-btn--pill:active { background: rgba(255, 246, 230, .18); }
 .ip-btn--wide { width: 100%; }
-.ip-btn--small { min-height: 44px; padding: 8px 12px; font-size: .9375rem; line-height: 1.25rem; }
-.ip-btn--small:active { padding: 8px 12px; }
-.ip-btn--icon { min-height: 44px; width: 44px; padding: 0; }
-.ip-btn--icon:active { padding: 0; }
-.ip-btn:disabled { background: var(--sand); box-shadow: none; color: var(--ink-soft); cursor: not-allowed; }
+.ip-btn--small { min-height: 44px; padding-block: 8px; }
+.ip-btn--icon { width: 44px; min-height: 44px; padding: 0; }
+.ip-btn:disabled { background: var(--papel-dim); color: var(--ink-soft); cursor: not-allowed; }
+.ip-btn--quiet:disabled { background: none; color: inherit; opacity: .3; }
 
-/* ---------- fields: a line to write on ---------- */
-.ip-field { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
-.ip-field__box { display: flex; align-items: center; gap: 6px; min-height: 52px; padding: 0 12px; background: rgba(255, 255, 255, .62); border-radius: 10px 10px 0 0; box-shadow: inset 0 -3px 0 var(--ink); }
-.ip-field__box:focus-within { outline: 3px solid var(--marker); outline-offset: 0; box-shadow: inset 0 -3px 0 var(--marker); }
-.ip-field input { flex: 1; min-width: 0; width: 100%; min-height: 52px; border: 0; background: none; outline: none; padding: 0; font: 600 1.0625rem/1.375rem var(--text); color: var(--ink); caret-color: var(--marker); }
-.ip-field input::placeholder { color: var(--ink-soft); opacity: .75; }
-.ip-field--marker input { font: 400 1.25rem/1.5rem var(--hand); }
-.ip-field--amount .ip-field__box { min-height: 68px; }
-.ip-field--amount .ip-peso, .ip-field--amount input { font: 400 2.125rem/2.5625rem var(--display); }
-.ip-field.is-error .ip-field__box { box-shadow: inset 0 -3px 0 var(--red); }
-.ip-field__msg { display: flex; gap: 6px; align-items: flex-start; font-size: .875rem; line-height: 1.1875rem; color: var(--ink-soft); }
-.ip-field.is-error .ip-field__msg { color: var(--red-deep); font-weight: 600; }
-.ip-field__msg .ip-ic { width: 16px; height: 16px; margin-top: 2px; }
-input[type=date], input[type=time] { appearance: none; -webkit-appearance: none; }
+/* ---------- the alkansya ---------- */
+.alk { transform-origin: 50% 100%; }
+.alk--same { --x: 67.2%; --y: 38.1%; --lap: 15.9%; }
+.alk--growing { --x: 67.2%; --y: 39%; --lap: 13.3%; }
+.alk--board { --x: 63.6%; --y: 37.3%; --lap: 9.7%; }
+.alk--bill { --x: 67.2%; --y: 36.4%; --lap: 13.8%; }
+.alk__top { position: relative; z-index: 3; pointer-events: none; }
+.alk__top > img { width: 100%; }
+.alk__body { margin: calc(-1 * var(--lap)) 0 0 3.59%; padding-top: var(--lap); }
+/* The hand is only there when a drop is due. The coin goes in at the dark line, and is cut off by it. */
+.alk__slot { position: absolute; inset: 0; clip-path: inset(-800px -60px calc(100% - var(--y)) -60px); }
+.kamay { position: absolute; width: 58%; left: calc(var(--x) - 16.24%); bottom: calc(100% - var(--y) + 5%); transform-origin: 28% 98%; }
+.is-in { position: absolute; width: 16.7%; left: calc(var(--x) - 8.35%); bottom: calc(100% - var(--y) + 1.6%); transform: translateY(125%); }
+.is-in--piso { aspect-ratio: 1; background: url("pics/hulog.webp") 100% 0 / 1200% 100%; } /* twelve turns of the same coin, side by side */
 
-/* quick amounts are coins: tin ones to pick from, gold for the picked one */
-.coins { display: flex; flex-wrap: wrap; gap: 10px; padding-top: 4px; }
-.coin-pick { appearance: none; border: 0; cursor: pointer; width: 60px; height: 60px; padding: 0; border-radius: 50%; font: 400 1rem/1 var(--display); color: var(--ink); touch-action: manipulation;
-  background: linear-gradient(135deg, #fff 0, var(--tin) 49.5%, #b9c1d1 50.5% 100%); box-shadow: inset 0 0 0 4px #c9d0dd, inset 0 0 0 5.5px #98a1b8; }
-.coin-pick[aria-pressed=true] { background: linear-gradient(135deg, var(--gold-light) 0, var(--gold) 49.5%, #f5a016 50.5% 100%); box-shadow: inset 0 0 0 4px var(--gold), inset 0 0 0 5.5px var(--gold-dark), 0 0 0 3px var(--ink); }
+.bahay { min-height: calc(100svh + 116px); display: flex; flex-direction: column; padding-bottom: var(--dock); }
+.itaas { flex: 1 0 auto; padding: calc(20px + env(safe-area-inset-top)) 16px 6px; }
+.itaas > p { max-width: calc(var(--wide) * .5); margin-top: 5px; line-height: 1.3; text-wrap: balance; color: var(--ink-soft); }
+.itaas > .pangalan { max-width: 58%; }
+.laman { display: grid; grid-template-columns: 1fr auto; column-gap: 12px; padding: 0 13px 12px 12px; }
+.laman .halaga { grid-area: 1 / 1 / 2 / 3; margin-bottom: 8px; }
+.laman > p { grid-area: 2 / 1; padding-left: 2px; font-weight: 700; font-size: min(1.1875rem, calc(var(--wide) * .042)); line-height: 1.25; }
+.laman .target { grid-area: 3 / 1; font-weight: 500; }
+.laman .ip-btn { grid-area: 2 / 2 / 4 / 3; align-self: center; padding-inline: 13px; font-size: .9375rem; white-space: nowrap; }
+.sabi { padding: 2px 13px 14px; }
+.sabi h2 { text-wrap: balance; font-size: 1.3125rem; line-height: 1.2; }
+.sabi .ip-btn { margin-top: 14px; }
+.paa { min-height: 116px; padding: 6px 13px 16px; }
+.paa p + p { margin-top: 2px; }
+.paa .kalog { display: none; }
+.puno .paa { padding-top: 0; }
 
-.ip-seg { border: 0; margin: 0; padding: 4px; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(max-content, 1fr); background: rgba(138, 86, 40, .22); border-radius: 14px; }
-.ip-seg label { position: relative; min-height: 46px; display: grid; place-items: center; padding: 0 8px; white-space: nowrap; font: 600 .9375rem/1.25rem var(--text); border-radius: 11px; cursor: pointer; }
-.ip-seg input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
-.ip-seg label:has(input:checked) { background: var(--ink); color: var(--cream); font-weight: 700; }
-.ip-seg label:has(input:focus-visible) { outline: 3px solid var(--ink); outline-offset: 2px; }
+/* Money piles up from the bottom. Every coin gets the same light, so a dropped one looks dropped anywhere in the pile. */
+/* It shrinks to stay above the thumb, down to coins that are still easy to tap. */
+.tumpok { position: relative; margin: 0 auto 10px; width: min(100% - 22px, max(var(--min, 41px) * var(--across), (100svh - var(--taas) - var(--pager, 0px) - var(--note, 0px)) * var(--across) / var(--high))); }
+.tumpok li { position: absolute; width: var(--w); aspect-ratio: 1; }
+.tumpok button, .tumpok span, .tabla button { appearance: none; position: relative; border: 0; padding: 0; width: 100%; height: 100%; display: grid; place-items: center; cursor: pointer; font: 700 calc(6.9rem / var(--across)) / 1 var(--text); color: var(--krema); background: none; }
+.tumpok b, .tabla b { position: relative; }
+.tumpok button::before, .tumpok span::before, .tabla button::before { content: ""; position: absolute; inset: 3px; border-radius: 50%; background: color-mix(in srgb, var(--deep) 72%, transparent); box-shadow: inset 0 3px 3px -1px rgba(20, 4, 2, .42), 0 1px 0 rgba(255, 240, 214, .2); }
+/* A saved coin lies on the ones below it: a real edge, its own tilt, and a shadow. */
+.tumpok .is-done::before, .tabla .is-done::before { inset: -9%; border-radius: 0; box-shadow: none; background: url("pics/barya-1.webp") 50% / 100% 100%; }
+:not(.tumpok--papel) > li:nth-child(4n + 2) > .is-done::before { background-image: url("pics/barya-2.webp"); }
+:not(.tumpok--papel) > li:nth-child(4n + 3) > .is-done::before { background-image: url("pics/barya-3.webp"); }
+:not(.tumpok--papel) > li:nth-child(4n) > .is-done::before { background-image: url("pics/barya-4.webp"); }
+.is-done b { color: #4d2a00; text-shadow: 0 1px 0 rgba(255, 244, 196, .75); }
+.is-today b { color: var(--ink); }
+.tumpok .is-today::before { background: var(--krema); }
+.tumpok .is-missed::before { background: var(--deep); border: 2.5px dashed var(--krema); }
+.tumpok button:active::before, .tabla button:active::before { background: var(--krema); }
+.tumpok button:active b, .tabla button:active b { color: var(--ink); }
+.tumpok--papel button::before, .tumpok--papel span::before { inset: 13% 2px; border-radius: 2px; }
+.tumpok--papel .is-done::before { inset: -8%; background-image: url("pics/lilibuhin-1.webp"); }
+.tumpok--papel li:nth-child(3n + 2) > .is-done::before { background-image: url("pics/lilibuhin-2.webp"); }
+.tumpok--papel li:nth-child(3n) > .is-done::before { background-image: url("pics/lilibuhin-3.webp"); }
+.tumpok--papel .is-done b { color: #fff6e6; text-shadow: none; }
+.tumpok li:has(.is-fresh) { z-index: 1; }
+.tumpok button:focus-visible, .tabla button:focus-visible { z-index: 3; outline-offset: -2px; }
+.tabla { --across: 7; display: grid; grid-template-columns: repeat(7, 1fr); margin: 0 11px 10px; }
+.tabla li { aspect-ratio: 1; }
+.tabla button::before { border-radius: 3px; }
+.pager ~ .tumpok { --pager: 56px; }
+.note ~ .mga-hulog { --note: 122px; --min: 38px; }
+.note:has(.ip-btn--wide) ~ .mga-hulog { --note: 164px; }
+.note--tips ~ .mga-hulog { --note: 148px; --min: 36px; }
+.pager { position: relative; z-index: 2; display: grid; grid-template-columns: 44px 1fr 44px; align-items: center; margin: -8px 6px 0; text-align: center; font-weight: 700; }
 
-.ip-freq { border: 0; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-.ip-freq legend { padding: 0 0 10px; }
-.ip-freq__opt { position: relative; display: flex; flex-direction: column; min-height: 148px; padding: 8px 12px 12px; background: rgba(255, 255, 255, .62); box-shadow: inset 0 0 0 2px rgba(34, 29, 31, .18); border-radius: 12px; cursor: pointer; }
-.ip-freq__opt img { width: 78px; height: 78px; margin: 0 0 4px -6px; display: block; }
-.ip-freq__opt b { font: 400 1.0625rem/1.375rem var(--display); }
-.ip-freq__opt span { font-size: .8125rem; line-height: 1.0625rem; color: var(--ink-soft); }
-.ip-freq__opt input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
-.ip-freq__opt i { position: absolute; right: 10px; top: 10px; width: 26px; height: 26px; border-radius: 50%; box-shadow: inset 0 0 0 2px var(--stone); display: grid; place-items: center; color: transparent; }
-.ip-freq__opt i .ip-ic { width: 14px; height: 14px; }
-.ip-freq__opt:has(input:checked) { background: #ffe07a; box-shadow: inset 0 0 0 3px var(--ink); }
-.ip-freq__opt:has(input:checked) span { color: var(--ink); }
-.ip-freq__opt:has(input:checked) i { background: var(--ink); box-shadow: none; color: var(--gold-light); }
-.ip-freq__opt:has(input:focus-visible) { outline: 3px solid var(--ink); outline-offset: 3px; }
+/* ---------- tansan: the badges ---------- */
+.susunod { display: flex; align-items: center; gap: 12px; min-height: 64px; margin-top: 14px; padding: 8px 12px; color: inherit; text-decoration: none; line-height: 1.25; background: rgba(20, 4, 2, .2); border-radius: var(--bilog); }
+.susunod img { width: 56px; flex: none; }
+.susunod b { display: block; font-size: 1.1875rem; }
+.banda .susunod { margin-top: 0; }
+.banda .halaga ~ p { margin: 6px 0 16px; }
+.tansan { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px 12px; margin-top: 16px; text-align: center; line-height: 1.2; }
+.tansan img { width: min(100%, 104px); margin: 0 auto 8px; }
+.tansan b { display: block; }
+.tansan small { display: block; margin-top: 3px; color: var(--ink-soft); }
+.tipid { display: flex; flex-wrap: wrap; gap: 8px; padding-top: 8px; }
+.tipid button { appearance: none; border: 0; cursor: pointer; min-height: 48px; padding: 0 16px; font: 500 1.0625rem/1.2 var(--text); color: var(--ink); background: var(--papel-dim); border-radius: 99px; }
+.tipid button[aria-pressed=true] { background: var(--ink); color: var(--krema); }
 
-/* ---------- the alkansya: a top, a wrapper that grows with what is on it, and a base ---------- */
-.alk { margin: 0 -8px; transform-origin: 50% 100%; }
-.alk__top { position: relative; }
-.alk__top > img, .alk__base { display: block; width: 100%; }
-.alk__body { --edge: 2%; background: center top / 100% auto repeat-y; margin: -1px 0; padding: 0 calc(var(--edge) + 14px) 4px; display: flex; flex-direction: column; gap: 20px; }
-.alk--growing .alk__body, .alk--board .alk__body { --edge: 7%; padding-inline: calc(var(--edge) + 9px); }
-.alk--bill .alk__body { --edge: 8%; padding-inline: calc(var(--edge) + 9px); }
-.alk--board .alk__body { padding-top: 14px; padding-bottom: 16px; }
-.alk__body > .form { padding-bottom: 6px; }
+/* a slip of paper: something to know or decide */
+.note { margin: 0 13px 14px; padding: 13px 14px 6px; background: var(--krema); color: var(--ink); line-height: 1.3; border-radius: var(--bilog); }
+.note > b { display: block; font-size: 1.125rem; }
+.note__acts { display: flex; flex-wrap: wrap; column-gap: 16px; }
+.note__acts .ip-btn { font-size: .9375rem; }
+.note .ip-btn--wide { margin: 12px 0 8px; }
+.note--bad { background: #ffd2bd; padding-bottom: 13px; }
 
-/* money at the slot: it waits there, half in, until it is dropped */
-.alk__slot { position: absolute; width: 20%; aspect-ratio: 1; margin-left: -10%; clip-path: inset(-400px -40px 0); }
-.piso { display: block; width: 100%; }
-.papel { position: relative; display: block; width: 100%; }
-.papel img { display: block; width: 100%; }
-.papel b { position: absolute; left: 0; right: 6%; top: 15%; text-align: center; font: 400 1.125rem/1 var(--display); color: #fff3dc; transform: rotate(6deg); }
-.alk__slot > * { position: absolute; left: 0; bottom: 0; transform: translateY(24%); }
-.alk__slot > .papel { width: 92%; left: 4%; transform: translateY(42%); }
-.alk__slot > .is-in { transform: translateY(110%); }
-
-/* the name, on masking tape */
-.tape { align-self: center; max-width: 100%; margin: 0; padding: 7px 22px 8px; text-align: center; font: 400 1.5rem/1.75rem var(--hand); overflow-wrap: anywhere; color: var(--ink); transform: rotate(-2deg);
-  background: linear-gradient(100deg, #ddbf86 0, #f6e6bf 12% 55%, #ecd3a0 80%, #d6b57c 100%); clip-path: polygon(0 4%, 1.6% 18%, .3% 34%, 1.8% 52%, .2% 70%, 1.5% 86%, .4% 100%, 99.4% 97%, 98.2% 82%, 99.8% 64%, 98.4% 46%, 99.7% 28%, 98.3% 12%, 99.6% 0); }
-.alk--same .tape, .alk--bill .tape { margin-top: -4px; }
-.laman { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 6px; }
-.laman .kalog { margin-top: 4px; }
-.sabi { text-align: center; display: grid; gap: 6px; }
-
-/* how full: a roll of coins lying on its side */
-.rolyo { width: 100%; height: 24px; margin-top: 4px; padding: 3px; border-radius: 6px; box-shadow: inset 0 0 0 2px var(--ink); }
-.rolyo span { display: block; height: 100%; min-width: 8px; border-radius: 3px; background: linear-gradient(180deg, rgba(255, 255, 255, .55), rgba(255, 255, 255, 0) 45%, rgba(150, 60, 0, .35)), repeating-linear-gradient(90deg, var(--gold-light) 0 2px, var(--gold) 2px 6px, #c9700f 6px 8px); }
-
-/* the board: printed circles, shaded or crossed out by hand */
-.bilog { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; }
-.bilog li { display: grid; }
-.bilog button { appearance: none; position: relative; aspect-ratio: 1; min-width: 0; width: 100%; padding: 0; border: 0; cursor: pointer; display: grid; place-items: center; font: 700 .9375rem/1 var(--text); font-variant-numeric: tabular-nums; color: var(--ink); touch-action: manipulation; border-radius: 50%; background: rgba(255, 255, 255, .5); box-shadow: inset 0 0 0 2px var(--stone); }
-.bilog button::after { content: ""; position: absolute; inset: -3px; } /* a slightly bigger finger area */
-.bilog button:active { background: var(--gold-light); }
-.bilog .is-today { background: linear-gradient(135deg, var(--gold-light) 0, var(--gold) 49.5%, #f5a016 50.5% 100%); box-shadow: inset 0 0 0 2.5px var(--gold-dark), 0 0 0 2px var(--ink); font: 400 1rem/1 var(--display); }
-.bilog .is-missed { background: none; box-shadow: none; border: 2.5px dashed var(--red); color: var(--red-deep); }
-.bilog .is-done { color: var(--stone); }
-.bilog--board button { border-radius: 9px; box-shadow: inset 0 0 0 2px #b88a58; font: 400 1.0625rem/1 var(--display); color: #5c2f17; }
-.mark { position: absolute; inset: 3px; fill: none; stroke: var(--marker); stroke-width: 5.5; stroke-linecap: round; stroke-linejoin: round; }
-.bilog--board .mark { stroke: var(--red); stroke-width: 5; }
-.pager { display: grid; grid-template-columns: 44px 1fr 44px; align-items: center; text-align: center; font-weight: 700; }
-.pager .ip-btn { color: var(--ink); }
-.pager .ip-btn:disabled { background: none; opacity: .3; }
-
-/* the deal, printed the way the cans print it */
-.usapan { display: grid; gap: 12px; text-align: center; padding: 14px 0 2px; border-top: 2px solid var(--ink); border-bottom: 2px solid var(--ink); padding-bottom: 14px; }
-.facts { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; font-size: .9375rem; line-height: 1.25rem; text-align: left; }
-.facts dt { color: var(--ink-soft); }
-.facts dd { margin: 0; font-weight: 700; text-align: right; text-wrap: balance; }
-
-/* ---------- notes: a slip held up with tape ---------- */
-.note { position: relative; display: grid; grid-template-columns: 26px 1fr; gap: 10px; padding: 20px 14px 14px; background: #fffaf0; transform: rotate(-.7deg); box-shadow: 0 2px 0 rgba(92, 47, 23, .28); clip-path: none; font-size: 1rem; line-height: 1.3125rem; }
-.note::before { content: ""; position: absolute; top: -9px; left: calc(50% - 38px); width: 76px; height: 22px; transform: rotate(1.6deg); background: linear-gradient(100deg, #ddbf86, #f3dfb2 30% 70%, #d6b57c); }
-.note b { display: block; font: 400 1.0625rem/1.375rem var(--display); margin-bottom: 2px; }
-.note .ip-btn { display: flex; justify-content: flex-start; text-align: left; margin: 0 0 0 -12px; }
-.note div > .ip-btn:last-child { margin-bottom: -6px; }
-.note--missed { background: var(--pad); }
-.alk--growing .note--missed { background: #fffaf0; }
-.note--tip { transform: rotate(.6deg); }
-.note--bad { background: var(--red-tint); transform: none; }
-.note--bad > .ip-ic { color: var(--red-deep); }
-
-/* ---------- the table: main button and tabs ---------- */
-.dock { position: fixed; inset: auto 0 0; max-width: 480px; margin: 0 auto; z-index: 1; }
-.ip-toast { display: flex; align-items: center; gap: 8px; margin: 0 12px 10px; padding: 8px 6px 8px 16px; min-height: 56px; background: var(--ink); color: var(--cream); border-radius: 14px; font-weight: 600; line-height: 1.25rem; }
-.ip-toast span { flex: 1; }
-.ip-toast .ip-btn { color: var(--gold-light); }
-.ip-toast .ip-btn:active { background: #4a4042; }
-.mesa { padding: 14px 12px calc(4px + env(safe-area-inset-bottom)); background: var(--wood) url("pics/mesa.webp") center top / 100% 100%; }
-.hulog { appearance: none; position: relative; border: 0; cursor: pointer; width: 100%; min-height: 66px; margin: 4px 0 6px; padding: 8px 14px 13px 88px; text-align: left; color: var(--ink); border-radius: 18px; touch-action: manipulation;
-  background: linear-gradient(112deg, var(--gold-light) 0, var(--gold) 34% calc(100% - 52px), #f7a713 calc(100% - 51px) 100%); box-shadow: inset 0 -6px 0 var(--gold-dark), 0 3px 0 rgba(34, 15, 5, .45); }
-.hulog:active { box-shadow: inset 0 -2px 0 var(--gold-dark); padding-block: 12px 9px; }
-.hulog b { display: block; font: 400 1.375rem/1.625rem var(--display); }
-.hulog small { display: block; font: 600 .875rem/1.125rem var(--text); }
-.hulog .piso { position: absolute; left: 9px; bottom: 5px; width: 70px; filter: drop-shadow(0 3px 0 rgba(92, 47, 23, .45)); }
-.hulog .papel { position: absolute; left: 14px; bottom: 6px; width: 60px; }
-.hulog .papel b { font-size: 1rem; line-height: 1; }
-.hulog:focus-visible { outline-color: #fff; }
+/* ---------- under the thumb ---------- */
+.dock { position: fixed; inset: auto 0 0; max-width: 480px; margin: 0 auto; z-index: 4; }
+.ibaba { background: var(--papel); padding: 1px 0 env(safe-area-inset-bottom); }
+/* The one thing to press on this screen. It has an edge like the coin beside it, and goes down when pressed. */
+.hulog { appearance: none; border: 0; cursor: pointer; width: calc(100% - 24px); min-height: 60px; margin: 8px 12px 6px; padding: 6px 16px 6px 10px; display: flex; align-items: center; gap: 10px; text-align: left; color: var(--ink); background: var(--dilaw); border-radius: 16px; box-shadow: 0 4px 0 #c27a06; font-family: var(--text); line-height: 1.15; }
+.hulog:active { transform: translateY(3px); box-shadow: 0 1px 0 #c27a06; }
+.hulog img { width: 48px; height: 48px; object-fit: contain; flex: none; }
+.hulog b { display: block; font: 400 1.4375rem/1.05 var(--display); letter-spacing: -.02em; }
+.hulog small { font-weight: 500; }
+.ip-tab:focus-visible { outline-offset: -5px; }
 .ip-tabs { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; }
-.ip-tab { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 54px; color: var(--cream); text-decoration: none; font: 600 .8125rem/1rem var(--text); border-radius: 12px; }
-.ip-tab .ip-ic { padding: 3px 16px; width: 56px; height: 30px; border-radius: 15px; }
-.ip-tab[aria-current=page] { font-weight: 700; }
-.ip-tab[aria-current=page] .ip-ic { background: var(--cream); color: var(--ink); }
-.ip-tab:focus-visible { outline-color: var(--cream); outline-offset: -3px; }
+.ip-tab { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-height: 56px; color: var(--ink-soft); text-decoration: none; font-weight: 500; font-size: .875rem; line-height: 1; }
+.ip-tab .ip-ic { width: 25px; height: 25px; opacity: .62; }
+.ip-tab[aria-current=page] { color: var(--ink); font-weight: 700; }
+.ip-tab[aria-current=page] .ip-ic { opacity: 1; }
+/* at the top, so it never covers the coin that just landed */
+.ip-toast { position: fixed; inset: 0 0 auto; max-width: 480px; margin: 0 auto; display: flex; align-items: center; gap: 16px; padding: calc(4px + env(safe-area-inset-top)) 16px 4px; min-height: 52px; background: var(--ink); color: var(--krema); line-height: 1.25; }
+.ip-toast span { flex: 1; }
 
-/* ---------- top bar, welcome, full ---------- */
-.ip-top { display: grid; grid-template-columns: minmax(44px, 1fr) auto minmax(44px, 1fr); align-items: center; min-height: 52px; padding: 0 8px; }
-.ip-top > :last-child { justify-self: end; }
-.ip-top > :first-child { justify-self: start; }
-.ip-top h1, .ip-top h2 { font: 400 1.25rem/1.5625rem var(--display); margin: 0; text-align: center; }
-.ip-top .ip-btn--icon { color: var(--ink); }
-.ip-state { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 12px; }
-.ip-state img { width: min(100%, 350px); display: block; }
-.ip-state p, .sabi p { max-width: 34ch; text-wrap: balance; }
-.ip-state .ip-btn--wide { margin-top: 6px; }
+.ip-toast b { display: block; }
+.ip-toast img { width: 48px; margin: 4px 0; }
 
-/* ---------- the shelf with the four alkansyas ---------- */
-.estante { list-style: none; margin: 0 -16px; padding: 0; }
-.estante a { display: grid; grid-template-columns: 136px 1fr; gap: 12px; align-items: center; min-height: 160px; padding: 10px 16px 20px 10px; color: inherit; text-decoration: none; background: var(--shelf); }
-.estante a:active { background-color: rgba(255, 220, 85, .4); }
-.estante img { display: block; width: 136px; align-self: end; margin-bottom: -4px; }
-.estante span { font-size: 1rem; line-height: 1.3125rem; }
-.estante b { display: block; font: 400 1.375rem/1.625rem var(--display); color: var(--red); }
-.estante strong { display: block; margin-bottom: 4px; }
-.estante a:focus-visible { outline-offset: -4px; }
+/* ---------- full, then opened ---------- */
+.puno { min-height: 100dvh; }
+.puno .itaas > p { color: var(--ink); max-width: 14rem; margin-top: 10px; }
+/* the heap has room above it for its highest coins */
+.bukas { margin-top: -36px; }
+.puno .hugis > .ip-btn { width: calc(100% - 26px); margin: 4px 13px 16px; }
 
-/* ---------- lists: settings, and the listahan on ruled paper ---------- */
-.ip-list { list-style: none; margin: 0; padding: 2px 14px; background: #fffaf0; box-shadow: 0 2px 0 rgba(92, 47, 23, .28); border-radius: 4px; }
-.ip-list li + li { border-top: 1.5px solid #a9c1e6; }
-.ip-list b { display: block; }
-.ip-list small { display: block; font-size: .875rem; line-height: 1.1875rem; color: var(--ink-soft); }
-.row { appearance: none; border: 0; background: none; color: inherit; font: inherit; text-align: left; width: 100%; min-height: 64px; padding: 8px 0; display: grid; grid-template-columns: 40px 1fr auto; gap: 12px; align-items: center; }
+/* ---------- welcome ---------- */
+.simula { min-height: 100dvh; display: flex; flex-direction: column; }
+.simula > img { width: 100%; flex: 1 1 0; min-height: 44dvh; object-fit: contain; object-position: 100% 100%; } /* the paper goes on around the picture, so nothing is ever cut off */
+.simula > div { padding: 18px 16px calc(18px + env(safe-area-inset-bottom)); }
+.simula h1 { font-size: 7rem; line-height: .86; margin-left: -4px; }
+.simula p { text-wrap: balance; margin: 14px 0 18px; max-width: 24rem; font-size: 1.1875rem; line-height: 1.3; }
+.simula .ip-note { margin: 4px 0 0; font-size: .9375rem; }
+.simula--ulit > div { padding-bottom: calc(var(--dock) - 40px); }
+.simula--ulit h1 { font-size: 5.25rem; line-height: 1; }
+
+/* ---------- choosing: four alkansyas, one in front of the next ---------- */
+.balik { justify-content: flex-start; margin: -6px 0 2px -2px; }
+.pila { padding-top: calc(12px + env(safe-area-inset-top)); }
+.pila > .balik, .pila > h1 { margin-left: 14px; }
+.pila > h1 { margin-right: 16px; }
+.pila ul { margin-top: 4px; }
+.pila li + li { margin-top: -13%; }
+.pila a { display: block; color: inherit; text-decoration: none; }
+.pila img { position: relative; z-index: 3; width: 100%; }
+.pila .hugis { display: block; text-wrap: balance; margin: calc(-1 * var(--lap)) 0 0 3.59%; padding: var(--lap) 16px 13.5%; line-height: 1.25; }
+.pila .alk--growing .hugis { padding-bottom: 21%; }
+.pila .alk--board { margin-top: -20.5%; } /* its lid is open at the back corners */
+.pila li:last-child .hugis { padding-bottom: calc(40px + env(safe-area-inset-bottom)); }
+.pila b { display: block; font: 400 2.25rem/1.05 var(--display); letter-spacing: -.025em; margin-bottom: 3px; }
+.pila a:focus-visible { outline-offset: -6px; }
+
+/* ---------- setting one up: its name is written on the alkansya, and what it will hold stays in sight below ---------- */
+.setup form { min-height: 100svh; display: flex; flex-direction: column; }
+.setup .itaas { min-height: 128px; padding-top: calc(12px + env(safe-area-inset-top)); }
+.setup .itaas h1 { max-width: 12rem; }
+.setup .alk__body { padding-bottom: 20px; }
+.setup .alk__body .ip-field { padding: 6px 16px 0 12px; }
+.alk__body .ip-field__box { min-height: 60px; border-radius: 0; background: none; box-shadow: none; border-bottom: 3px solid rgba(255, 246, 230, .7); padding: 0; }
+.alk__body .ip-field input { color: var(--krema); font: 400 2rem/1.2 var(--display); letter-spacing: -.02em; }
+.alk__body .ip-field input::placeholder { color: var(--krema); opacity: .6; }
+.alk__body .ip-field__box:focus-within { background: none; outline: none; border-color: var(--krema); }
+.form { display: grid; gap: 30px; padding: 28px 16px 28px; }
+.ip-field { display: grid; gap: 8px; min-width: 0; }
+.ip-field__box { display: flex; align-items: center; min-height: 58px; padding: 0 16px; background: var(--krema); border-radius: var(--bilog); box-shadow: inset 0 0 0 1.5px var(--linya); }
+.ip-field__box:focus-within { outline: 3px solid var(--ink); }
+.ip-field input { flex: 1; min-width: 0; width: 100%; min-height: 54px; border: 0; border-radius: 0; background: none; outline: none; padding: 0; font: 500 1.25rem/1.2 var(--text); color: var(--ink); }
+.ip-field input::placeholder { color: var(--ink-soft); opacity: .7; }
+.ip-field--amount .ip-field__box { min-height: 76px; }
+.ip-field--amount .ip-peso, .ip-field--amount input { font: 400 2.75rem/1.2 var(--display); letter-spacing: -.03em; }
+.ip-field.is-error .ip-field__box { box-shadow: inset 0 0 0 3px var(--pula); }
+.ip-field__msg { display: flex; gap: 6px; align-items: center; color: var(--ink-soft); }
+.ip-field.is-error .ip-field__msg { color: var(--pula); font-weight: 700; }
+input[type=date], input[type=time] { appearance: none; -webkit-appearance: none; }
+/* quick amounts are the coins themselves */
+.coins { display: flex; flex-wrap: wrap; gap: 10px; padding-top: 2px; }
+.coin-pick { appearance: none; border: 0; cursor: pointer; width: 72px; height: 72px; padding: 0 0 3px; border-radius: 50%; font: 700 1.125rem/1 var(--text); color: #4d2a00; text-shadow: 0 1px 0 rgba(255, 244, 196, .75); background: url("pics/barya-1.webp") 50% / 100% 100%; }
+.coin-pick:nth-child(2) { background-image: url("pics/barya-2.webp"); }
+.coin-pick:nth-child(3) { background-image: url("pics/barya-3.webp"); }
+.coin-pick:nth-child(4) { background-image: url("pics/barya-4.webp"); }
+.coin-pick[aria-pressed=true] { box-shadow: 0 0 0 3px var(--papel), 0 0 0 6px var(--ink); }
+.kulay--bill .coin-pick { width: 88px; height: 60px; padding: 0; border-radius: 6px; color: #fff6e6; text-shadow: none; background: url("pics/lilibuhin-1.webp") 50% / 100% auto; }
+.pili { border: 0; margin: 0; padding: 0; min-width: 0; }
+.pili__row { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(max-content, 1fr); gap: 0; margin: 8px 0; padding: 4px; background: var(--papel-dim); border-radius: var(--bilog); }
+.pili__row label { position: relative; min-height: 48px; padding: 0 6px; display: grid; place-items: center; white-space: nowrap; cursor: pointer; font-weight: 500; border-radius: 11px; }
+.pili__row input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
+.pili__row label:has(input:checked) { background: var(--ink); color: var(--krema); font-weight: 700; }
+.pili__row label:has(input:focus-visible) { outline: 3px solid var(--ink); outline-offset: 2px; z-index: 1; }
+.usapan { padding: 16px; background: var(--krema); border-radius: 18px; }
+.usapan p { margin-top: 12px; color: var(--ink-soft); }
+.facts { display: grid; grid-template-columns: auto 1fr; gap: 9px 16px; margin-top: 10px; }
+.facts dt { color: var(--ink-soft); }
+.facts dd { font-weight: 700; text-align: right; text-wrap: balance; }
+.bayad { position: sticky; bottom: 0; margin-top: auto; z-index: 4; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 10px 16px calc(12px + env(safe-area-inset-bottom)); background: var(--body); color: var(--krema); }
+.bayad p { min-width: 0; line-height: 1.1; }
+.bayad .halaga { font-size: min(2.25rem, calc((var(--wide) - 196px) / var(--n))); margin-bottom: 3px; }
+.bayad .ip-btn { flex: none; margin-left: auto; color: var(--ink); background: var(--dilaw); box-shadow: 0 4px 0 #c27a06; border-radius: 16px; }
+.bayad .ip-btn:active { transform: translateY(3px); box-shadow: 0 1px 0 #c27a06; }
+.bayad .ip-btn:disabled { background: rgba(255, 246, 230, .25); color: var(--krema); box-shadow: none; transform: none; }
+
+/* ---------- listahan and settings ---------- */
+.screen { padding: calc(26px + env(safe-area-inset-top)) 16px calc(var(--dock) + 32px); }
+.screen > p { margin-top: 6px; }
+.screen > section { margin-top: 28px; }
+.screen > section > h2 { font-size: 1.3125rem; }
+.listahan + .ip-note { margin-top: 18px; }
+.screen > section + .ip-note { margin-top: 20px; }
+.ip-note + .ip-note { margin-top: 10px; }
+.screen > .buwan:first-child { margin-top: 0; }
+.banda { appearance: none; border: 0; font: inherit; line-height: 1.25; text-align: left; margin: 0 -16px; padding: 18px 16px 16px; }
+.banda h2, .banda b { font: 400 1.25rem/1.15 var(--display); letter-spacing: -.02em; overflow-wrap: anywhere; }
+.banda .halaga { margin: 8px 0 0 -2px; }
+.dati { margin-top: 12px; display: grid; gap: 8px; }
+.dati .banda { display: grid; width: 100%; margin: 0; min-height: 76px; padding: 12px 16px; align-content: center; gap: 2px; cursor: pointer; border-radius: 18px; overflow: hidden; }
+.dati .banda:focus-visible { outline-offset: -5px; }
+/* a stack of coins for each month */
+.patong { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 58px); gap: 4px; align-items: end; margin-top: 16px; }
+.patong li { display: grid; justify-items: center; text-align: center; line-height: 1.15; }
+.patong span { display: flex; flex-direction: column-reverse; padding-top: 18px; }
+.patong i { display: block; width: 44px; height: 8px; position: relative; }
+.patong i::before { content: ""; position: absolute; left: 0; bottom: 0; width: 44px; height: 26px; background: url("pics/patong.webp") 0 100% / 100% auto no-repeat; }
+.patong i:nth-child(3n + 2) { left: 1.5px; }
+.patong i:nth-child(4n + 3) { left: -1.5px; }
+.patong b { font: 700 .9375rem/1.15 var(--text); margin-top: 6px; white-space: nowrap; }
+.buwan { margin: 24px 0 2px; font: 700 1.0625rem/1.3 var(--text); color: var(--ink-soft); }
+.listahan > li + li { border-top: 1.5px solid var(--linya); }
+.row { appearance: none; border: 0; background: none; color: inherit; font: inherit; line-height: 1.25; text-align: left; width: 100%; min-height: 66px; padding: 9px 0; display: flex; align-items: center; gap: 12px; }
 button.row, label.row { cursor: pointer; }
-.row > .ip-ic { justify-self: center; }
-.row > .ip-ic:last-child { width: 16px; height: 16px; color: var(--stone); }
-.row > img { width: 52px; margin: -4px -6px; }
-.row--danger { color: var(--red-deep); }
-.listahan { padding: 6px 12px 6px 8px; background: linear-gradient(90deg, transparent 57px, #e58d7c 57px 58.5px, transparent 58.5px) #fffaf0; }
-.listahan .row { gap: 20px; }
-.wala { display: grid; justify-items: center; gap: 12px; padding: 24px 0; }
-.wala img { width: 112px; }
-.dati { margin: 0 -16px; padding: 0; background: none; box-shadow: none; }
-.dati li + li { border: 0; }
-.dati .row { grid-template-columns: 76px 1fr auto; padding: 6px 16px 13px; background: var(--shelf); }
-.dati .row > img { width: 84px; margin: -4px -4px -8px; }
-.ip-tok { width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; background: linear-gradient(135deg, var(--gold-light) 0, var(--gold) 49.5%, #f5a016 50.5% 100%); box-shadow: inset 0 0 0 2px var(--gold-dark); }
-.ip-tok .ip-ic { width: 18px; height: 18px; }
-.ip-tok--miss { background: none; box-shadow: none; border: 2.5px dashed var(--red); color: var(--red-deep); }
+.row > span:not([class]) { flex: 1; min-width: 0; }
+.row b, .row small { display: block; }
+.row small { color: var(--ink-soft); }
+.row--danger { color: var(--pula); }
+.row > .ip-ic { width: 16px; height: 16px; opacity: .45; }
+.tala { font: 400 1.3125rem/1 var(--display); letter-spacing: -.02em; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.tala--out { color: var(--pula); }
+/* the same numbered coin as on the alkansya; a hole where money was taken out */
+.barya { flex: none; width: 48px; height: 48px; display: grid; place-items: center; padding-bottom: 2px; font: 700 .9375rem/1 var(--text); color: #4d2a00; background: url("pics/barya-1.webp") 50% / 100% 100%; }
+li:nth-child(3n + 2) .barya { background-image: url("pics/barya-3.webp"); }
+li:nth-child(3n) .barya { background-image: url("pics/barya-2.webp"); }
+.listahan li .barya--papel { background-image: url("pics/lilibuhin-1.webp"); color: var(--krema); }
+.listahan li .barya--wala { width: 40px; height: 40px; margin: 4px; padding: 0; background: var(--papel-dim); border-radius: 50%; box-shadow: inset 0 3px 3px -1px rgba(90, 50, 20, .35); color: var(--pula); font-size: 1.25rem; }
+/* settings: grouped rows, each marked in a place for a coin like the ones in the Listahan */
+.grupo { margin-top: 12px; padding: 0 14px; background: var(--krema); border-radius: 18px; }
+.grupo > li + li { border-top: 1.5px solid var(--linya); }
+.tile { flex: none; width: 40px; height: 40px; display: grid; place-items: center; background: var(--papel-dim); border-radius: 50%; box-shadow: inset 0 3px 3px -1px rgba(90, 50, 20, .35); }
+.tile .ip-ic { width: 21px; height: 21px; }
+.screen .banda + .grupo { margin-top: 12px; }
+.wala { padding: 24px 0; font-size: 1.1875rem; }
 label:has(> input[type=file]:focus-visible) { outline: 3px solid var(--ink); outline-offset: 3px; }
 
-/* ---------- sheets and alerts are the browser's own dialog; the sheet has the red band of the can ---------- */
+/* ---------- sheets and alerts are the browser's own dialog ---------- */
 dialog { border: 0; padding: 0; background: none; color: inherit; max-width: none; max-height: none; }
-dialog::backdrop { background: rgba(34, 21, 14, .6); }
+dialog::backdrop { background: rgba(29, 25, 27, .66); }
 .sheet { width: 100%; max-width: 480px; margin: auto auto 0; max-height: calc(100dvh - 40px); overflow-y: auto; overscroll-behavior: contain; }
-.ip-sheet { padding: 14px 16px calc(24px + env(safe-area-inset-bottom)); background: linear-gradient(#f3f5f8 0 2px, #98a1b8 2px 5px, var(--red) 5px 13px, transparent 13px), var(--card); border-radius: 14px 14px 0 0; }
-.sheet .ip-top { margin: 4px -8px 10px; padding: 0; }
-.sheet__body { gap: 18px; }
-.alert { width: calc(100% - 32px); max-width: 340px; margin: auto; }
-.ip-alert { background: var(--card); box-shadow: inset 0 0 0 3px var(--ink); border-radius: 16px; padding: 22px 20px 16px; display: flex; flex-direction: column; gap: 12px; }
+.ip-sheet { display: grid; gap: 22px; padding: 22px 16px calc(20px + env(safe-area-inset-bottom)); background: var(--papel); border-radius: 22px 22px 0 0; }
+.ip-sheet header { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; }
+.ip-sheet header .ip-title { font-size: 1.875rem; }
+.ip-sheet header .ip-btn { margin-top: -4px; }
+.ip-sheet .halaga { margin-bottom: 12px; }
+.alert { width: calc(100% - 32px); max-width: 360px; margin: auto; }
+.ip-alert { display: grid; gap: 12px; padding: 22px 18px 10px; background: var(--papel); border-radius: 22px; }
+.ip-alert .ip-btn--second { margin-top: 6px; }
+
+/* ---------- a short screen, like a phone browser with its bars showing: everything still fits above the thumb ---------- */
+@media (max-height: 769px) {
+  :root { --dock: calc(118px + env(safe-area-inset-bottom)); --taas: calc(280px + var(--wide) * .27 + env(safe-area-inset-top) + env(safe-area-inset-bottom)); }
+  .hulog { min-height: 54px; margin: 8px 12px 6px; }
+  .hulog img { width: 42px; height: 42px; }
+  .ip-tab { min-height: 50px; gap: 2px; }
+  .bahay .itaas { padding-top: 14px; }
+  .bahay:not(.puno) .itaas .kalog { display: none; }
+  .paa .kalog { display: block; margin-bottom: 8px; }
+  .bahay .pangalan { font-size: 1.625rem; }
+  .bahay .halaga { font-size: min(3.75rem, calc((var(--wide) - 196px) / var(--n))); }
+  .bahay .laman .halaga { grid-area: 1 / 1 / 4 / 2; margin: 0; }
+  .puno .laman .halaga { font-size: min(4.25rem, calc((var(--wide) - 54px) / var(--n))); }
+  .bahay .laman > :not(.halaga) { grid-area: 1 / 2; margin: 0; padding: 0; text-align: right; font-size: 1rem; line-height: 1.2; }
+  .bahay .laman > .target { grid-row: 2; }
+  .bahay .laman > .ip-btn { grid-row: 3; justify-self: end; }
+  .bahay .laman .ip-btn { position: relative; min-height: 34px; margin-top: 4px; padding: 4px 14px; }
+  .laman .ip-btn::after { content: ""; position: absolute; inset: -5px -13px -6px; }
+  /* the first coin must be seen landing, so the tips wait under the pile */
+  .bahay .alk__body { display: flex; flex-direction: column; }
+  .note--tips { order: 1; }
+  .paa { order: 2; }
+  .note--tips ~ .mga-hulog { --note: 0px; }
+  .simula h1 { font-size: 5.75rem; }
+  .simula p { margin-block: 10px 14px; font-size: 1.0625rem; }
+}
+
+@media (max-height: 659px) { :root { --min: 38px; } }
 
 /* ---------- motion ---------- */
 @media (prefers-reduced-motion: no-preference) {
-  .alk__slot > .is-in { animation: pasok .62s cubic-bezier(.45, 0, .8, .7); }
-  .alk__slot > .is-next { animation: silip .3s .85s backwards ease-out; }
-  .alk__slot > .is-waiting { animation: silip .35s .2s backwards ease-out; }
-  .siksik { animation: siksik 1.6s infinite ease-in-out; transform-origin: 50% 92%; }
-  .bukas { animation: bukas .45s cubic-bezier(.2, 1.4, .5, 1); }
-  .mark.is-fresh path { stroke-dasharray: 260; animation: sulat .45s ease-out; }
-  .sheet[open] { animation: angat .22s ease-out; }
+  .is-in { animation: pasok .5s .05s cubic-bezier(.45, 0, .85, .6) backwards; }
+  .is-in--piso { animation: pasok .5s .05s cubic-bezier(.45, 0, .85, .6) backwards, ikot .5s .05s steps(11) backwards; }
+  .is-next { animation: balik .5s .9s backwards cubic-bezier(.2, .8, .3, 1); }
+  .is-waiting { animation: balik .55s .15s backwards cubic-bezier(.2, .8, .3, 1); }
+  .is-fresh { animation: bagsak .5s .42s backwards cubic-bezier(.45, 0, .85, .55); }
+  .ip-toast img { animation: kalansing .6s cubic-bezier(.3, 1.5, .5, 1) backwards; }
+  .siksik .alk__top > img { animation: siksik 1.8s infinite ease-in-out; transform-origin: 30% 90%; }
+  .sheet[open] { animation: angat .2s ease-out; }
 }
-@media (prefers-reduced-motion: reduce) { .alk__slot > .is-in { display: none; } }
-@keyframes pasok { 0% { transform: translateY(-190%) rotate(-70deg); } 55% { transform: translateY(4%) rotate(0); } 100% { transform: translateY(110%); } }
-@keyframes silip { from { transform: translateY(110%); } }
-@keyframes siksik { 0%, 70%, 100% { transform: none; } 76%, 88% { transform: rotate(-2.2deg); } 82%, 94% { transform: rotate(2.2deg); } }
-@keyframes bukas { from { transform: scale(.82); opacity: 0; } }
-@keyframes sulat { from { stroke-dashoffset: 260; } to { stroke-dashoffset: 0; } }
+@media (prefers-reduced-motion: reduce) { .is-in { display: none; } }
+@keyframes pasok { from { transform: none; } }
+@keyframes ikot { from { background-position-x: 0; } }
+@keyframes balik { from { transform: translate(70%, -60%); } }
+@keyframes bagsak { from { transform: translateY(calc(var(--up, 3) * -100%)); opacity: 0; } 8% { opacity: 1; } }
+@keyframes siksik { 0%, 64%, 100% { transform: none; } 70%, 84% { transform: translateY(-5px) rotate(-1.4deg); } 77%, 91% { transform: none; } }
+@keyframes kalansing { from { transform: translateY(-70px) rotate(-200deg); } }
 @keyframes angat { from { transform: translateY(40px); opacity: 0; } }

@@ -3,6 +3,7 @@ import {
   addMoney, dateAt, dueOf, editEntry, endDate, fill, heaviest, isFull, makeChallenge, missed, moveDates,
   openCount, removeEntry, target, total,
 } from './money.js'
+import { brief } from './format.js'
 
 const make = (kind, freq, amount, extra = {}) =>
   makeChallenge({ name: 'Test', kind, freq, amount, start: '2027-01-02', ...extra }, 1)
@@ -16,6 +17,7 @@ test.each([
   ['same', 'daily', 20, 365, 7300],
   ['growing', 'weekly', 20, 52, 27560],
   ['growing', 'semi', 50, 24, 15000],
+  ['growing', 'daily', 1, 365, 66795],
   ['same', 'biweekly', 500, 26, 13000],
   ['same', 'monthly', 1000, 12, 12000],
   ['board', 'daily', null, 100, 5050],
@@ -41,10 +43,26 @@ test('due dates', () => {
 test('heaviest stretch, and big first runs it backwards', () => {
   expect(heaviest(make('growing', 'weekly', 50))).toEqual({ sum: 10100, from: '2027-12-04', to: '2027-12-25' })
   expect(heaviest(weekly20()).sum).toBe(4040)
-  const big = make('growing', 'weekly', 20, { bigFirst: true })
+  const big = make('growing', 'weekly', 20, { order: 'big' })
   expect(big.goal).toBe(27560)
   expect(big.circles[0].amount).toBe(1040)
   expect(heaviest(big)).toEqual({ sum: 4040, from: '2027-01-02', to: '2027-01-23' })
+})
+
+test('365 days: 1 to 365, 365 to 1, or every amount once in a mixed order', () => {
+  const amounts = (order, luck) => make('growing', 'daily', 1, { order, luck }).circles.map((x) => x.amount)
+  const up = Array.from({ length: 365 }, (_, i) => i + 1)
+  expect(amounts('small')).toEqual(up)
+  expect(amounts('big')).toEqual(up.toReversed())
+  const luck = up.map((n) => (n * 7919) % 1009 / 1009)
+  const mix = amounts('mix', luck)
+  expect(mix).not.toEqual(up)
+  expect(mix.toSorted((a, b) => a - b)).toEqual(up)
+  expect(amounts('mix', luck)).toEqual(mix)
+  const c = make('growing', 'daily', 1, { order: 'mix', luck })
+  expect(c.goal).toBe(66795)
+  expect(endDate(c)).toBe('2028-01-01')
+  expect(target(c, '2027-01-04')).toMatchObject({ n: 3, amount: mix[2] })
 })
 
 test('missing week 10: it stays open, and paying late is 420 on March 13', () => {
@@ -117,4 +135,8 @@ test('editing, removing and double taps', () => {
   c = removeEntry(c, 1)
   expect(openCount(c)).toBe(52)
   expect(total([0.1, 0.2].reduce((x, a) => addMoney(x, 'extra', a, '2027-01-02'), c))).toBe(0.3)
+})
+
+test('amounts under the coin stacks stay short', () => {
+  expect([20, 1240.5, 9999.6, 12500, 125000, 1300000].map(brief)).toEqual(['₱20', '₱1,241', '₱10K', '₱12.5K', '₱125K', '₱1.3M'])
 })

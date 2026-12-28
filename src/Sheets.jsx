@@ -1,21 +1,23 @@
-import { useState } from 'react'
+import { Fragment, useState } from 'react'
 import { addMoney, dueOf, editEntry, endDate, missed, moveDates, removeEntry, total } from './money.js'
-import { fullDay, peso, readAmount } from './format.js'
+import { day, fullDay, month, peso, readAmount } from './format.js'
 import { ENTRY, LIST, MONEY, MOVE, REMIND, SETUP } from './words.js'
 import { googleLink, icsFile, schedule } from './calendar.js'
 import { download } from './store.js'
-import { PISO } from './art.js'
-import { Button, Choice, Coins, Field, Icon, Sheet } from './ui.jsx'
+import { Button, Choice, Coins, Field, Sheet } from './ui.jsx'
+import { Amount } from './Home.jsx'
 
 export function Money({ c, today, onChange, onClose }) {
   const [type, setType] = useState('extra')
   const [text, setText] = useState('')
+  const [note, setNote] = useState(null)
   const [error, setError] = useState(null)
   const amount = readAmount(text)
   const save = () => {
     if (!amount) return setError(SETUP.amountError)
     if (type === 'out' && amount > total(c)) return setError(MONEY.tooMuch(total(c)))
-    onChange(addMoney(c, type, amount, today), (type === 'out' ? MONEY.outDone : MONEY.extraDone)(amount))
+    if (type === 'out') onChange(addMoney(c, type, amount, today), MONEY.outDone(amount))
+    else onChange(addMoney(c, type, amount, today, note), MONEY.extraDone(amount, note))
   }
   const pick = (set) => (v) => { set(v); setError(null) }
   return (
@@ -24,6 +26,12 @@ export function Money({ c, today, onChange, onClose }) {
       <Field peso label={MONEY.amount} value={text} onChange={(e) => pick(setText)(e.target.value)} error={error} hint={type === 'extra' ? MONEY.extraHint : MONEY.outHint}>
         <Coins label={SETUP.quick} value={amount} onPick={(v) => pick(setText)(String(v))} options={[20, 50, 100, 500].map((v) => [v, peso(v)])} />
       </Field>
+      {type === 'extra' && <div>
+        <p className="ip-label" aria-hidden="true">{MONEY.from}</p>
+        <div className="tipid" role="group" aria-label={MONEY.from}>
+          {MONEY.skipped.map((v) => <button key={v} type="button" aria-pressed={v === note} onClick={() => setNote(v === note ? null : v)}>{v}</button>)}
+        </div>
+      </div>}
     </Sheet>
   )
 }
@@ -87,7 +95,7 @@ export function Reminder({ c, today, time, onTime, onClose }) {
 export function Earlier({ c, busy, onResume, onDelete, onClose }) {
   return (
     <Sheet title={c.name} onClose={onClose}>
-      <p><span className="ip-amt ip-amt--lg">{peso(total(c))}</span><br /><span className="ip-of">{LIST.of(total(c), c.goal)}, {LIST.status[c.status]}</span></p>
+      <div><Amount n={total(c)} /><p>{LIST.of(total(c), c.goal)}, {LIST.status[c.status]}</p></div>
       <Entries c={c} />
       {c.status === 'stopped' && (busy ? <p className="ip-note">{LIST.busy}</p> : <Button wide onClick={onResume}>{LIST.resume}</Button>)}
       <Button look="danger" wide onClick={onDelete}>{LIST.delete}</Button>
@@ -95,23 +103,34 @@ export function Earlier({ c, busy, onResume, onDelete, onClose }) {
   )
 }
 
+// Money that went in, by month, newest month first.
+export const byMonth = (c) => {
+  const months = new Map()
+  for (const e of [...c.entries].sort((a, b) => b.date.localeCompare(a.date) || b.id - a.id)) {
+    const key = e.date.slice(0, 7)
+    if (!months.has(key)) months.set(key, [])
+    months.get(key).push(e)
+  }
+  return [...months]
+}
+
 export function Entries({ c, onPick }) {
-  const list = [...c.entries].sort((a, b) => b.date.localeCompare(a.date) || b.id - a.id)
-  if (!list.length) return <div className="wala"><img src={PISO} alt="" /><p className="kalog">{LIST.empty}</p></div>
-  return (
-    <ul className="ip-list rows listahan">
-      {list.map((e) => {
-        const Row = onPick ? 'button' : 'div'
-        return (
+  const Row = onPick ? 'button' : 'div'
+  if (!c.entries.length) return <p className="wala">{LIST.empty}</p>
+  return byMonth(c).map(([key, list]) => (
+    <Fragment key={key}>
+      <h3 className="buwan">{month(key)}</h3>
+      <ul className="listahan">
+        {list.map((e) => (
           <li key={e.id}>
             <Row className="row" type={onPick && 'button'} onClick={onPick && (() => onPick(e.id))}>
-              <span className={`ip-tok ${e.type === 'out' ? 'ip-tok--miss' : ''}`}><Icon name={{ drop: 'check', extra: 'plus', out: 'minus' }[e.type]} /></span>
-              <span><b>{ENTRY.title(c, e)}</b><small>{fullDay(e.date)}</small></span>
-              <span className={`ip-amt ip-amt--row ${e.type === 'out' ? 'ip-amt--out' : 'ip-amt--in'}`}>{e.type === 'out' ? '−' : '+'}{peso(e.amount)}</span>
+              <span className={`barya ${e.type === 'out' ? 'barya--wala' : c.kind === 'bill' ? 'barya--papel' : ''}`} aria-hidden="true">{e.type === 'drop' ? e.n : e.type === 'out' ? '−' : '+'}</span>
+              <span><b>{ENTRY.title(c, e)}</b><small>{day(e.date)}</small></span>
+              <span className={`tala ${e.type === 'out' ? 'tala--out' : ''}`}>{e.type === 'out' ? '−' : '+'}{peso(e.amount)}</span>
             </Row>
           </li>
-        )
-      })}
-    </ul>
-  )
+        ))}
+      </ul>
+    </Fragment>
+  ))
 }

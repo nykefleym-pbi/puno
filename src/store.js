@@ -7,7 +7,7 @@ export const EMPTY = { app: 'puno', v: 1, active: null, past: [], settings: { ti
 
 const isDate = (s) => typeof s === 'string' && /^\d{4}-\d\d-\d\d$/.test(s) && !Number.isNaN(Date.parse(s))
 const isMoney = (n) => typeof n === 'number' && Number.isFinite(n) && n > 0
-const FREQS = { same: ['daily', 'weekly', 'biweekly', 'semi', 'monthly'], growing: ['weekly', 'biweekly', 'semi', 'monthly'], board: ['daily', 'weekly'], bill: ['weekly'] }
+const FREQS = { same: ['daily', 'weekly', 'biweekly', 'semi', 'monthly'], growing: ['daily', 'weekly', 'biweekly', 'semi', 'monthly'], board: ['daily', 'weekly'], bill: ['weekly'] }
 
 function isChallenge(c) {
   if (!c || typeof c.name !== 'string' || !FREQS[c.kind]?.includes(c.freq) || !isDate(c.start) || !isMoney(c.goal)) return false
@@ -20,7 +20,7 @@ function isChallenge(c) {
   return (
     c.circles.every((x) => x && Number.isInteger(x.n) && isMoney(x.amount) && slotOk(x.slot)) &&
     numbers.size === c.circles.length &&
-    c.entries.every((e) => e && Number.isInteger(e.id) && isDate(e.date) && isMoney(e.amount) && ['drop', 'extra', 'out'].includes(e.type)) &&
+    c.entries.every((e) => e && Number.isInteger(e.id) && isDate(e.date) && isMoney(e.amount) && ['drop', 'extra', 'out'].includes(e.type) && ['undefined', 'string'].includes(typeof e.note)) &&
     new Set(c.entries.map((e) => e.id)).size === c.entries.length &&
     new Set(drops).size === drops.length && drops.every((n) => numbers.has(n)) &&
     total(c) >= 0
