@@ -4,6 +4,14 @@ const pic = (name) => all[`./pics/${name}.webp`]
 const each = (part) => Object.fromEntries(['same', 'growing', 'board', 'bill'].map((k) => [k, pic(part.replace('*', k))]))
 
 export const TOP = each('*-top'), OPEN = each('*-open'), HAND = each('hand-*')
-export const PISO = pic('piso'), PAPEL = pic('papel'), LOLA = pic('lola'), LILAC = pic('lila')
+export const BABOY = Object.fromEntries(['likod', 'ulo', 'tainga-1', 'tainga-2', 'nguso'].map((part) => [part, pic(`baboy-${part}`)])) // the pig in parts
+export const PISO = pic('piso'), LOLA = pic('lola'), LILAC = pic('lila')
 export const LOGO = pic('logo'), SIMULA = pic('simula'), DALIRI = pic('daliri'), BRASO = pic('braso'), TUBO = pic('tubo') // the starting page
+
+// Every bill has its own colour, in every place it shows. The pictures hold all five side by side, and style.css finds the right one.
+export const BILLS = [20, 50, 100, 500, 1000]
+const known = (amount) => (BILLS.includes(amount) ? amount : 20)
+export const papel = (amount) => `papel--${known(amount)}`
+export const openPic = (c) => (c.kind === 'bill' ? pic(`bill-open-${known(c.amount)}`) : OPEN[c.kind])
+
 export const tansanPic = (id) => pic(`tansan-${id}`)

@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest'
 import {
-  addMoney, dateAt, dueOf, editEntry, endDate, fill, heaviest, isFull, makeChallenge, missed, moveDates,
+  addMoney, dateAt, dueOf, editEntry, endDate, fill, isFull, makeChallenge, missed, moveDates,
   openCount, removeEntry, target, total,
 } from './money.js'
 import { brief } from './format.js'
@@ -40,13 +40,11 @@ test('due dates', () => {
   expect([0, 1, 2, 13].map((k) => dateAt('monthly', '2027-01-31', k))).toEqual(['2027-01-31', '2027-02-28', '2027-03-31', '2028-02-29'])
 })
 
-test('heaviest stretch, and big first runs it backwards', () => {
-  expect(heaviest(make('growing', 'weekly', 50))).toEqual({ sum: 10100, from: '2027-12-04', to: '2027-12-25' })
-  expect(heaviest(weekly20()).sum).toBe(4040)
+test('big first runs it backwards', () => {
   const big = make('growing', 'weekly', 20, { order: 'big' })
   expect(big.goal).toBe(27560)
   expect(big.circles[0].amount).toBe(1040)
-  expect(heaviest(big)).toEqual({ sum: 4040, from: '2027-01-02', to: '2027-01-23' })
+  expect(big.circles.at(-1).amount).toBe(20)
 })
 
 test('365 days: 1 to 365, 365 to 1, or every amount once in a mixed order', () => {

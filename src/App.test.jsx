@@ -159,8 +159,18 @@ test('every challenge starts with the plan’s numbers', async () => {
   expect(plan()).toContain('24, tuwing 15 at katapusan')
   await user.clear(screen.getByLabelText('Maghuhulog ako ng halagang...'))
   expect(button('Simulan na!').disabled).toBe(true)
+  await go('growing')
+  expect(screen.getByLabelText('Ang pinakamaliit na mahuhulog ko ay...')).toBeTruthy()
+  expect(screen.getByRole('group', { name: 'Gusto kong maghulog umpisa sa...' })).toBeTruthy()
+  expect(screen.getByLabelText('Uumpisahan kong maghulog sa...')).toBeTruthy()
+  expect(plan()).not.toContain('Pinakamabigat')
   await go('bill')
   expect(plan()).toContain('₱5,000')
+  for (const [bill, goal] of [['₱20', '₱2,000'], ['₱100', '₱10,000'], ['₱500', '₱50,000'], ['₱1,000', '₱100,000'], ['₱50', '₱5,000']]) {
+    await user.click(button(bill))
+    expect(button(bill).getAttribute('aria-pressed')).toBe('true')
+    expect(plan()).toContain(goal)
+  }
   await tap('Simulan na!')
   await go('')
   await drop()

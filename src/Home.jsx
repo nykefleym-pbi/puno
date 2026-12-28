@@ -2,12 +2,14 @@ import { useEffect, useRef, useState } from 'react'
 import { dueOf, endDate, filled, isFull, missed, openCount, streak, target, total } from './money.js'
 import { peso } from './format.js'
 import { BADGES, FULL, HOME, HOW_OFTEN, KINDS, MOVE, TANSAN, shake, unitOf } from './words.js'
-import { HAND, OPEN, PAPEL, PISO, TOP, tansanPic } from './art.js'
+import { HAND, PISO, TOP, openPic, papel, tansanPic } from './art.js'
 import { Button, Icon, Lila, Note } from './ui.jsx'
 
 // The alkansya itself: a top with its slot, over a body that is as tall as what is printed on it.
-export function Alkansya({ kind, waiting, coin = 0, opened, className = '', children }) {
+// top: what stands in for the still picture; amount: which bill the hand holds.
+export function Alkansya({ kind, amount, waiting, coin = 0, top, className = '', children }) {
   const ref = useRef(null)
+  const bill = kind === 'bill' && papel(amount)
   useEffect(() => { // it wobbles as the money lands
     if (!coin || matchMedia('(prefers-reduced-motion: reduce)').matches) return
     navigator.vibrate?.(25)
@@ -16,10 +18,10 @@ export function Alkansya({ kind, waiting, coin = 0, opened, className = '', chil
   return (
     <div className={`alk alk--${kind} ${className}`} ref={ref}>
       <div className="alk__top">
-        <img src={(opened ? OPEN : TOP)[kind]} alt="" />
+        {top || <img src={TOP[kind]} alt="" />}
         <div className="alk__slot" aria-hidden="true">
-          {coin > 0 && (kind === 'bill' ? <img key={coin} className="is-in" src={PAPEL} alt="" /> : <span key={coin} className="is-in is-in--piso" />)}
-          {waiting && <img key={`w${coin}`} className={`kamay ${coin ? 'is-next' : 'is-waiting'}`} src={HAND[kind]} alt="" />}
+          {coin > 0 && (bill ? <span key={coin} className={`is-in papel ${bill}`} /> : <span key={coin} className="is-in is-in--piso" />)}
+          {waiting && <span key={`w${coin}`} className={`kamay ${coin ? 'is-next' : 'is-waiting'}`}><img src={HAND[kind]} alt="" />{bill && <i className={`hawak ${bill}`} />}</span>}
         </div>
       </div>
       <div className="alk__body hugis">{children}</div>
@@ -58,7 +60,7 @@ export function Home({ c, today, tips, coin, goal, onFill, onOpen, onFinish }) {
         <h1 className="pangalan" tabIndex={-1}>{c.name}</h1>
         {kalog}
       </div>
-      <Alkansya kind={c.kind} waiting={waiting} coin={coin}>
+      <Alkansya kind={c.kind} amount={c.amount} waiting={waiting} coin={coin}>
         <section className="laman" aria-label={HOME.region}>
           <Amount n={saved} />
           <p className="target"><span>{HOME.goal}</span> {peso(c.goal)}</p>
@@ -96,7 +98,7 @@ export function Drop({ c, today, onFill }) {
   const when = !due ? HOME.bill : due === today ? HOME.today : HOME.on(due)
   return (
     <button type="button" className="hulog" onClick={() => onFill(next.n)}>
-      <img src={c.kind === 'bill' ? PAPEL : PISO} alt="" />
+      {c.kind === 'bill' ? <i className={`papel ${papel(c.amount)}`} /> : <img src={PISO} alt="" />}
       <span><b>{(due ? HOME.drop : HOME.hide)(next.amount)}</b> <small>{unitOf(c)} {next.n}, {when}</small></span>
     </button>
   )
@@ -159,7 +161,7 @@ function Tracker({ c, today, coin, onFill, onOpen }) {
           <Button look="quiet" className="ip-btn--icon" aria-label={HOME.forward} disabled={(at + 1) * size >= c.circles.length} onClick={() => setPage(at + 1)}><Icon name="next" /></Button>
         </div>
       )}
-      <ul className={board ? 'tabla' : `tumpok ${c.kind === 'bill' ? 'tumpok--papel' : ''}`} style={lay && shape(lay)}>
+      <ul className={board ? 'tabla' : `tumpok ${c.kind === 'bill' ? `tumpok--papel ${papel(c.amount)}` : ''}`} style={lay && shape(lay)}>
         {cells.map((x, i) => (
           <li key={x.n} style={lay && place(lay, i)}>
             <button type="button" className={state(x)} aria-label={describe(x)}
@@ -184,14 +186,14 @@ function Full({ c, onFinish, onOpen }) {
         <h1 className="ip-title ip-title--xl" ref={title} tabIndex={-1}>{opened ? FULL.title2 : FULL.title}</h1>
         {!opened && <p>{FULL.line(c.name)}{openCount(c) > 0 && ` ${FULL.open}`}</p>}
       </div>
-      <Alkansya kind={c.kind} opened={opened} className={opened ? 'bukas' : 'siksik'}>
+      <Alkansya kind={c.kind} top={opened && <img src={openPic(c)} alt="" />} className={opened ? 'bukas' : 'siksik'}>
         <section className="laman">
           <Amount n={total(c)} />
         </section>
         {opened
           ? <div className="sabi"><p>{FULL.line2(c)} {FULL.warn(c.name)}</p><Button wide onClick={onFinish}>{FULL.finish}</Button></div>
           : <Button wide onClick={() => setOpened(true)}>{KINDS[c.kind].open}</Button>}
-        <ul className={`tumpok ${c.kind === 'bill' ? 'tumpok--papel' : ''}`} style={shape(lay)} aria-hidden="true">
+        <ul className={`tumpok ${c.kind === 'bill' ? `tumpok--papel ${papel(c.amount)}` : ''}`} style={shape(lay)} aria-hidden="true">
           {lay.spots.map((_, i) => <li key={i} style={place(lay, i)}><span className="is-done" /></li>)}
         </ul>
         <div className="paa"><Button look="pill" onClick={() => onOpen({ type: 'money' })}>{HOME.more}</Button></div>

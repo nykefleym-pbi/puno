@@ -124,16 +124,3 @@ export function moveDates(c, today) {
   }
   return { ...c, circles: c.circles.map((x) => (slots.has(x.n) ? { ...x, slot: slots.get(x.n) } : x)) }
 }
-
-// The most money needed in a row: about a month of drops, or a week when saving daily.
-const STRETCH = { daily: 7, weekly: 4, biweekly: 2, semi: 2, monthly: 1 }
-export function heaviest(c) {
-  const size = STRETCH[c.freq]
-  let best = { sum: 0 }
-  for (let i = 0; i + size <= c.circles.length; i++) {
-    const run = c.circles.slice(i, i + size)
-    const s = sum(run.map((x) => x.amount))
-    if (s > best.sum) best = { sum: s, from: dueOf(c, run[0]), to: dueOf(c, run[size - 1]) }
-  }
-  return best
-}

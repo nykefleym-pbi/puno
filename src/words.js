@@ -32,23 +32,21 @@ export const SETUP = {
   daily: ['Daily', 'Barya araw-araw.'], weekly: ['Weekly', 'Isang beses kada linggo.'], biweekly: ['Bi-weekly', 'Tuwing sahod, bago maubos.'], monthly: ['Monthly', 'Kasabay ng mga bayarin.'],
   daily365: 'Ang 365-day ipon challenge.',
   payday: 'Kailan ang sahod?', semi: '15 at katapusan', every2: 'Kada 2 linggo',
-  amount: 'Maghuhulog ako ng halagang...', least: 'Magkano ang pinakamaliit na hulog?', leastHint: 'Ganito rin ang agwat ng bawat hulog.',
+  amount: 'Maghuhulog ako ng halagang...', least: 'Ang pinakamaliit na mahuhulog ko ay...', leastHint: 'Ganito rin ang agwat ng bawat hulog.',
   quick: 'Mabilisang pili', amountError: 'Mula ₱1 hanggang ₱1,000,000 lang.',
-  order: 'Alin ang mauuna?', small: 'Maliit', big: 'Malaki', mix: 'Halo-halo',
+  order: 'Gusto kong maghulog umpisa sa...', small: 'Maliit', big: 'Malaki', mix: 'Halo-halo',
   ends: (c) => [c.circles[0], c.circles.at(-1)].map((x) => `${unitOf(c)} ${x.n}: ${peso(x.amount)}.`).join(' '),
   mixed: (c) => `Parang bunutan sa tindahan: ${peso(c.amount)} hanggang ${peso(Math.max(...c.circles.map((x) => x.amount)))}, hindi sunod-sunod.`,
   bill: 'Anong papel ang itatago mo?',
-  start: 'Kailan ang simula?', startError: 'Pumili ng petsa mula ngayon.',
+  start: 'Kailan ang simula?', startGrowing: 'Uumpisahan kong maghulog sa...', startError: 'Pumili ng petsa mula ngayon.',
   plan: 'Aking pangako', full: 'Ako’y makaka-ipon ng', reason: 'Para panggastos sa',
-  firstDrop: 'Uumpisahan ko sa', lastDrop: 'At matatapos sa', count: 'Skedyul ng Hulog', heaviest: 'Pinakamabigat',
+  firstDrop: 'Uumpisahan ko sa', lastDrop: 'At matatapos sa', count: 'Skedyul ng Hulog',
   countOf: (n, often) => `${n}, ${often}`, countBoard: '100 numero, walang late', countBill: (a) => `100 piraso ng ${peso(a)}`,
-  december: 'Disyembre ang pinakamabigat. Kasabay ng mga inaanak.',
   go: 'Simulan na!', sum: 'ang maiipon ko',
 }
 export const HOW_OFTEN = { daily: 'araw-araw', weekly: 'linggo-linggo', biweekly: 'kada 2 linggo', semi: 'tuwing 15 at katapusan', monthly: 'buwan-buwan' }
 const UNIT = { daily: 'Day', weekly: 'Week', biweekly: 'Sahod', semi: 'Sahod', monthly: 'Month' }
 export const unitOf = (c) => ({ board: 'Numero', bill: 'Tago' }[c.kind] ?? UNIT[c.freq])
-export const range = (from, to) => (from === to ? day(to) : `${day(from).slice(5)} – ${day(to).slice(5)}`)
 
 // ---------- the alkansya ----------
 export const HOME = {
