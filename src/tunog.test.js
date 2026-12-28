@@ -5,7 +5,7 @@ import { dropped, reached } from './words.js'
 // Stands in for the browser's sound: it notes what is played, and when.
 const played = [], levels = []
 class Sound {
-  currentTime = 0; state = 'running'; destination = {}
+  currentTime = 0; state = 'suspended'; destination = {}
   constructor() { ctx = this }
   createDynamicsCompressor() { return { connect: () => {} } }
   createGain() { const gain = { cancelScheduledValues: () => {}, setTargetAtTime: (v) => { gain.value = v } }; levels.push(gain); return { gain, connect: () => {} } }
@@ -15,21 +15,32 @@ class Sound {
   }
   async decodeAudioData(data) { return data }
   async suspend() { this.state = 'suspended' }
-  async resume() { this.state = 'running' }
+  async resume() { if (allowed) this.state = 'running' }
 }
-let music, ctx
+let music, ctx, allowed = false // allowed: whether the browser lets sound through
 const names = () => played.map((s) => s.name)
 let s
 beforeAll(async () => {
   window.AudioContext = Sound
   globalThis.fetch = async (url) => ({ arrayBuffer: async () => url.match(/([^/]+)\.mp3/)[1] })
   s = await import('./tunog.js')
+  s.tahimik(false)
   await new Promise((r) => setTimeout(r, 50))
 })
 beforeEach(() => { played.length = 0; document.body.innerHTML = '' })
 const press = (html) => { document.body.innerHTML = html; document.body.firstChild.click() }
 
-test('nothing sounds before the first tap; then every button has the sound of its page', () => {
+test('the music is loaded and at full strength as the app opens; held back, any touch starts it', () => {
+  expect(music?.buffer).toBe('himig')
+  expect(levels[0].value).toBe(.2)
+  expect(ctx.state).toBe('suspended')
+  allowed = true
+  window.dispatchEvent(new Event('touchend'))
+  expect(ctx.state).toBe('running')
+  expect(names()).toEqual([])
+})
+
+test('no button sounds before the first tap; then every button has the sound of its page', () => {
   s.pahina('same')
   expect(names()).toEqual([])
   press('<button>Ihulog</button>')
@@ -44,7 +55,7 @@ test('nothing sounds before the first tap; then every button has the sound of it
   expect(names().at(-1)).toBe('barya-1')
 })
 
-test('the music starts at the first tap, goes round without a seam, steps back for an opening, and rests when the app is not on the screen', async () => {
+test('the music goes round without a seam and steps back for an opening', async () => {
   await vi.waitFor(() => expect(music?.buffer).toBe('himig'))
   expect(music.loopEnd - music.loopStart).toBeCloseTo(78.367, 2)
   expect(levels[0].value).toBe(.2)
@@ -57,11 +68,23 @@ test('the music starts at the first tap, goes round without a seam, steps back f
   expect(music).toBe(was)
 })
 
+test('it rests while the app is not on the screen, whatever is touched', () => {
+  const hidden = vi.spyOn(document, 'hidden', 'get').mockReturnValue(true)
+  document.dispatchEvent(new Event('visibilitychange'))
+  s.tunog('magnet')
+  window.dispatchEvent(new Event('pointerup'))
+  expect(ctx.state).toBe('suspended')
+  hidden.mockRestore()
+  document.dispatchEvent(new Event('visibilitychange'))
+  expect(ctx.state).toBe('running')
+})
+
 test('the switch in Settings turns everything off, whatever happens after it, and on again', () => {
   s.tahimik(true)
   press('<button>Ihulog</button>')
   s.pahina('settings')
   document.dispatchEvent(new Event('visibilitychange'))
+  window.dispatchEvent(new Event('touchend'))
   expect(names()).toEqual([])
   expect(ctx.state).toBe('suspended')
   s.tahimik(false)
