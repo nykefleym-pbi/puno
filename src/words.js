@@ -17,7 +17,7 @@ export const APP = {
 export const TABS = [['home', 'Alkansya', 'alkansya'], ['tansan', 'Tansan', 'tansan'], ['history', 'Listahan', 'listahan'], ['settings', 'Settings', 'ayos']]
 
 // ---------- the four alkansyas ----------
-export const PICK = { title: 'Pumili ng alkansya', go: 'Ituloy' }
+export const PICK = 'Pumili ng alkansya'
 export const KINDS = {
   same: { title: 'Lata', what: 'Pare-pareho ang bawat hulog.', open: 'Buksan ang lata!' },
   growing: { title: 'Kawayan', what: 'Palaki nang palaki, paliit nang paliit, o halo\u2011halo.', open: 'Biyakin ang kawayan!' },

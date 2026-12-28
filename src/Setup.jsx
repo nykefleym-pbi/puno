@@ -2,28 +2,24 @@ import { useState } from 'react'
 import { dueOf, endDate, heaviest, makeChallenge } from './money.js'
 import { fullDay, peso, readAmount } from './format.js'
 import { HOW_OFTEN, KINDS, PICK, SETUP, range } from './words.js'
-import { WHOLE } from './art.js'
-import { Back, Button, Choice, Coins, Field, Icon } from './ui.jsx'
+import { TOP } from './art.js'
+import { Back, Button, Choice, Coins, Field } from './ui.jsx'
 import { Alkansya, Amount } from './Home.jsx'
 
-// All four alkansyas on one screen. The chosen one is in color and wiggles; the rest wait in gray.
-let last = 'same' // so coming back from the next page finds the same one chosen
-export function Pick() {
-  const [kind, setKind] = useState(last)
-  return (
-    <main className="pagpili">
-      <Back />
-      <h1 className="ip-title" tabIndex={-1}>{PICK.title}</h1>
-      <div className="pagpili__apat" role="radiogroup" aria-label={PICK.title}>
-        {Object.entries(KINDS).map(([k, { title }]) => (
-          <label key={k}><input className="ip-sr" type="radio" name="alkansya" checked={k === kind} onChange={() => setKind(last = k)} /><img src={WHOLE[k]} alt="" /><b>{title}</b></label>
-        ))}
-      </div>
-      <p aria-live="polite">{KINDS[kind].what}</p>
-      <a className="ip-btn ip-btn--lila" href={`#${kind}`}>{PICK.go}<Icon name="arrow" /></a>
-    </main>
-  )
-}
+// The four alkansyas, one standing in front of the next.
+export const Pick = () => (
+  <main className="pila">
+    <Back />
+    <h1 className="ip-title" tabIndex={-1}>{PICK}</h1>
+    <ul>
+      {Object.entries(KINDS).map(([kind, k]) => (
+        <li key={kind} className={`kulay--${kind} alk--${kind}`}>
+          <a href={`#${kind}`}><img src={TOP[kind]} alt="" /><span className="hugis"><b>{k.title}</b>{k.what}</span></a>
+        </li>
+      ))}
+    </ul>
+  </main>
+)
 
 const ALLOWED = { same: ['daily', 'weekly', 'biweekly', 'monthly'], growing: ['daily', 'weekly', 'biweekly', 'monthly'], board: ['daily', 'weekly'] }
 const QUICK = { same: [20, 50, 100, 500], growing: [10, 20, 50, 100], bill: [20, 50, 100] }
