@@ -1,8 +1,9 @@
 import { expect, test } from 'vitest'
 import {
-  addMoney, dateAt, dueOf, editEntry, endDate, fill, isFull, makeChallenge, missed, moveDates,
-  openCount, removeEntry, target, total,
+  addMoney, dateAt, dueOf, endDate, everFilled, fill, filled, isFull, loose, makeChallenge, missed, moveDates,
+  openCount, setDate, settle, target, total,
 } from './money.js'
+import { barya } from './barya.js'
 import { brief } from './format.js'
 
 const make = (kind, freq, amount, extra = {}) =>
@@ -108,31 +109,56 @@ test('extras count in the total and fill no circle', () => {
   expect(isFull(c)).toBe(true)
 })
 
-test('taking money out keeps the circles, and never more than the jar has', () => {
-  let c = fillTo(weekly20(), 5)
-  expect(total(c)).toBe(300)
-  c = addMoney(c, 'out', 100, '2027-02-01')
-  expect(total(c)).toBe(200)
-  expect(openCount(c)).toBe(47)
-  expect(() => addMoney(c, 'out', 201, '2027-02-01')).toThrow()
-  expect(() => removeEntry(addMoney(c, 'out', 200, '2027-02-01'), 5)).toThrow()
+test('taking money out: loose coins first, then the newest drops, and change stays behind', () => {
+  let c = addMoney(fillTo(weekly20(), 5), 'extra', 137, '2027-02-01') // 20 40 60 80 100, and 137 loose
+  expect(total(c)).toBe(437)
+  c = addMoney(c, 'out', 30, '2027-02-01')
+  expect([loose(c), filled(c).size]).toEqual([107, 5])
+  c = addMoney(c, 'out', 120, '2027-02-02') // 13 more than is loose, so week 5 goes and 87 of it stays
+  expect([loose(c), [...filled(c)], total(c)]).toEqual([87, [1, 2, 3, 4], 287])
+  expect(target(c, '2027-02-01').n).toBe(6)
+  expect(missed(c, '2027-02-01').map((x) => x.n)).toEqual([5])
+  c = fill(c, 5, '2027-02-03') // and it can be filled again
+  expect([total(c), filled(c).size, loose(c)]).toEqual([387, 5, 87])
+  expect(everFilled(c).size).toBe(5)
+  expect(() => addMoney(c, 'out', 388, '2027-02-03')).toThrow()
+  c = addMoney(c, 'out', 387, '2027-02-03')
+  expect([total(c), filled(c).size, loose(c), barya(c)]).toEqual([0, 0, 0, []])
+})
+
+test('a record from before keeps its total, and the numbers that were taken out open again', () => {
+  const before = fillTo(weekly20(), 5)
+  const old = { ...before, entries: [...before.entries, { id: 9, date: '2027-02-01', type: 'out', amount: 150, n: null }] }
+  const now = settle(old)
+  expect([total(now), [...filled(now)], loose(now)]).toEqual([150, [1, 2, 3], 30])
+  expect(settle(now)).toBe(now)
+})
+
+test('loose coins are always worth what was added, look the same every time, and never fill the screen', () => {
+  let c = weekly20()
+  const worth = () => Math.round(barya(c).reduce((a, v) => a + v * 100, 0)) / 100
+  for (const [type, amount] of [['extra', 1], ['extra', 500], ['out', 20.5], ['extra', 48500], ['extra', 0.99 + 1], ['out', 700], ['extra', 1e6], ['out', 999999]]) {
+    const had = barya(c)
+    c = addMoney(c, type, amount, '2027-01-02')
+    expect(worth()).toBe(loose(c))
+    expect(barya(c)).toEqual(barya(c))
+    if (type === 'extra' && had.length < 10) expect(barya(c).slice(0, had.length)).toEqual(had) // new ones land on top
+    expect(barya(c).length).toBeLessThanOrEqual(28)
+  }
 })
 
 test('a full jar stays full after the money is spent', () => {
   const c = fillTo(make('same', 'monthly', 1000), 12)
   expect(isFull(c)).toBe(true)
   expect(isFull(addMoney(c, 'out', 12000, '2027-12-31'))).toBe(true)
-  expect(isFull(removeEntry(c, 12))).toBe(false)
 })
 
-test('editing, removing and double taps', () => {
+test('a new date, double taps, and centavos', () => {
   let c = fill(fill(weekly20(), 1, '2027-01-02'), 1, '2027-01-02')
   expect(c.entries).toHaveLength(1)
-  c = editEntry(c, 1, { amount: 25.5, date: '2027-01-03' })
-  expect(total(c)).toBe(25.5)
-  c = removeEntry(c, 1)
-  expect(openCount(c)).toBe(52)
-  expect(total([0.1, 0.2].reduce((x, a) => addMoney(x, 'extra', a, '2027-01-02'), c))).toBe(0.3)
+  c = setDate(c, 1, '2027-01-03')
+  expect([c.entries[0].date, total(c)]).toEqual(['2027-01-03', 20])
+  expect(total([0.1, 0.2].reduce((x, a) => addMoney(x, 'extra', a, '2027-01-02'), weekly20()))).toBe(0.3)
 })
 
 test('amounts under the coin stacks stay short', () => {

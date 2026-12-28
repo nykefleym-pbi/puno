@@ -95,7 +95,7 @@ export const Note = ({ kind, title, live = 'status', children }) => (
 export const Back = () => <Button look="quiet" className="ip-btn--icon balik" aria-label={COMMON.back} onClick={() => history.back()}><Icon name="back" /></Button>
 
 // The browser's own dialog keeps focus inside, and Android's Back button closes it before anything else.
-function Dialog({ className, label, onClose, children }) {
+export function Dialog({ className, label, onClose, children }) {
   const ref = useRef(null)
   useEffect(() => { ref.current.showModal() }, [])
   return (

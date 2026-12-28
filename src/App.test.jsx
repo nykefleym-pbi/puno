@@ -39,31 +39,37 @@ const startWeekly = async () => {
   await go('')
 }
 
-test('first drop, undo, a double tap, and reopening the app', async () => {
+test('first drop, a double tap, the pop-up that follows it, and reopening the app', async () => {
   expect(screen.getByRole('heading', { name: 'Aking alkansyang digital' })).toBeTruthy()
   await startWeekly()
-  expect(jar().getByText('Kulang pa ng ₱27,560')).toBeTruthy()
-  expect(screen.getByText('Target').parentElement.textContent).toBe('Target ₱27,560')
+  expect(jar().getByText('Target').textContent).toBe('Target ₱27,560')
+  expect(jar().getByText('Week 1 - 52')).toBeTruthy()
   expect(screen.getByText('Week 1, ngayon')).toBeTruthy()
-  expect(document.querySelector('.is-waiting')).toBeTruthy() // a coin waits at the slot
+  expect(document.querySelector('.is-waiting')).toBeTruthy() // the hand waits at the slot
   await drop()
   expect(jar().getByText('₱20')).toBeTruthy()
-  expect(button('Maglagay ng paalala')).toBeTruthy()
-  expect(document.querySelector('.is-in')).toBeTruthy()
-  await go('history')
-  await go('')
-  expect(document.querySelector('.is-in')).toBeNull() // the coin drops once, not each time Home opens
-  await tap('Bawiin')
-  expect(jar().getByText('₱0')).toBeTruthy()
-  await tap('Week 1, ₱20, hindi pa, Sat, Jan 2')
+  expect(screen.getByText(/^₱20, pasok!/)).toBeTruthy()
+  expect(document.querySelector('.is-waiting')).toBeNull() // nothing is due, so it is gone
+  for (const gone of ['Bawiin', 'Maglagay ng paalala', 'Mga naunang hulog']) expect(screen.queryByRole('button', { name: gone })).toBeNull()
+  expect(screen.queryByText(/Kulang pa ng|Susunod na tansan|Bagong tansan|I.tap kapag/)).toBeNull()
+  // the reminder and the home screen come once, in a pop-up of their own
+  expect(await screen.findByRole('dialog', { name: 'Para hindi makalimutan' }, { timeout: 4000 })).toBeTruthy()
+  await tap('Mamaya na')
+  expect(screen.queryByRole('dialog')).toBeNull()
   await open()
   expect(jar().getByText('₱20')).toBeTruthy()
   expect(screen.getByText('Week 2, Sat, Jan 9')).toBeTruthy()
-  expect(document.querySelector('.alk__slot').children).toHaveLength(0) // nothing is due, so the slot is empty
-  // Tapping a filled circle opens it instead of counting twice, and can take the drop back.
+  await new Promise((r) => setTimeout(r, 1100))
+  expect(screen.queryByRole('dialog')).toBeNull()
+  // Tapping a filled number shows it instead of counting twice. Only its day can change, and there is no way to take it back.
   await tap('Week 1, ₱20, naihulog na')
-  await tap('Hindi pala naihulog')
-  expect(jar().getByText('₱0')).toBeTruthy()
+  const sheet = within(screen.getByRole('dialog', { name: 'Week 1' }))
+  expect(sheet.getAllByRole('button').map((x) => x.textContent)).toEqual(['Cancel', 'I-save'])
+  await user.clear(sheet.getByLabelText('Kailan?'))
+  await user.type(sheet.getByLabelText('Kailan?'), '2027-01-01')
+  await tap('I-save')
+  await go('history')
+  expect(button(/^Week 1 *Fri, Jan 1/)).toBeTruthy()
 })
 
 test('a missed week: fill it late, or move the dates', async () => {
@@ -78,30 +84,49 @@ test('a missed week: fill it late, or move the dates', async () => {
   await tap('Iusog')
   expect(screen.queryByText('1 hulog ang naiwan: ₱40')).toBeNull()
   expect(button('Week 2, ₱40, hindi pa, Sat, Jan 16')).toBeTruthy()
-  await tap('Bawiin')
+})
+
+test('a missed week, filled late', async () => {
+  await startWeekly()
+  await drop()
+  await open('2027-01-12')
   await tap('Ihulog ang Week 2, ₱40')
   expect(jar().getByText('₱60')).toBeTruthy()
   expect(screen.queryByText('1 hulog ang naiwan: ₱40')).toBeNull()
 })
 
-test('extra, too much out, and money out', async () => {
+test('dagdag lies loose under the numbers; sungkit takes that first, then the newest numbers', async () => {
   await startWeekly()
+  await drop()
+  await drop()
   const money = async (choice, amount) => {
     await tap('Dagdag o sungkit')
     await user.click(screen.getByLabelText(choice))
     await user.type(screen.getByLabelText('Magkano?'), amount)
     await tap('I-save')
   }
+  expect(screen.queryByRole('img', { name: /^Dagdag/ })).toBeNull()
   await money('Dagdag hulog', '500')
-  expect(jar().getByText('₱500')).toBeTruthy()
-  await money('May sinungkit', '501')
-  expect(screen.getByRole('alert').textContent).toBe('₱500 lang ang laman ng alkansya.')
+  expect(jar().getByText('₱560')).toBeTruthy()
+  expect(screen.getByRole('img', { name: 'Dagdag: ₱500' }).children.length).toBeGreaterThan(1)
+  await money('May sinungkit', '561')
+  expect(screen.getByRole('alert').textContent).toBe('₱560 lang ang laman ng alkansya.')
   await tap('Cancel')
   await money('May sinungkit', '100.50')
-  expect(jar().getByText('₱399.50')).toBeTruthy()
-  expect(screen.getByText('0 sa 52 hulog')).toBeTruthy()
+  expect(jar().getByText('₱459.50')).toBeTruthy()
+  expect(screen.getByRole('img', { name: 'Dagdag: ₱399.50' })).toBeTruthy()
+  expect(button('Week 2, ₱40, naihulog na')).toBeTruthy()
+  await money('May sinungkit', '409.50')
+  expect(jar().getByText('₱50')).toBeTruthy()
+  expect(button('Week 1, ₱20, naihulog na')).toBeTruthy()
+  expect(button('Week 2, ₱40, hindi pa, Sat, Jan 9')).toBeTruthy()
+  expect(screen.getByRole('img', { name: 'Dagdag: ₱30' })).toBeTruthy()
+  await drop() // week 2 again: the record with both is still a good one
+  await open()
+  expect(jar().getByText('₱90')).toBeTruthy()
   await go('history')
-  expect(screen.getByText('−₱100.50')).toBeTruthy()
+  expect(screen.getByText('−₱409.50')).toBeTruthy()
+  expect(screen.getAllByRole('button', { name: /^2 *Week 2|^Week 2/ })).toHaveLength(2)
 })
 
 test('the 365-day challenge in a mixed order keeps its amounts', async () => {
@@ -116,16 +141,15 @@ test('the 365-day challenge in a mixed order keeps its amounts', async () => {
   expect(amount).toContain('Day 1, ngayon')
   await open() // the record is read back and checked
   expect(next()).toBe(amount)
-  expect(screen.getByText('0 sa 365 hulog')).toBeTruthy()
   await drop()
-  expect(screen.getByText('1 sa 365 hulog')).toBeTruthy()
+  await go('settings')
+  expect(screen.getByText(/1 sa 365 hulog/)).toBeTruthy()
 })
 
-test('a new tansan shows up with the drop, and money from skipped spending keeps its reason', async () => {
+test('a new tansan waits in its own tab, and money from skipped spending keeps its reason', async () => {
   await startWeekly()
   await drop()
-  expect(screen.getByText('Bagong tansan: Buena mano!')).toBeTruthy()
-  expect(screen.getByRole('link', { name: /Susunod na tansan: Pitong sunod/ }).textContent).toContain('6 hulog na lang')
+  expect(screen.queryByText(/tansan:/)).toBeNull()
   await tap('Dagdag o sungkit')
   await user.type(screen.getByLabelText('Magkano?'), '120')
   await tap('Nagbaon')
@@ -134,6 +158,7 @@ test('a new tansan shows up with the drop, and money from skipped spending keeps
   await go('tansan')
   expect(screen.getByRole('heading', { name: '1 sa 12 ang nakuha mo' })).toBeTruthy()
   expect(screen.getAllByRole('img', { name: 'Nakuha na' })).toHaveLength(1)
+  expect(screen.getByRole('link', { name: /Susunod na tansan: Pitong sunod/ }).textContent).toContain('6 hulog na lang')
   await open() // the reason is part of the record
   await go('history')
   expect(screen.getByText('Nagbaon')).toBeTruthy()
@@ -188,21 +213,26 @@ test('the number board: any number, never late', async () => {
   await tap('Simulan na!')
   await go('')
   await tap('Numero 42, hindi pa')
-  expect(jar().getByText('Kulang pa ng ₱5,008')).toBeTruthy()
+  expect(jar().getByText('₱42')).toBeTruthy()
   expect(screen.getByText('Naihulog ngayon: ₱42')).toBeTruthy()
   await open('2027-02-20')
   expect(screen.getByText('Pumili ng numero')).toBeTruthy()
   expect(screen.queryByText(/ang naiwan/)).toBeNull()
 })
 
-test('daily saving shows 30 drops at a time, starting where you are', async () => {
+test('daily saving shows 30 drops at a time, starting where you are; the i explains the rest', async () => {
   await go('same')
   await tap('Simulan na!')
   await open('2027-02-10')
-  expect(screen.getByText('Day 31 hanggang 60')).toBeTruthy()
-  await tap('Mga naunang hulog')
+  expect(jar().getByText('Day 31 - 60 of 365')).toBeTruthy()
+  await tap('Day 1 - 30')
+  expect(jar().getByText('Day 1 - 30 of 365')).toBeTruthy()
   expect(button('Day 1, ₱20, hindi pa, Sat, Jan 2')).toBeTruthy()
   expect(screen.getByText('39 hulog ang naiwan: ₱780')).toBeTruthy()
+  await tap('Paano gamitin ang alkansya')
+  const sheet = within(screen.getByRole('dialog'))
+  expect(sheet.getByText('Mag-swipe')).toBeTruthy()
+  expect(sheet.getByText('0 sa 365 hulog')).toBeTruthy()
 })
 
 test('back up, lose everything, restore', async () => {
@@ -281,6 +311,9 @@ test('after the last date, an open circle can still be filled or left', async ()
   await open('2028-01-05')
   expect(screen.getByText('Month 12, Thu, Dec 2')).toBeTruthy()
   await tap('Tapusin na sa ₱220')
+  await tap('Huwag muna') // it asks first, because this cannot be taken back
+  await tap('Tapusin na sa ₱220')
+  await tap('Tapusin na')
   await go('history')
   expect(screen.getByText('₱220 sa ₱240, tapos na')).toBeTruthy()
 })
@@ -307,7 +340,7 @@ test('a record from the first version opens unchanged in this one', async () => 
   await open('2026-12-27')
   expect(screen.getByRole('heading', { name: 'My ipon' })).toBeTruthy()
   expect(jar().getByText('₱459.50')).toBeTruthy()
-  expect(screen.getByText('2 sa 52 hulog')).toBeTruthy()
+  expect(button('Week 2, ₱40, naihulog na')).toBeTruthy()
   expect(button('Week 3, ₱60, hindi pa, Sat, Dec 26')).toBeTruthy()
   expect(JSON.parse(localStorage.getItem('puno'))).toEqual(JSON.parse(v1))
   await go('history')
