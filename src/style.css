@@ -11,7 +11,7 @@
 .kulay--same { --body: #c92f13; --lit: #ee5429; --deep: #8f1c0c; }
 .kulay--growing { --body: #2d7327; --lit: #64a031; --deep: #154f2c; }
 .kulay--board { --body: #0c6c6d; --lit: #2b938b; --deep: #063f4e; }
-.kulay--bill { --body: #c23f6b; --lit: #ff9dbb; --deep: #8f2350; }
+.kulay--bill { --body: #c23f6b; --lit: #e06a94; --deep: #8f2350; }
 @font-face { font-family: "Bitter"; font-display: swap; src: url("fonts/Bitter.woff2") format("woff2"); }
 @font-face { font-family: "Alegreya Sans"; font-weight: 400 500; font-display: swap; src: url("fonts/AlegreyaSans.woff2") format("woff2"); }
 @font-face { font-family: "Alegreya Sans"; font-weight: 700; font-display: swap; src: url("fonts/AlegreyaSans-Bold.woff2") format("woff2"); }
