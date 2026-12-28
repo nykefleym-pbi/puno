@@ -107,6 +107,8 @@ small { font-size: .9375rem; }
 .panungkit > b { position: absolute; left: -23px; bottom: -4px; width: 46px; height: 52px; background: url("pics/magnet.webp") 0 0 / 100% 100%; }
 .panungkit--patpat > i { left: -3.5px; width: 7px; bottom: 30px; height: calc(var(--haba) - 30px); background: linear-gradient(90deg, #f4c67e 35%, #d9a35a 35% 65%, #a06a2e 65%); }
 .panungkit--patpat > b { background-image: url("pics/patpat.webp"); left: -22px; width: 44px; height: 55px; }
+.ikid { position: absolute; left: 16.4%; top: 82.5%; width: 23.4%; aspect-ratio: 264 / 152; rotate: 11deg; background: url("pics/ikid.webp") 0 0 / 100% 100%; } /* what the string hangs from */
+.ikid--bola { left: 18.4%; top: 80%; width: 18.6%; aspect-ratio: 1; rotate: none; background-image: url("pics/bola.webp"); }
 .papel { display: block; aspect-ratio: 1; background: url("pics/papel.webp") var(--ika) 0 / 500% 100%; }
 .is-in--piso { aspect-ratio: 1; background: url("pics/hulog.webp") 100% 0 / 1200% 100%; } /* twelve turns of the same coin, side by side */
 

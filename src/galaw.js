@@ -77,9 +77,9 @@ export function galaw(alk, { resting, again, papel, fell = [], rain = [], gone =
       const long = tip - sy + top * .1
       tool.style.setProperty('--haba', `${long}px`)
       tool.innerHTML = '<i></i><b></b>'
-      if (parent === slot) { // held between the same fingers that put the money in
+      if (parent === slot) { // its reel or knob held by the same fingers that put the money in
         const h = hand.cloneNode(true), w = o.width * .58
-        h.className = 'kamay'; h.lastChild.remove(); tool.append(h)
+        h.className = 'kamay'; h.lastChild.className = `ikid ${papel ? 'ikid--bola' : ''}`; h.prepend(h.lastChild); tool.append(h)
         Object.assign(h.style, { width: `${w}px`, left: `${w * -.28}px`, bottom: `${long - w * .13}px` })
       }
       run(tool, rig, { duration: end })
