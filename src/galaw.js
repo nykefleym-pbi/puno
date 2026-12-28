@@ -36,7 +36,7 @@ export function galaw(alk, { resting, again, papel, fell = [], rain = [], gone =
       { transform: again ? 'none' : AWAY, offset: 1 },
     ].filter((f, i, all) => !i || f.offset > all[i - 1].offset)
     run(hand, frames.map((f) => ({ ...f, visibility: 'visible' })), { duration: end, delay: at, fill: 'backwards' })
-    if (coin) { held.classList.add('hawak--piso'); runs.push({ cancel: () => held.classList.remove('hawak--piso') }) }
+    if (coin && papel) { held.classList.add('hawak--piso'); runs.push({ cancel: () => held.classList.remove('hawak--piso') }) }
     run(held, { opacity: [0, 0] }, { duration: left - release, delay: at + release, fill: 'none' })
     const money = add(slot, papel && !coin ? `is-in papel ${papel}` : 'is-in is-in--piso')
     run(money, [{ transform: 'translateY(6%)', opacity: 1 }, { transform: 'translateY(125%)', opacity: 1 }], { duration: 260, delay: at + release, easing: 'cubic-bezier(.45, 0, .85, .6)', fill: 'forwards' })

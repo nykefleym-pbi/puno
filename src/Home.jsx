@@ -131,7 +131,7 @@ function Open({ c, today, act, onFill, onOpen, onFinish }) {
           <Button wide onClick={onFinish}>{HOME.finishWith(saved)}</Button>
         </Note>}
         <Missed c={c} today={today} onFill={onFill} onOpen={onOpen} onFinish={onFinish} />
-        <Tracker c={c} today={today} pages={pages} roll={roll} heap={heapHigh(coins.length)} onFill={onFill} onOpen={onOpen}
+        <Tracker c={c} today={today} pages={pages} at={at} roll={roll} heap={heapHigh(coins.length)} onFill={onFill} onOpen={onOpen}
           onTurn={(e) => { const p = Math.round(e.target.scrollLeft / (e.target.clientWidth || 1)); if (pages[p]) setAt(p) }} />
         <Loose coins={coins} sum={loose(c)} />
       </Alkansya>
@@ -185,7 +185,7 @@ const place = (p, i) => { const [x, row] = p.spots[i]; return { left: `${(x / p.
 const SLIP = .79 // paper lies flatter than coins
 const mukha = (i) => `mukha-${(i % 4) + 1}` // one of four ways a coin can lie
 const kind = (c) => (c.kind === 'bill' ? `numero--papel ${papel(c.amount)}` : '')
-function Tracker({ c, today, pages, roll, heap, onFill, onOpen, onTurn }) {
+function Tracker({ c, today, pages, at, roll, heap, onFill, onOpen, onTurn }) {
   const done = filled(c)
   const next = target(c, today)
   const late = new Set(missed(c, today).map((x) => x.n))
@@ -196,11 +196,11 @@ function Tracker({ c, today, pages, roll, heap, onFill, onOpen, onTurn }) {
   const state = (x) => (done.has(x.n) ? 'is-done' : x.n === next?.n ? 'is-today' : late.has(x.n) ? 'is-missed' : '')
   return (
     <section className="mga-hulog" aria-label={HOME.drops} ref={roll} onScroll={onTurn} style={{ '--heap': heap }}>
-      {pages.map((cells) => (
-        <ul key={cells[0].n} className={board ? 'tabla' : 'tumpok'} style={lay && shape(lay)}>
+      {pages.map((cells, p) => ( // only the page in view can be reached with a keyboard or a screen reader; the dots lead to the others
+        <ul key={cells[0].n} className={board ? 'tabla' : 'tumpok'} style={lay && shape(lay)} aria-hidden={p !== at || undefined}>
           {cells.map((x, i) => (
             <li key={x.n} style={lay && place(lay, i)}>
-              <button type="button" data-n={x.n} className={`numero ${kind(c)} ${mukha(i)} ${state(x)}`} aria-label={describe(x)}
+              <button type="button" data-n={x.n} tabIndex={p === at ? undefined : -1} className={`numero ${kind(c)} ${mukha(i)} ${state(x)}`} aria-label={describe(x)}
                 onClick={() => (done.has(x.n) ? onOpen({ type: 'entry', id: c.entries.find((e) => e.type === 'drop' && e.n === x.n).id }) : onFill(x.n))}><b>{x.n}</b></button>
             </li>
           ))}
