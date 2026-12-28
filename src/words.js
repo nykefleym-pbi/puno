@@ -10,7 +10,7 @@ export const APP = {
   restore: 'May dati ka nang ipon? Ibalik natin.',
   again: 'Ipon tayo ulit?',
   againOld: 'Ituloy natin ang dating ipon', againNew: 'Bagong alkansya naman ngayon',
-  moved: 'Lumipat na si Punô.', movedText: (url) => `Buksan ang ${url} kapag may signal. Kasama mong lilipat ang ipon mo.`,
+  moved: 'Lumipat na si Punô.', movedText: (url) => `Nasa ${url} na siya. Kasama mong lilipat ang ipon mo, basta may signal.`, movedAct: 'Buksan ang bagong Punô',
   heroAlt: 'Babaeng naghuhulog ng piso sa lata ng alkansya',
   lolaAlt: 'Lolang yakap ang punô niyang alkansya',
 }
