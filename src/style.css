@@ -144,21 +144,21 @@ small { font-size: .9375rem; }
 .paa { padding: 0 13px 16px; }
 
 /* The pages lie side by side, and a finger moves them. The rows share the height there is, up to as far apart as the columns are. */
-.mga-hulog { --col: calc((var(--wide) * .964 - 26px) / var(--across)); container-type: size; box-sizing: content-box; flex: 1 1 auto; min-height: calc(var(--rows) * var(--min, 40px)); max-height: calc(var(--rows) * var(--col)); margin: auto 0; padding: 6px 0; display: flex; overflow-x: auto; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; scrollbar-width: none; }
+.mga-hulog { --col: calc((var(--wide) * .964 - 26px) / var(--across)); box-sizing: content-box; flex: 1 1 auto; min-height: calc(var(--rows) * var(--min, 40px)); max-height: calc(var(--rows) * var(--col) * var(--flat, 1)); margin: auto 0; padding: 6px 0; display: flex; overflow-x: auto; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; scrollbar-width: none; }
 .mga-hulog::-webkit-scrollbar { display: none; }
 .mga-hulog > * { flex: none; width: 100%; scroll-snap-align: center; scroll-snap-stop: always; }
-.tumpok { --row: calc(100cqh / var(--rows)); --d: calc(min(var(--col), var(--row)) * .87); display: grid; grid-template: repeat(var(--rows), minmax(0, 1fr)) / repeat(var(--across), var(--col)); justify-content: center; }
-.tumpok:has(.numero--papel) { --d: min(var(--col) * .87, var(--row) * 1.16); }
-.tumpok li { position: relative; display: grid; place-items: center; }
+.mga-hulog:has(.numero--papel) { --flat: .76; } /* paper is not as high as it is wide */
+.tumpok { display: grid; grid-template: repeat(var(--rows), minmax(0, 1fr)) / repeat(var(--across), var(--col)); justify-content: center; }
+.tumpok li { position: relative; display: flex; align-items: center; justify-content: center; }
 /* An empty place is a hollow; a saved coin lies in it: a real edge, its own tilt, and a shadow. Every coin gets the same light. */
-.numero { appearance: none; position: relative; border: 0; padding: 0; width: var(--d); height: var(--d); display: grid; place-items: center; cursor: pointer; font: 700 clamp(.875rem, var(--d) * .38, 1.375rem) / 1 var(--text); color: var(--krema); background: none; -webkit-tap-highlight-color: transparent; }
+.numero { appearance: none; position: relative; border: 0; padding: 0; height: 87%; aspect-ratio: 1; display: grid; place-items: center; cursor: pointer; font: 700 calc(6.5rem / var(--across)) / 1 var(--text); color: var(--krema); background: none; -webkit-tap-highlight-color: transparent; }
 .numero b { position: relative; }
 .numero::after { content: ""; position: absolute; inset: -7%; } /* a little more to tap */
-.tumpok li::before { content: ""; position: absolute; width: calc(var(--d) - 6px); height: calc(var(--d) - 6px); border-radius: 50%; background: color-mix(in srgb, var(--deep) 72%, transparent); box-shadow: inset 0 3px 3px -1px rgba(20, 4, 2, .42), 0 1px 0 rgba(255, 240, 214, .2); }
+.tumpok li::before { content: ""; position: absolute; left: 50%; top: 50%; translate: -50% -50%; height: calc(87% - 6px); aspect-ratio: 1; border-radius: 50%; background: color-mix(in srgb, var(--deep) 72%, transparent); box-shadow: inset 0 3px 3px -1px rgba(20, 4, 2, .42), 0 1px 0 rgba(255, 240, 214, .2); }
 .tabla li::before { border-radius: 3px; }
-.numero--papel { height: calc(var(--d) * .78); }
+.numero--papel { height: 90%; aspect-ratio: 1.28; }
 .numero--papel::after { inset: 0 -7%; }
-.tumpok li:has(.numero--papel)::before { width: calc(var(--d) - 4px); height: calc(var(--d) * .74); border-radius: 2px; }
+.tumpok li:has(.numero--papel)::before { height: 86%; aspect-ratio: 1.3; border-radius: 2px; }
 .numero, .numero::before { border-radius: 50%; }
 .numero::before { content: ""; position: absolute; inset: 3px; }
 .tabla .numero, .tabla .numero::before { border-radius: 3px; }
