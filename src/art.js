@@ -5,5 +5,5 @@ const each = (part) => Object.fromEntries(['same', 'growing', 'board', 'bill'].m
 
 export const TOP = each('*-top'), OPEN = each('*-open'), HAND = each('hand-*')
 export const PISO = pic('piso'), PAPEL = pic('papel'), LOLA = pic('lola')
-export const LOGO = pic('logo'), SIMULA = pic('simula'), TUBO = pic('tubo') // the starting page
+export const LOGO = pic('logo'), SIMULA = pic('simula'), DALIRI = pic('daliri'), BRASO = pic('braso'), TUBO = pic('tubo') // the starting page
 export const tansanPic = (id) => pic(`tansan-${id}`)
