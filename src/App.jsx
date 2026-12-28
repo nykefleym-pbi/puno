@@ -5,7 +5,7 @@ import { brief, month } from './format.js'
 import { BRASO, DALIRI, LOGO, LOLA, SIMULA, TUBO, tansanPic } from './art.js'
 import { download, forget, load, parse, resume, save, shelve, start } from './store.js'
 import { freshTansan, nextTansan, tansan } from './tansan.js'
-import { Alert, Button, Icon, Note } from './ui.jsx'
+import { Alert, Button, Icon, Lila, Note } from './ui.jsx'
 import { Pick, Setup } from './Setup.jsx'
 import { Amount, Drop, Home, Next } from './Home.jsx'
 import { Earlier, Entries, Entry, Money, Move, Reminder, byMonth } from './Sheets.jsx'
@@ -150,6 +150,7 @@ const Welcome = ({ onRestore }) => (
     <div className="simula__pic" role="img" aria-label={APP.heroAlt}>
       {/* she, the fingers behind the coin, the coin, then her hand: the last three move as one arm */}
       <div className="eksena">
+        <Lila name="babae" />
         <img src={SIMULA} alt="" />
         <img className="braso" src={DALIRI} alt="" />
         <i className="butas"><i className="braso"><i className="kusing" /></i></i>
@@ -160,13 +161,13 @@ const Welcome = ({ onRestore }) => (
     <p><b>{APP.pitch[0]}</b> {APP.pitch[1]}</p>
     <a className="ip-btn ip-btn--lila" href="#pick"><Icon name="play" />{APP.start}<Icon name="arrow" /></a>
     <FilePick className="ip-btn simula__balik" onFile={onRestore}><Icon name="cloud" />{APP.restore}</FilePick>
-    <img className="simula__tubo" src={TUBO} alt="" />
+    <div className="simula__tubo"><Lila name="burol" /><img src={TUBO} alt="" /></div>
   </main>
 )
 
 const Again = () => (
   <main className="isapa">
-    <img src={LOLA} alt={APP.lolaAlt} />
+    <div className="isapa__lola"><Lila name="lola" /><img src={LOLA} alt={APP.lolaAlt} /></div>
     <div>
       <h1 className="ip-title ip-title--xl" tabIndex={-1}>{APP.again}</h1>
       <p>{APP.againLine}</p>
@@ -201,6 +202,7 @@ function Caps({ c, today, caps }) {
   const row = c && c.circles[0].slot !== null ? streak(c, today) : 0
   return (
     <main className="screen">
+      <Lila name="sulok" />
       <h1 className="ip-title" tabIndex={-1}>{TANSAN.title}</h1>
       <p>{TANSAN.line}</p>
       {(next || row > 1) && <section className={`banda hugis kulay--${c.kind}`}>
@@ -238,6 +240,7 @@ function Stacks({ c }) {
 
 const History = ({ c, past, onOpen }) => (
   <main className="screen">
+    <Lila name="sulok" from={1} />
     <h1 className="ip-title" tabIndex={-1}>{LIST.title}</h1>
     <p>{LIST.line}</p>
     {c && <section aria-label={c.name}>
@@ -273,6 +276,7 @@ function Settings({ c, today, settings, onOpen, onBackUp, onRestore, onStop }) {
   const add = useAddToHome()
   return (
     <main className="screen">
+      <Lila name="sulok" from={2} />
       <h1 className="ip-title" tabIndex={-1}>{SETTINGS.title}</h1>
       {c && <section>
         <header className={`banda hugis kulay--${c.kind}`}><h2>{c.name}</h2><p>{LIST.of(total(c), c.goal)}. {HOME.count(filled(c).size, c.circles.length)}.</p></header>

@@ -34,6 +34,12 @@ h1:focus { outline: none; }
 .top-notes:not(:empty) { padding: 16px; display: grid; gap: 12px; }
 .top-notes .note { margin: 0; }
 
+/* ---------- lilac patches behind the pictures and in a page's corner; their outlines are in lila.js ---------- */
+.lila { display: block; width: 100%; pointer-events: none; }
+main:has(> .lila) { position: relative; isolation: isolate; }
+.lila--sulok { position: absolute; z-index: -1; top: 0; right: 0; width: 62%; }
+.screen > .lila--sulok { width: 46%; }
+
 /* ---------- type: a heavy slab for money, titles and names, like the lettering on a karatula, and a plain hand for the rest ---------- */
 .ip-title { font: 400 2.375rem/1.06 var(--display); letter-spacing: -.025em; text-wrap: balance; overflow-wrap: anywhere; }
 .ip-title--xl { font-size: 4.25rem; line-height: .95; }
@@ -203,12 +209,14 @@ html:has(.simula) { background: #fef7f5; }
 .simula__balik { min-height: 50px; margin: 14px 0 6px; padding: 8px 18px; gap: 10px; font-size: min(1.0625rem, 4.3vw); white-space: nowrap; color: #2a1548; background: none; border: 2px solid #6a38a4; border-radius: 99px; cursor: pointer; }
 .simula__balik:active { background: #ecdcfa; }
 .simula__balik .ip-ic { width: 26px; height: 26px; }
-.simula__tubo { width: calc(100% + 40px); margin: auto -20px 0; }
+.simula__tubo { position: relative; width: calc(100% + 40px); margin: auto -20px 0; aspect-ratio: 1024 / 200; overflow: clip; }
+.simula__tubo > * { position: absolute; top: 0; width: 100%; }
 
 /* ---------- after the first alkansya: another one? ---------- */
 .isapa { min-height: 100dvh; display: flex; flex-direction: column; }
-.isapa > img { width: 100%; flex: 1 1 0; min-height: 44dvh; object-fit: contain; object-position: 100% 100%; } /* the paper goes on around the picture, so nothing is ever cut off */
-.isapa > div { padding: 18px 16px calc(var(--dock) - 40px); }
+.isapa__lola { position: relative; flex: 1 1 0; min-height: 44dvh; }
+.isapa__lola > * { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; object-position: 100% 100%; } /* the paper goes on around the picture, so nothing is ever cut off */
+.isapa > div:last-child { padding: 18px 16px calc(var(--dock) - 40px); }
 .isapa h1 { font-size: 5.25rem; line-height: 1; margin-left: -4px; }
 .isapa p { text-wrap: balance; margin: 14px 0 18px; max-width: 24rem; font-size: 1.1875rem; line-height: 1.3; }
 .balik { justify-content: flex-start; margin: -6px 0 2px -2px; }
@@ -377,7 +385,7 @@ dialog::backdrop { background: rgba(29, 25, 27, .66); }
   .simula p { margin: 6px 0 12px; }
   .ip-btn--lila { min-height: 54px; }
   .simula__balik { min-height: 46px; margin-top: 10px; }
-  .simula__tubo { height: 58px; object-fit: cover; object-position: 50% 0; }
+  .simula__tubo { height: 58px; aspect-ratio: auto; }
 }
 
 @media (max-height: 659px) { :root { --min: 38px; } }

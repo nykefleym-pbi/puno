@@ -3,7 +3,7 @@ import { dueOf, endDate, heaviest, makeChallenge } from './money.js'
 import { fullDay, peso, readAmount } from './format.js'
 import { HOW_OFTEN, KINDS, PICK, SETUP, range } from './words.js'
 import { TOP } from './art.js'
-import { Back, Button, Choice, Coins, Field } from './ui.jsx'
+import { Back, Button, Choice, Coins, Field, Lila } from './ui.jsx'
 import { Alkansya, Amount } from './Home.jsx'
 
 // The four alkansyas, one standing in front of the next.
@@ -47,6 +47,7 @@ export function Setup({ kind, today, onStart }) {
 
   return (
     <main className={`setup kulay--${kind}`}>
+      <Lila name="sulok" from={2} />
       <form noValidate onSubmit={(e) => { e.preventDefault(); if (ok) onStart(plan) }}>
         <div className="itaas">
           <Back />

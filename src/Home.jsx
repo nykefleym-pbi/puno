@@ -3,7 +3,7 @@ import { dueOf, endDate, filled, isFull, missed, openCount, streak, target, tota
 import { peso } from './format.js'
 import { BADGES, FULL, HOME, HOW_OFTEN, KINDS, MOVE, TANSAN, shake, unitOf } from './words.js'
 import { HAND, OPEN, PAPEL, PISO, TOP, tansanPic } from './art.js'
-import { Button, Icon, Note } from './ui.jsx'
+import { Button, Icon, Lila, Note } from './ui.jsx'
 
 // The alkansya itself: a top with its slot, over a body that is as tall as what is printed on it.
 export function Alkansya({ kind, waiting, coin = 0, opened, className = '', children }) {
@@ -53,6 +53,7 @@ export function Home({ c, today, tips, coin, goal, onFill, onOpen, onFinish }) {
   const kalog = joke && <p className="kalog">{row > 2 ? HOME.rest(row, dueOf(c, next)) : joke}</p>
   return (
     <main className={`bahay kulay--${c.kind}`}>
+      <Lila name="sulok" />
       <div className="itaas">
         <h1 className="pangalan" tabIndex={-1}>{c.name}</h1>
         {kalog}
@@ -178,6 +179,7 @@ function Full({ c, onFinish, onOpen }) {
   const lay = pile(52, c.kind === 'bill' ? SLIP : undefined)
   return (
     <main className={`bahay puno kulay--${c.kind}`}>
+      <Lila name="sulok" from={1} />
       <div className="itaas">
         <h1 className="ip-title ip-title--xl" ref={title} tabIndex={-1}>{opened ? FULL.title2 : FULL.title}</h1>
         {!opened && <p>{FULL.line(c.name)}{openCount(c) > 0 && ` ${FULL.open}`}</p>}
