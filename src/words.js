@@ -38,7 +38,7 @@ export const SETUP = {
   ends: (c) => [c.circles[0], c.circles.at(-1)].map((x) => `${unitOf(c)} ${x.n}: ${peso(x.amount)}.`).join(' '),
   mixed: (c) => `Parang bunutan sa tindahan: ${peso(c.amount)} hanggang ${peso(Math.max(...c.circles.map((x) => x.amount)))}, hindi sunod-sunod.`,
   bill: 'Anong papel ang itatago mo?',
-  start: 'Kailan ang simula?', startGrowing: 'Uumpisahan kong maghulog sa...', startError: 'Pumili ng petsa mula ngayon.',
+  start: 'Uumpisahan kong maghulog sa...', startError: 'Pumili ng petsa mula ngayon.',
   plan: 'Aking pangako', full: 'Ako’y makaka-ipon ng', reason: 'Para panggastos sa',
   firstDrop: 'Uumpisahan ko sa', lastDrop: 'At matatapos sa', count: 'Skedyul ng Hulog',
   countOf: (n, often) => `${n}, ${often}`, countBoard: '100 numero, walang late', countBill: (a) => `100 piraso ng ${peso(a)}`,
