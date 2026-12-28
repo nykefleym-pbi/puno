@@ -378,6 +378,7 @@ input[type=date], input[type=time] { appearance: none; -webkit-appearance: none;
 /* ---------- listahan and settings ---------- */
 .screen { padding: calc(26px + env(safe-area-inset-top)) 16px calc(var(--tabs) + 105px); }
 .screen > p { margin-top: 6px; }
+.lumipat .ip-btn { margin-top: 20px; }
 .screen > section { margin-top: 28px; }
 .screen > section > h2 { font-size: 1.3125rem; }
 .screen > section + .ip-note { margin-top: 20px; }

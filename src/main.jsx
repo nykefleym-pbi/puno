@@ -12,12 +12,18 @@ if (location.hash.startsWith('#dala=')) {
   save(salubong(location.hash, load()))
   history.replaceState(null, '', location.pathname)
 }
-// At the old address: go to the new one, once it can be reached. After that this one stays closed, so there are never two records.
+// At the old address: say so, with a link that brings the record along, and go there by itself once the new one can be reached.
+// After that this one stays closed, so there are never two records.
 if (location.hostname === LUMA) {
+  let text = null
+  try { text = localStorage.getItem('puno') } catch { /* storage is blocked */ }
+  root.render(
+    <main className="screen lumipat">
+      <h1 className="ip-title">{APP.moved}</h1><p>{APP.movedText(BAGO.slice(8))}</p><a className="ip-btn ip-btn--wide" href={dala(text)}>{APP.movedAct}</a>
+    </main>)
   fetch(`${BAGO}/manifest.webmanifest`, { mode: 'no-cors', cache: 'no-store' }).then(() => {
-    const text = localStorage.getItem('puno')
-    localStorage.setItem('puno-lumipat', '1')
+    try { localStorage.setItem('puno-lumipat', '1') } catch { /* storage is blocked */ }
     location.replace(dala(text))
-  }).catch(() => (localStorage.getItem('puno-lumipat') ? root.render(<main className="screen"><h1 className="ip-title">{APP.moved}</h1><p>{APP.movedText(BAGO.slice(8))}</p></main>) : show()))
+  }).catch(() => localStorage.getItem('puno-lumipat') || show())
 } else show()
 if (import.meta.env.PROD) navigator.serviceWorker?.register('/sw.js')
