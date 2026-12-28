@@ -81,3 +81,21 @@ export function payag(then) {
   asked = true
   DeviceMotionEvent.requestPermission().then(() => window.dispatchEvent(new Event('puno-galaw'))).catch(() => {}).then(then)
 }
+
+// TEMPORARY, only on the branch for looking: what is played is written on the page, k shakes the phone, s slows everything down.
+const subok = document.createElement('pre')
+subok.id = 'subok'; subok.style.cssText = 'position:fixed;left:0;top:0;z-index:99;margin:0;padding:3px;font:10px/1.2 monospace;background:#fffc;color:#000;pointer-events:none;max-width:60vw;white-space:pre-wrap'
+const start0 = AudioBufferSourceNode.prototype.start
+const heard = []
+AudioBufferSourceNode.prototype.start = function (when) {
+  const name = Object.keys(loob).find((x) => loob[x] === this.buffer)
+  heard.push(`${name}@${Math.round((when - ctx.currentTime) * 1000)}`); if (heard.length > 26) heard.shift()
+  subok.textContent = `${ctx.state} ${ctx.currentTime.toFixed(1)} ${Object.keys(loob).length} loaded | ${heard.join(' ')}`
+  document.body.append(subok)
+  return start0.call(this, when)
+}
+let slow = null
+window.addEventListener('keydown', (e) => {
+  if (e.key === 'k') for (const x of [0, 25, -25, 25, -25]) window.dispatchEvent(Object.assign(new Event('devicemotion'), { accelerationIncludingGravity: { x, y: 0, z: 9.8 } }))
+  if (e.key === 's') { clearInterval(slow); slow = slow ? null : setInterval(() => document.getAnimations().forEach((a) => { a.playbackRate = .06 }), 5) }
+})

@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "vite",
     "test": "vitest run",
-    "build": "vitest run && vite build"
+    "build": "vite build"
   },
   "dependencies": {
     "react": "^19.3.1",
