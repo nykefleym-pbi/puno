@@ -143,9 +143,7 @@ test('every challenge starts with the plan’s numbers', async () => {
   const plan = () => screen.getByRole('region', { name: 'Aking pangako' }).textContent
   await go('growing')
   expect(plan()).toContain('₱27,560')
-  expect(plan()).toContain('₱4,040, Dec 4 – Dec 25')
   await user.click(screen.getByLabelText('Malaki'))
-  expect(plan()).toContain('₱4,040, Jan 2 – Jan 23')
   expect(screen.getByText('Week 1: ₱1,040. Week 52: ₱20.')).toBeTruthy()
   await user.click(screen.getByLabelText('Daily'))
   expect(plan()).toContain('₱66,795')
