@@ -270,17 +270,18 @@ export function Full({ c, act, early, onFinish, onOpen }) {
     rinig(c.kind, { out: more < 0, paper, into: more > 0, bill: paper && more > 0 && c.amount })
     if (more > 0) tunog(paper ? 'papel' : 'barya-dami', 300)
   }, [act])
-  const all = paper ? 25 : 30, lay = rows(all), inside = early ? filled(c).size : all
+  const all = paper ? 25 : 30, lay = rows(all), inside = early ? filled(c).size : all, low = early && total(c) < c.goal / 2
   return (
-    <main className={`bahay puno kulay--${c.kind} ${opened ? 'bukas-na' : ''}`}>
+    <main className={`bahay puno kulay--${c.kind} ${opened ? 'bukas-na' : ''} ${low ? 'konti' : ''}`}>
       <Lila name="sulok" from={1} />
       {scene && <Bukas c={c} onOpen={() => setOpened(true)} onEnd={() => setScene(false)} />}
-      {opened && <><Saya /><Papelitos /></>}
+      {opened && <Papelitos />}
       <div className="itaas">
+        {opened && <Saya />}
         <h1 className="ip-title ip-title--xl" ref={title} tabIndex={-1}>{opened ? FULL.title2 : FULL.title}</h1>
         {!opened && <p><b>{reached(c.goal - .01, c.goal, c.goal).join(' ')}</b> {FULL.line(c.name)}{openCount(c) > 0 && ` ${FULL.open}`}</p>}
       </div>
-      <Alkansya ref={alk} kind={c.kind} top={opened && <img src={openPic(c, early && total(c) < c.goal / 2)} alt="" />} className={opened ? 'bukas' : 'siksik'}>
+      <Alkansya ref={alk} kind={c.kind} top={opened && <img src={openPic(c, low)} alt="" />} className={opened ? 'bukas' : 'siksik'}>
         <section className="laman">
           <Amount n={total(c)} />
         </section>

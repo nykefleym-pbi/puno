@@ -39,8 +39,8 @@ const Laman = ({ c, level, tago }) => {
   const [x, y, w, h] = EKSENA[c.kind].loob, paper = c.kind === 'bill'
   return (
     <div className={`loob loob--${c.kind} ${tago ? 'is-tago' : ''}`} data-p={tago ? 'laman' : undefined} style={{ left: u(x), top: u(y + 70), width: u(w), height: u(h) }}>
-      <div style={{ top: `${6 + (1 - level) * 90}%`, width: u(134), left: u(w / 2 - 67) }}>
-        {paper ? <><Kulayan url={LAMAN.papel} ratio="700 / 517" bill={c.amount} /><img src={LAMAN.halo} alt="" /></> : <img src={LAMAN.barya} alt="" />}
+      <div style={{ top: `${6 + (1 - level) * 90}%`, width: u(144), left: u(w / 2 - 72) }}>
+        {paper ? <><Kulayan url={LAMAN.papel} ratio="1300 / 961" bill={c.amount} /><img src={LAMAN.halo} alt="" /></> : <img src={LAMAN.barya} alt="" />}
       </div>
     </div>
   )
@@ -106,7 +106,7 @@ function palabas(el, { c, k, level, onOpen, onEnd }) {
   const look = (x, y, s) => ({ transform: `translate(${50 - (x / 200) * s * 100}%, ${50 - (y / 270) * s * 100}%) scale(${s})` })
   const deep = Math.max(high + 12, ly + 70 + lh * .8), smooth = 'cubic-bezier(.45, 0, .3, 1)'
   track(p('kamera'), [
-    [LAPIT, look(100, 135, 1), smooth], [LAPIT + 750, look(lx + lw * .27, deep, 2.9), 'cubic-bezier(.3, 0, .6, 1)'], [TAAS - 450, look(lx + lw * .74, deep - lh * .06, 2.7), smooth],
+    [LAPIT, look(100, 135, 1), smooth], [LAPIT + 750, look(lx + lw * .27, deep, 2.6), 'cubic-bezier(.3, 0, .6, 1)'], [TAAS - 450, look(lx + lw * .74, deep - lh * .06, 2.45), smooth],
     [TAAS + 350, look(lx + lw * .5, high + 14, 2.2), 'linear'], [LAYO - 450, look(lx + lw * .5, high + 6, 2.05), smooth], [LAYO, look(100, 135, 1)],
   ])
   const from = LAPIT + 300, to = LAYO - 250
@@ -116,11 +116,11 @@ function palabas(el, { c, k, level, onOpen, onEnd }) {
 
   // ---------- its own tool
   const hits = [], raise = 30, wrap = (x, y) => ({ transform: `translate(${u(x)}, ${u(y + 70)}) rotate(${k.ikot ?? 0}deg)` }), swing = (d) => ({ transform: `rotate(${d}deg)` })
-  const away = k.ikot ? [150, 60] : [110, -70]
+  const away = k.ikot ? [150, 60] : [200, -60]
   let B // the moment it opens
   if (kind === 'same') {
     const rim = (i, n = 16) => { const a = (i / n) * Math.PI; return wrap(100 + 65 * Math.cos(a), 57 + 18 * Math.sin(a)) }, go = GAMIT + 400, stop = go + 1700
-    track(p('gamit'), [[GAMIT - 350, wrap(165 + 90, 57 - 70), 'cubic-bezier(.2, .8, .3, 1)'], [go - 100, rim(0)], ...Array.from({ length: 17 }, (_, i) => [go + (i / 16) * (stop - go), rim(i)]), [stop + 420, wrap(35 + 90, -100)]])
+    track(p('gamit'), [[GAMIT - 350, wrap(165 + 90, 57 - 70), 'cubic-bezier(.2, .8, .3, 1)'], [go - 100, rim(0)], ...Array.from({ length: 17 }, (_, i) => [go + (i / 16) * (stop - go), rim(i)]), [stop + 420, wrap(35 + 200, -20)]])
     track(p('palo'), Array.from({ length: 14 }, (_, i) => [go + i * 130, swing(i % 2 ? 5 : 0), 'ease-in-out']))
     track(p('susi'), [[go, { transform: 'scaleX(1)' }], ...Array.from({ length: 10 }, (_, i) => [go + (i + 1) * 170, { transform: `scaleX(${i % 2 ? 1 : .15})` }, 'ease-in-out'])])
     track(p('lata-hiwa'), [[go, { clipPath: 'inset(0 0 0 100%)' }], ...Array.from({ length: 16 }, (_, i) => [go + ((i + 1) / 16) * (stop - go), { clipPath: `inset(0 0 0 ${50 + 50 * Math.cos(((i + 1) / 16) * Math.PI)}%)` }])])
