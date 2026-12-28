@@ -34,13 +34,13 @@ afterEach(() => { cleanup(); vi.useRealTimers() })
 
 const startWeekly = async () => {
   await go('growing')
-  await user.type(screen.getByLabelText('Para saan ang ipon?'), 'Beach trip')
+  await user.type(screen.getByLabelText('Mag-iipon ako para...'), 'Beach trip')
   await tap('Simulan na!')
   await go('')
 }
 
 test('first drop, undo, a double tap, and reopening the app', async () => {
-  expect(screen.getByRole('heading', { name: 'Puno' })).toBeTruthy()
+  expect(screen.getByRole('heading', { name: 'Aking alkansyang digital' })).toBeTruthy()
   await startWeekly()
   expect(jar().getByText('Kulang pa ng ₱27,560')).toBeTruthy()
   expect(screen.getByText('Target').parentElement.textContent).toBe('Target ₱27,560')
@@ -140,21 +140,24 @@ test('a new tansan shows up with the drop, and money from skipped spending keeps
 })
 
 test('every challenge starts with the plan’s numbers', async () => {
-  const plan = () => screen.getByRole('region', { name: 'Ang usapan' }).textContent
+  const plan = () => screen.getByRole('region', { name: 'Aking pangako' }).textContent
   await go('growing')
   expect(plan()).toContain('₱27,560')
-  expect(plan()).toContain('₱4,040, Sat, Dec 4 hanggang Sat, Dec 25')
+  expect(plan()).toContain('₱4,040, Dec 4 – Dec 25')
   await user.click(screen.getByLabelText('Malaki'))
-  expect(plan()).toContain('₱4,040, Sat, Jan 2 hanggang Sat, Jan 23')
+  expect(plan()).toContain('₱4,040, Jan 2 – Jan 23')
   expect(screen.getByText('Week 1: ₱1,040. Week 52: ₱20.')).toBeTruthy()
   await user.click(screen.getByLabelText('Daily'))
   expect(plan()).toContain('₱66,795')
   expect(screen.getByText('Day 1: ₱365. Day 365: ₱1.')).toBeTruthy()
   await go('same')
-  expect(plan()).toContain('₱7,300')
+  expect(plan()).toBe('Aking pangakoAko’y makaka-ipon ng₱7,300Parang panggastos sa…Uumpisahan ko saSat, Jan 2, 2027At matatapos saSat, Jan 1, 2028Skedyul ng Hulog365, araw-araw')
+  await user.type(screen.getByLabelText('Mag-iipon ako para...'), 'Bagong phone')
+  expect(plan()).toContain('Parang panggastos saBagong phone')
+  expect(button('₱20').getAttribute('aria-pressed')).toBe('true')
   await user.click(screen.getByLabelText(/Bi-weekly/))
   expect(plan()).toContain('24, tuwing 15 at katapusan')
-  await user.clear(screen.getByLabelText('Magkano bawat hulog?'))
+  await user.clear(screen.getByLabelText('Maghuhulog ako ng halagang...'))
   expect(button('Simulan na!').disabled).toBe(true)
   await go('bill')
   expect(plan()).toContain('₱5,000')
@@ -162,6 +165,18 @@ test('every challenge starts with the plan’s numbers', async () => {
   await go('')
   await drop()
   expect(jar().getByText('₱50')).toBeTruthy()
+})
+
+test('choosing an alkansya: one is chosen, and going on opens that one', async () => {
+  await go('pick')
+  const next = () => screen.getByRole('link', { name: 'Ituloy' }).getAttribute('href')
+  expect(screen.getAllByRole('radio').map((r) => r.parentElement.textContent)).toEqual(['Lata', 'Kawayan', 'Kahon', 'Porselanang Baboy'])
+  expect(next()).toBe('#same')
+  await user.click(screen.getByLabelText('Porselanang Baboy'))
+  expect(next()).toBe('#bill')
+  await go('bill')
+  await go('pick') // back again: the same one is still chosen
+  expect(screen.getByLabelText('Porselanang Baboy').checked).toBe(true)
 })
 
 test('the number board: any number, never late', async () => {
@@ -195,8 +210,8 @@ test('back up, lose everything, restore', async () => {
   localStorage.clear()
   await go('')
   await open()
-  expect(screen.getByRole('heading', { name: 'Puno' })).toBeTruthy()
-  await user.upload(screen.getByLabelText('Ibalik ang backup ko'), new File([text], 'b.json', { type: 'application/json' }))
+  expect(screen.getByRole('heading', { name: 'Aking alkansyang digital' })).toBeTruthy()
+  await user.upload(screen.getByLabelText('May dati ka nang ipon? Ibalik natin.'), new File([text], 'b.json', { type: 'application/json' }))
   expect(await screen.findByText('Naibalik na ang backup.')).toBeTruthy()
   expect(jar().getByText('₱20')).toBeTruthy()
 
@@ -235,7 +250,7 @@ test('stop, go on later, and delete', async () => {
   await tap('Burahin ang challenge')
   await tap('Burahin')
   await go('')
-  expect(screen.getByRole('heading', { name: 'Puno' })).toBeTruthy()
+  expect(screen.getByRole('heading', { name: 'Aking alkansyang digital' })).toBeTruthy()
 })
 
 test('filling the last circle: the alkansya is full, gets opened, then goes to the listahan', async () => {
@@ -244,7 +259,7 @@ test('filling the last circle: the alkansya is full, gets opened, then goes to t
   await tap('Simulan na!')
   await go('')
   for (let i = 0; i < 12; i++) await drop()
-  expect(screen.getByRole('heading', { name: 'Puno na!' })).toBeTruthy()
+  expect(screen.getByRole('heading', { name: 'Punô na!' })).toBeTruthy()
   expect(screen.getByText('₱240')).toBeTruthy()
   await tap('Buksan ang lata!')
   expect(document.activeElement.textContent).toBe('Heto na!')

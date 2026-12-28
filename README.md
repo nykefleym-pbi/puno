@@ -1,4 +1,4 @@
-# Puno
+# Punô
 
 An ipon challenge tracker for the phone. It only keeps count: the money stays with the saver, and the record stays in the phone's browser.
 
