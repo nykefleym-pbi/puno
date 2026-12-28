@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest'
 import {
-  addMoney, dateAt, dueOf, endDate, everFilled, fill, filled, isFull, loose, makeChallenge, missed, moveDates,
-  openCount, setDate, settle, target, total,
+  addMoney, amend, dateAt, dueOf, endDate, everFilled, fill, filled, isFull, loose, makeChallenge, missed, moveDates,
+  openCount, settle, target, total,
 } from './money.js'
 import { barya } from './barya.js'
 import { brief } from './format.js'
@@ -179,11 +179,33 @@ test('a full jar stays full after the money is spent', () => {
 test('a new date, double taps, and centavos', () => {
   let c = fill(fill(weekly20(), 1, '2027-01-02'), 1, '2027-01-02')
   expect(c.entries).toHaveLength(1)
-  c = setDate(c, 1, '2027-01-03')
+  c = amend(c, 1, { date: '2027-01-03' })
   expect([c.entries[0].date, total(c)]).toEqual(['2027-01-03', 20])
   expect(total([0.1, 0.2].reduce((x, a) => addMoney(x, 'extra', a, '2027-01-02'), weekly20()))).toBe(0.3)
 })
 
 test('amounts under the coin stacks stay short', () => {
   expect([20, 1240.5, 9999.6, 12500, 125000, 1300000].map(brief)).toEqual(['₱20', '₱1,241', '₱10K', '₱12.5K', '₱125K', '₱1.3M'])
+})
+
+test('changing or deleting a record leaves everything as if it had been that way all along', () => {
+  const shape = (c) => [total(c), [...filled(c)], loose(c)]
+  // week 2 was taken out by mistake: without that sungkit it is filled again
+  let c = addMoney(fillTo(weekly20(), 3), 'out', 50, '2027-01-20')
+  expect(shape(c)).toEqual([70, [1, 2], 10])
+  expect(shape(amend(c, 4))).toEqual([120, [1, 2, 3], 0])
+  expect(shape(amend(c, 4, { amount: 100 }))).toEqual([20, [1], 0])
+  // in the meantime week 3 was filled once more: there is still only one week 3, and no money is lost
+  c = fill(c, 3, '2027-01-21')
+  expect(shape(amend(c, 4))).toEqual([180, [1, 2, 3], 60])
+  expect(shape(amend(c, 3))).toEqual([70, [3], 10]) // without the first one, those 50 came out of weeks 1 and 2
+  // a number that is deleted opens again; one that only gets another day does not move
+  c = fillTo(weekly20(), 3)
+  expect(shape(amend(c, 2))).toEqual([80, [1, 3], 0])
+  expect(shape(amend(c, 2, { date: '2027-01-08', time: '09:30' }))).toEqual(shape(c))
+  // money that was spent since cannot be taken off the list
+  c = addMoney(addMoney(weekly20(), 'extra', 500, '2027-01-02'), 'out', 400, '2027-01-03')
+  expect(() => amend(c, 1)).toThrow()
+  expect(() => amend(c, 1, { amount: 399 })).toThrow()
+  expect(total(amend(c, 1, { amount: 400 }))).toBe(0)
 })

@@ -6,13 +6,14 @@ const KEY = 'puno'
 export const EMPTY = { app: 'puno', v: 1, active: null, past: [], settings: { time: '20:00', lastBackup: null, tipsDone: false } }
 
 const isDate = (s) => typeof s === 'string' && /^\d{4}-\d\d-\d\d$/.test(s) && !Number.isNaN(Date.parse(s))
+const isTime = (s) => s === undefined || (typeof s === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(s))
 const isMoney = (n) => typeof n === 'number' && Number.isFinite(n) && n > 0
 const FREQS = { same: ['daily', 'weekly', 'biweekly', 'semi', 'monthly'], growing: ['daily', 'weekly', 'biweekly', 'semi', 'monthly'], board: ['daily', 'weekly'], bill: ['weekly'] }
 
 function isChallenge(c) {
   if (!c || typeof c.name !== 'string' || !FREQS[c.kind]?.includes(c.freq) || !isDate(c.start) || !isMoney(c.goal)) return false
   if (!Number.isFinite(c.id) || !['active', 'stopped', 'finished'].includes(c.status)) return false
-  if (!Array.isArray(c.circles) || !c.circles.length || !Array.isArray(c.entries)) return false
+  if (!Array.isArray(c.circles) || !c.circles.length || !Array.isArray(c.entries) || !isTime(c.paalala)) return false
   const dated = c.kind === 'same' || c.kind === 'growing'
   const slotOk = (s) => (dated ? Number.isInteger(s) && s >= 0 && s < 5000 : s === null)
   const numbers = new Set(c.circles.map((x) => x?.n))
@@ -20,7 +21,7 @@ function isChallenge(c) {
   return (
     c.circles.every((x) => x && Number.isInteger(x.n) && isMoney(x.amount) && slotOk(x.slot)) &&
     numbers.size === c.circles.length &&
-    c.entries.every((e) => e && Number.isInteger(e.id) && isDate(e.date) && isMoney(e.amount) && ['drop', 'extra', 'out'].includes(e.type) && ['undefined', 'string'].includes(typeof e.note) && (e.was === undefined || numbers.has(e.was))) &&
+    c.entries.every((e) => e && Number.isInteger(e.id) && isDate(e.date) && isTime(e.time) && isMoney(e.amount) && ['drop', 'extra', 'out'].includes(e.type) && ['undefined', 'string'].includes(typeof e.note) && (e.was === undefined || numbers.has(e.was))) &&
     new Set(c.entries.map((e) => e.id)).size === c.entries.length &&
     new Set(drops).size === drops.length && drops.every((n) => numbers.has(n)) &&
     total(c) >= 0
@@ -34,7 +35,7 @@ export function parse(text) {
     (s.active === null || isChallenge(s.active))
   if (!ok) throw new Error(WARN.badFileText)
   // records from before Dec 28, 2026 kept every number filled after money was taken out
-  return { ...EMPTY, active: s.active && settle(s.active), past: s.past.map(settle), settings: { ...EMPTY.settings, ...s.settings } }
+  return front({ ...EMPTY, active: s.active && settle(s.active), past: s.past.map(settle), settings: { ...EMPTY.settings, ...s.settings } })
 }
 
 export function load() {
@@ -53,14 +54,54 @@ export function save(state) {
   try { localStorage.setItem(KEY, JSON.stringify(state)); return true } catch { return false }
 }
 
-// Moves between the current challenge and the earlier ones.
-export const start = (s, c) => ({ ...s, active: c })
-export const shelve = (s, status) => ({ ...s, active: null, past: [{ ...s.active, status }, ...s.past] })
+// Up to three alkansyas run at once. The one on the screen is `active`; the others wait in `past` with the status "active",
+// so an older version of the app can still open a record that has several.
+export const MAX = 3
+export const everyone = (s) => [s.active, ...s.past].filter(Boolean)
+export const running = (s) => everyone(s).filter((c) => c.status === 'active').sort((a, b) => a.id - b.id)
+const front = (s) => { // while one is running, one is on the screen
+  const [c] = s.active ? [] : running(s)
+  return c ? { ...s, active: c, past: s.past.filter((x) => x !== c) } : s
+}
+export const start = (s, c) => ({ ...s, active: c, past: s.active ? [s.active, ...s.past] : s.past })
+export const shelve = (s, status) => front({ ...s, active: null, past: [{ ...s.active, status }, ...s.past] })
+// Brings one to the screen: another that is running, or a stopped one if there is room for it.
 export const resume = (s, id) => {
   const c = s.past.find((x) => x.id === id)
-  return s.active || !c ? s : { ...s, active: { ...c, status: 'active' }, past: s.past.filter((x) => x.id !== id) }
+  return !c || (c.status !== 'active' && running(s).length >= MAX) ? s : start({ ...s, past: s.past.filter((x) => x !== c) }, { ...c, status: 'active' })
 }
-export const forget = (s, id) => (s.active?.id === id ? { ...s, active: null } : { ...s, past: s.past.filter((x) => x.id !== id) })
+export const forget = (s, id) => ({ ...s, past: s.past.filter((x) => x.id !== id) })
+
+// The app moved to its own address on Dec 28, 2026, and a browser keeps a separate record for every address. So the old address
+// sends people on with their record behind the #, which stays in the phone. Here it is added to what the new address has.
+export const LUMA = 'puno-zeta.vercel.app', BAGO = 'https://puno-iponchallenge.vercel.app'
+export const dala = (text) => `${BAGO}/#dala=${encodeURIComponent(text ?? '')}`
+export function salubong(hash, mine) {
+  try {
+    const theirs = parse(decodeURIComponent(hash.replace('#dala=', '')))
+    const have = new Set(everyone(mine).map((c) => c.id))
+    return have.size ? front({ ...mine, past: [...mine.past, ...everyone(theirs).filter((c) => !have.has(c.id))] }) : theirs
+  } catch { return mine }
+}
+
+// Saves a file where they choose. Gives true once it is saved, false when they change their mind, and null when the browser cannot tell.
+export async function keep(name, type, text) {
+  const changedMind = (e) => e.name === 'AbortError'
+  if (window.showSaveFilePicker) {
+    try {
+      const file = await (await showSaveFilePicker({ suggestedName: name, types: [{ accept: { [type]: ['.json'] } }] })).createWritable()
+      await file.write(text)
+      await file.close()
+      return true
+    } catch (e) { if (changedMind(e)) return false }
+  }
+  const files = [new File([text], name, { type })]
+  if (navigator.canShare?.({ files })) {
+    try { await navigator.share({ files }); return true } catch (e) { if (changedMind(e)) return false }
+  }
+  download(name, type, text)
+  return null
+}
 
 export function download(name, type, text) {
   const a = document.createElement('a')

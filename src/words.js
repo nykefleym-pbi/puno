@@ -1,6 +1,6 @@
 // Every caption in the app, in one place, so the wording can be changed without touching a screen.
 // Money, dates and warnings stay plain; the jokes sit beside them, never in place of them.
-import { day, fullDay, peso } from './format.js'
+import { clock, day, fullDay, peso } from './format.js'
 
 export const APP = {
   name: 'Punô, ipon challenge',
@@ -8,13 +8,19 @@ export const APP = {
   pitch: ['Mas madali nang mag\u2011ipon ngayon!', 'Ang ipon challenge na hawak mo sa iyong kamay!'],
   start: 'Simulang mag\u2011ipon',
   restore: 'May dati ka nang ipon? Ibalik natin.',
-  again: 'Isa pa?',
-  againLine: 'Bagong alkansya, bagong simula. Nasa Listahan ang mga dati mong ipon.',
-  againStart: 'Pumili ng bagong alkansya',
+  again: 'Ipon tayo ulit?',
+  againOld: 'Ituloy natin ang dating ipon', againNew: 'Bagong alkansya naman ngayon',
+  moved: 'Lumipat na si Punô.', movedText: (url) => `Buksan ang ${url} kapag may signal. Kasama mong lilipat ang ipon mo.`,
   heroAlt: 'Babaeng naghuhulog ng piso sa lata ng alkansya',
   lolaAlt: 'Lolang yakap ang punô niyang alkansya',
 }
 export const TABS = [['home', 'Alkansya', 'alkansya'], ['tansan', 'Tansan', 'tansan'], ['history', 'Listahan', 'listahan'], ['settings', 'Settings', 'ayos']]
+
+// ---------- more than one at a time ----------
+export const LIPAT = {
+  title: 'Mga alkansya mo', now: 'nakabukas', add: 'Magdagdag ng alkansya', full: 'Tatlo na ang sabay mong ipon. Tapusin o ihinto muna ang isa bago magdagdag.',
+  old: 'Ituloy natin ang dating ipon?',
+}
 
 // ---------- the four alkansyas ----------
 export const PICK = 'Pumili ng alkansya'
@@ -69,6 +75,7 @@ export const PAANO = {
     ['alkansya', 'Maghulog', c.kind === 'board' ? 'I‑tap ang numero kapag naihulog mo na ang ganoong piso.' : 'I‑tap ang dilaw na button kapag naihulog mo na ang pera. Puwede ring i‑tap ang mismong numero.'],
     paged && ['swipe', 'Mag-swipe', `Pakaliwa o pakanan, para makita ang ibang ${unitOf(c)}.`],
     ['dagdag', 'Dagdag', 'May sobrang barya? Babagsak ito sa ilalim ng mga numero.'],
+    ['listahan', 'Iba pang alkansya', 'I‑tap ang pangalan sa itaas para lumipat o magdagdag, hanggang tatlo.'],
     ['magnet', 'Sungkit', 'Kapag may kinuha ka, uunahin ang mga dagdag. Kapag kulang, isusunod ang mga huling hulog, at magbubukas ulit ang numero nila.'],
   ].filter(Boolean),
 }
@@ -108,49 +115,60 @@ export const BADGES = {
 export const FULL = {
   title: 'Punô na!', line: (name) => `Hindi na kumakalog. Para sa “${name}”.`, open: 'May mga hulog pang bukas, pero abot na ang target.',
   title2: 'Heto na!', line2: (c) => `Mula ${fullDay(c.start)}, hulog ka nang hulog. Ngayon, may madudukot na.`, warn: (name) => `Paalala: para sa “${name}” ’yan, hindi panlibre sa buong barangay.`,
-  finish: 'Tapusin ang challenge', closedAlt: 'Punong alkansya, may nakausli pang hulog', openAlt: 'Bukas na alkansya, umaapaw ang laman',
+  finish: 'Tapusin ang challenge', got: 'Nakuha ko na', closedAlt: 'Punong alkansya, may nakausli pang hulog', openAlt: 'Bukas na alkansya, umaapaw ang laman',
 }
 
 // ---------- sheets ----------
 export const COMMON = { cancel: 'Cancel', close: 'Isara', save: 'I-save', back: 'Bumalik' }
 export const MONEY = {
   title: 'Dagdag o sungkit', what: 'Ano ang nangyari?', extra: 'Dagdag hulog', out: 'May sinungkit', amount: 'Magkano?',
-  extraHint: 'Bukod ito sa mga hulog mo. Dagdag agad sa total.', from: 'Galing sa tinipid?', skipped: ['Hindi nag-milk tea', 'Nagbaon', 'Naglakad', 'Iwas-budol'], outHint: 'Walang huhusga. Uunahin ang mga dagdag, saka ang mga huling hulog.',
+  extraHint: 'Bukod ito sa mga hulog mo. Dagdag agad sa total.',
+  from: 'Nakatipid sa...', choose: 'Pumili rito', skipped: ['Naglakad na lang', 'Nagbaon na lang', 'Nagkabonus', 'Nagpart-time', 'Diet ako eh', 'Mukhang may di nabayarang bill'],
+  other: 'Iba', otherHint: 'Isulat dito', otherBack: 'Pumili sa listahan',
+  outHint: '’Wag kang mag-alala, babawi tayo sa mga susunod na araw. Mauunang masungkit ang mga dagdag, saka ang mga huling naihulog.',
+  spent: 'Nasungkit na ang bahagi ng perang ito, kaya kukulangin ang laman.',
   tooMuch: (a) => `${peso(a)} lang ang laman ng alkansya.`, extraDone: (a, note) => `${note ? `${note}: ${peso(a)}` : `${peso(a)} na dagdag`}, pasok!`, outDone: (a) => `${peso(a)} ang nasungkit. Tuloy pa rin ang ipon.`,
 }
 export const ENTRY = {
-  title: (c, e) => (e.n || e.was ? `${unitOf(c)} ${e.n ?? e.was}` : e.type === 'extra' ? e.note ?? 'Dagdag' : 'Nasungkit'), date: 'Kailan?',
-  dateError: 'Ngayon o mas maaga lang.', changed: 'Nabago na.',
+  title: (c, e) => (e.n || e.was ? `${unitOf(c)} ${e.n ?? e.was}` : e.type === 'extra' ? e.note ?? 'Dagdag' : 'Nasungkit'), date: 'Kailan?', time: 'Anong oras?',
+  when: (e) => `${day(e.date)}${e.time ? `, ${clock(e.time)}` : ''}`,
+  dateError: 'Ngayon o mas maaga lang.', changed: 'Nabago na.', change: 'Baguhin', delete: 'Burahin', deleted: 'Nabura na.',
 }
 export const MOVE = {
   title: 'Iusog ang mga petsa', act: 'Iusog', done: 'Naiusog na. Tuloy ang pila.', row: 'Para sa mga naiwang hulog',
   first: (c, x) => `Ang ${unitOf(c)} ${x.n}, ${peso(x.amount)}, ay lilipat sa`, rest: 'Susunod ang iba, parang pila sa MRT.', last: 'Ang huling hulog ay magiging', goal: (a) => `Walang bawas sa target: ${peso(a)} pa rin.`,
 }
 export const REMIND = {
-  title: 'Paalala', row: 'Ilagay sa calendar ng phone mo', line: (c, first) => `Calendar ng phone mo ang magpapaalala ng hulog para sa “${c.name}”, simula ${fullDay(first)}.`, time: 'Anong oras?',
-  google: 'Ilagay sa Google Calendar', mine: 'Ilagay sa calendar ko', other: 'Ibang calendar app',
-  note: 'Alert setting mo sa Google Calendar ang masusunod, madalas 30 minutes bago. Puwede mong palitan sa event bago i-save.', moveFirst: 'Iusog muna ang mga petsa, para may susunod na ipapaalala.',
+  title: 'Paalala', row: (time) => (time ? `Naka-set, ${clock(time)}` : 'Wala pa. I-set na natin.'), time: 'Anong oras?',
+  line: (c, first) => `Magdadagdag tayo ng paalala sa calendar ng phone mo para sa hulog ng ${c.name}, simula ${fullDay(first)}.`,
+  google: 'Idagdag sa Google Calendar', mine: 'Idagdag sa calendar ko', other: 'Ibang calendar app',
+  note: 'Susundin ang alert settings mo sa Google Calendar (karaniwang 30 minuto bago ang bawat hulog). Maaari mo itong baguhin bago idagdag ang paalala.', moveFirst: 'Iusog muna ang mga petsa, para may susunod na ipapaalala.',
+  ask: 'Na-save mo na ba sa calendar?', askText: 'Kailangan ang paalala sa bawat alkansya, para maging habit ang ipon.', yes: 'Oo, naka-set na', have: 'May paalala na ako nito',
   event: (c) => `Hulog para sa ${c.name}`, details: (url) => `Ilagay sa alkansya, bangko o e-wallet, tapos i-tap ang Ihulog sa Punô: ${url}`,
 }
 export const TIPS = {
-  title: 'Para hindi makalimutan', both: 'Magpalagay ng paalala, at itabi si Punô sa home screen.', remindOnly: 'Magpalagay ng paalala para sa susunod na hulog.',
-  remind: 'Maglagay ng paalala', add: 'Ilagay sa home screen', later: 'Mamaya na',
-  iphone: 'Sa Safari, i‑tap ang Share, tapos Add to Home Screen.', android: 'Sa menu ng browser, i‑tap ang Add to home screen o Install app.', addRow: 'Bubukas na parang app, kahit walang signal',
+  title: 'Ilagay sa home screen', text: 'Ilagay ang icon sa home screen para mas madaling mabuksan', add: 'Ilagay ang icon', later: 'Mamaya na',
+  iphone: 'Sa Safari, i‑tap ang Share, tapos Add to Home Screen.', android: 'Sa menu ng browser, i‑tap ang Add to home screen o Install app.',
 }
 
 // ---------- listahan, settings, warnings ----------
 export const LIST = {
-  title: 'Listahan', line: 'Walang utang dito. Puro ipon.', saved: (a) => `${peso(a)} ang naipon`, empty: 'Wala pang laman. Buena mano na!',
-  earlier: 'Mga dating alkansya', status: { finished: 'tapos na', stopped: 'nakapahinga' }, of: (a, goal) => `${peso(a)} sa ${peso(goal)}`,
-  each: 'Naipon kada buwan', resume: 'Ituloy ang hulog', busy: 'Para ituloy ito, ipahinga muna ang alkansya mo ngayon.', delete: 'Burahin ang challenge',
+  title: 'Listahan', line: 'Uy, bawal utang dito. Puro ipon lang.', slide: 'I-slide pakaliwa para baguhin, pakanan para burahin.', saved: (a) => `${peso(a)} ang naipon`, empty: 'Wala pang laman. Buena mano na!',
+  earlier: 'Mga dating alkansya', status: { finished: 'tapos na', stopped: 'nakahinto' }, of: (a, goal) => `${peso(a)} sa ${peso(goal)}`,
+  each: 'Naipon kada buwan', resume: 'Ituloy ang hulog', busy: 'Tatlo na ang sabay mong ipon. Tapusin o ihinto muna ang isa para maituloy ito.', delete: 'Burahin ang challenge',
 }
 export const SETTINGS = {
-  title: 'Settings', stop: 'Ipahinga ang challenge', stopSub: 'Naka-save ang total at listahan', delete: 'Burahin ang challenge',
-  record: 'Ang record mo', backup: 'Mag-backup', backupSub: 'Wala pang backup. I-save bilang file.', lastBackup: (d) => `Huling backup: ${fullDay(d)}`, restore: 'Ibalik ang backup', restoreSub: 'Magbukas ng backup file',
-  note: 'Tagabilang lang si Punô. Nasa ’yo ang pera, at hindi lumalabas sa phone na ito ang record mo. Kapag na‑clear ang browser o nawala ang phone, mawawala ang record kung walang backup.',
+  title: 'Settings', stop: 'Ihinto ang Pag-iipon', stopSub: 'Pansamantalang ihihinto ang ipon', early: 'Buksan agad ang Alkansya', earlySub: 'Kahit hindi pa punô',
+  record: 'Mga tala sa Punô', backup: 'Mag-backup', backupSub: 'Wala pang backup. I-save bilang file.', lastBackup: (d) => `Huling backup: ${fullDay(d)}`, restore: 'Ibalik ang backup', restoreSub: 'Magbukas ng backup file',
+  note: 'Lahat ng record mo ay naka-save lang sa phone mo. Para hindi mawala ang iyong ipon at progreso, mag-backup nang regular!',
 }
-export const DONE = { finished: 'Tapos na ang challenge!', stopped: 'Nakapahinga na ang alkansya.', resumed: 'Balik-hulog na!', restored: 'Naibalik na ang backup.' }
+export const DONE = { finished: 'Tapos na ang challenge!', stopped: (name) => `Nakahinto muna ang “${name}”.`, resumed: 'Balik-hulog na!', restored: 'Naibalik na ang backup.', backup: 'Na-save ang backup.' }
+const ringing = 'Tutunog pa rin ang paalala nito, kaya burahin mo na lang sa calendar mo.'
 export const WARN = {
+  stop: (name) => `Ihinto muna ang “${name}”?`, stopText: `Naka-save ang total at listahan mo, at puwede mong ituloy kahit kailan. ${ringing}`, stopKeep: 'Tuloy ang ipon', stopAct: 'Ihinto muna',
+  early: (name) => `Buksan agad ang “${name}”?`, earlyText: (c, a) => `${a ? `${peso(a)} pa lang ang laman` : 'Wala pa itong laman'}, at ${peso(c.goal)} ang target. Kapag binuksan, tapos na ang challenge at lilipat ito sa Listahan. ${ringing}`, earlyKeep: 'Huwag muna', earlyAct: 'Buksan na',
+  backup: 'Na-save ba ang backup?', backupText: (file) => `Hanapin ang ${file} sa Downloads ng phone mo.`, backupKeep: 'Hindi', backupAct: 'Oo, naka-save na',
+  entry: (title, a) => `Burahin ang ${title}, ${a}?`, entryText: (e) => (e.type === 'out' ? `Babalik ang ${peso(e.amount)} sa naipon mo.` : `Mababawas ang ${peso(e.amount)} sa naipon mo${e.n ? ', at magbubukas ulit ang numero nito' : ''}.`),
   delete: (name) => `Burahin ang “${name}”?`, deleteText: 'Kasama ang buong listahan nito. Hindi na ito maibabalik.', deleteKeep: 'Huwag', deleteAct: 'Burahin',
   replace: 'Palitan ang laman ng phone na ito?', replaceText: (c, a) => `Laman ng backup: ${c ? `${c.name}, ${peso(a)} ang naipon` : 'walang challenge na tumatakbo'}. Papalitan nito ang lahat ng nandito, at hindi na maibabalik.`, replaceKeep: 'Itira ang nandito', replaceAct: 'Palitan',
   finish: (name) => `Tapusin na ang “${name}”?`, finishText: 'Lilipat ito sa Listahan, at hindi na mahuhulugan.', finishKeep: 'Huwag muna', finishAct: 'Tapusin na',

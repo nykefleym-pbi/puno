@@ -36,7 +36,7 @@ img { display: block; }
 .ip-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .ip-ic { width: 20px; height: 20px; flex: none; display: block; fill: currentColor; }
 :focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }
-h1:focus { outline: none; }
+h1:focus, h2:focus { outline: none; }
 .top-notes:not(:empty) { padding: 16px; display: grid; gap: 12px; }
 .top-notes .note { margin: 0; }
 
@@ -77,6 +77,13 @@ small { font-size: .9375rem; }
 .ip-btn--icon { width: 44px; min-height: 44px; padding: 0; }
 .ip-btn:disabled { background: var(--papel-dim); color: var(--ink-soft); cursor: not-allowed; }
 .ip-btn--quiet:disabled { background: none; color: inherit; opacity: .3; }
+
+.mga-btn { display: grid; gap: 10px; }
+/* its name, which opens the list of the others */
+.lipat { appearance: none; border: 0; background: none; color: inherit; font: inherit; letter-spacing: inherit; text-align: left; overflow-wrap: inherit; padding: 0; cursor: pointer; position: relative; -webkit-tap-highlight-color: transparent; }
+.lipat::after { content: ""; position: absolute; inset: -10px -14px; }
+.lipat:active { opacity: .6; }
+.lipat .ip-ic { display: inline-block; width: .5em; height: .5em; margin-left: .3em; vertical-align: .06em; rotate: 90deg; }
 
 /* ---------- the alkansya ---------- */
 .alk { transform-origin: 50% 100%; }
@@ -200,9 +207,6 @@ small { font-size: .9375rem; }
 .tansan img { width: min(100%, 104px); margin: 0 auto 8px; }
 .tansan b { display: block; }
 .tansan small { display: block; margin-top: 3px; color: var(--ink-soft); }
-.tipid { display: flex; flex-wrap: wrap; gap: 8px; padding-top: 8px; }
-.tipid button { appearance: none; border: 0; cursor: pointer; min-height: 48px; padding: 0 16px; font: 500 1.0625rem/1.2 var(--text); color: var(--ink); background: var(--papel-dim); border-radius: 99px; }
-.tipid button[aria-pressed=true] { background: var(--ink); color: var(--krema); }
 
 /* a slip of paper: something to know or decide */
 .note { margin: 0 13px 14px; padding: 13px 14px 6px; background: var(--krema); color: var(--ink); line-height: 1.3; border-radius: var(--bilog); }
@@ -267,8 +271,7 @@ html:has(.simula) { background: #fef7f5; }
 .isapa__lola { position: relative; flex: 1 1 0; min-height: 44dvh; }
 .isapa__lola > * { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; object-position: 100% 100%; } /* the paper goes on around the picture, so nothing is ever cut off */
 .isapa > div:last-child { padding: 18px 16px calc(var(--tabs) + 33px); }
-.isapa h1 { font-size: 5.25rem; line-height: 1; margin-left: -4px; }
-.isapa p { text-wrap: balance; margin: 14px 0 18px; max-width: 24rem; font-size: 1.1875rem; line-height: 1.3; }
+.isapa h1 { font-size: 4rem; margin: 0 0 20px -3px; }
 .balik { justify-content: flex-start; margin: -6px 0 2px -2px; }
 .pila { min-height: 100dvh; padding-top: calc(12px + env(safe-area-inset-top)); }
 .pila, .pila ul, .pila li:last-child, .pila li:last-child a { display: flex; flex-direction: column; }
@@ -314,8 +317,16 @@ html:has(.simula) { background: #fef7f5; }
 .ip-field { display: grid; gap: 8px; min-width: 0; }
 .ip-field__box { display: flex; align-items: center; min-height: 58px; padding: 0 16px; background: var(--krema); border-radius: var(--bilog); box-shadow: inset 0 0 0 1.5px var(--linya); }
 .ip-field__box:focus-within { outline: 3px solid var(--ink); }
-.ip-field input { flex: 1; min-width: 0; width: 100%; min-height: 54px; border: 0; border-radius: 0; background: none; outline: none; padding: 0; font: 500 1.25rem/1.2 var(--text); color: var(--ink); }
+.ip-field :is(input, select) { flex: 1; min-width: 0; width: 100%; min-height: 54px; border: 0; border-radius: 0; background: none; outline: none; padding: 0; font: 500 1.25rem/1.2 var(--text); color: var(--ink); }
 .ip-field input::placeholder { color: var(--ink-soft); opacity: .7; }
+/* a dropdown: the whole box opens the list, and the arrow lies over its end */
+.ip-field select { appearance: none; cursor: pointer; margin-right: -28px; padding-right: 34px; text-overflow: ellipsis; }
+.ip-field select:has(option[value=""]:checked) { color: var(--ink-soft); }
+.ip-field option { color: var(--ink); }
+.ip-field__box > .ip-ic, .ip-field__box > .ip-btn .ip-ic { width: 16px; height: 16px; rotate: 90deg; pointer-events: none; }
+.ip-field__box > .ip-btn { margin-right: -12px; }
+.kailan { display: grid; grid-template-columns: 1.35fr 1fr; gap: 12px; align-items: start; }
+.kailan .ip-field__box { padding: 0 12px; }
 .ip-field--amount .ip-field__box { min-height: 76px; }
 .ip-field--amount .ip-peso, .ip-field--amount input { font: 400 2.75rem/1.2 var(--display); letter-spacing: -.03em; }
 .ip-field.is-error .ip-field__box { box-shadow: inset 0 0 0 3px var(--pula); }
@@ -369,9 +380,7 @@ input[type=date], input[type=time] { appearance: none; -webkit-appearance: none;
 .screen > p { margin-top: 6px; }
 .screen > section { margin-top: 28px; }
 .screen > section > h2 { font-size: 1.3125rem; }
-.listahan + .ip-note { margin-top: 18px; }
 .screen > section + .ip-note { margin-top: 20px; }
-.ip-note + .ip-note { margin-top: 10px; }
 .screen > .buwan:first-child { margin-top: 0; }
 .banda { appearance: none; border: 0; font: inherit; line-height: 1.25; text-align: left; margin: 0 -16px; padding: 18px 16px 16px; }
 .banda h2, .banda b { font: 400 1.25rem/1.15 var(--display); letter-spacing: -.02em; overflow-wrap: anywhere; }
@@ -380,7 +389,7 @@ input[type=date], input[type=time] { appearance: none; -webkit-appearance: none;
 .dati .banda { display: grid; width: 100%; margin: 0; min-height: 76px; padding: 12px 16px; align-content: center; gap: 2px; cursor: pointer; border-radius: 18px; overflow: hidden; }
 .dati .banda:focus-visible { outline-offset: -5px; }
 /* a stack of coins for each month */
-.patong { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 58px); gap: 4px; align-items: end; margin-top: 16px; }
+.patong { cursor: pointer; -webkit-tap-highlight-color: transparent; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 58px); gap: 4px; align-items: end; margin-top: 16px; }
 .patong li { display: grid; justify-items: center; text-align: center; line-height: 1.15; }
 .patong span { display: flex; flex-direction: column-reverse; padding-top: 18px; }
 .patong i { display: block; width: 44px; height: 8px; position: relative; }
@@ -390,12 +399,21 @@ input[type=date], input[type=time] { appearance: none; -webkit-appearance: none;
 .patong b { font: 700 .9375rem/1.15 var(--text); margin-top: 6px; white-space: nowrap; }
 .buwan { margin: 24px 0 2px; font: 700 1.0625rem/1.3 var(--text); color: var(--ink-soft); }
 .listahan > li + li { border-top: 1.5px solid var(--linya); }
+/* a record on its slip of paper, and under it what pulling it to either side does */
+.listahan > .hila { position: relative; margin: 0 -16px; border: 0; overflow: clip; touch-action: pan-y; -webkit-user-select: none; user-select: none; }
+.hila__likod { position: absolute; inset: 1px 0; padding: 0 20px; display: flex; align-items: center; justify-content: space-between; color: var(--krema); background: linear-gradient(90deg, var(--pula) 50%, var(--ink) 50%); font-weight: 700; }
+.hila__likod > span { display: flex; align-items: center; gap: 8px; }
+.hila__harap { position: relative; padding: 0 16px; background: var(--papel); transition: translate .22s cubic-bezier(.2, .8, .3, 1); }
+.hila + .hila .hila__harap { background: linear-gradient(var(--linya), var(--linya)) 16px 0 / calc(100% - 32px) 1.5px no-repeat var(--papel); }
+.hila .row:focus-visible { outline-offset: -3px; }
+section > .banda + .ip-note { margin-top: 14px; }
+.banda + .ip-note + .buwan { margin-top: 14px; }
 .row { appearance: none; border: 0; background: none; color: inherit; font: inherit; line-height: 1.25; text-align: left; width: 100%; min-height: 66px; padding: 9px 0; display: flex; align-items: center; gap: 12px; }
 button.row, label.row { cursor: pointer; }
 .row > span:not([class]) { flex: 1; min-width: 0; }
 .row b, .row small { display: block; }
 .row small { color: var(--ink-soft); }
-.row--danger { color: var(--pula); }
+.row--pula { color: var(--pula); }
 .row > .ip-ic { width: 16px; height: 16px; opacity: .45; }
 .tala { font: 400 1.3125rem/1 var(--display); letter-spacing: -.02em; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .tala--out { color: var(--pula); }
@@ -414,9 +432,7 @@ li:nth-child(3n) .barya { background-image: url("pics/barya-2.webp"); }
 .paano { display: grid; gap: 16px; }
 .paano li { display: flex; gap: 12px; line-height: 1.3; }
 .paano b { display: block; }
-.ip-alert > .tile { width: 56px; height: 56px; margin-bottom: 2px; }
-.ip-alert > .tile .ip-ic { width: 28px; height: 28px; }
-.ip-alert > .ip-note { padding-top: 2px; }
+.ip-alert > .icon { width: 84px; border-radius: 22px; margin-bottom: 2px; box-shadow: 0 2px 8px rgba(60, 20, 10, .22); }
 .wala { padding: 24px 0; font-size: 1.1875rem; }
 label:has(> input[type=file]:focus-visible) { outline: 3px solid var(--ink); outline-offset: 3px; }
 
@@ -449,7 +465,7 @@ dialog::backdrop { background: rgba(29, 25, 27, .66); }
   .laman .ip-btn { min-height: 38px; padding-block: 5px; }
   .laman .ip-btn::after { content: ""; position: absolute; inset: -4px -13px; }
   .bahay .laman .ip-btn { position: relative; }
-  .isapa p { margin-block: 10px 14px; font-size: 1.0625rem; }
+  .isapa h1 { font-size: 3.5rem; margin-bottom: 16px; }
   .simula { padding-top: calc(10px + env(safe-area-inset-top)); }
   .simula h1 { font-size: min(2.375rem, 11.2vw); }
   .simula p { margin: 6px 0 12px; }

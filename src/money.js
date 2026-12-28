@@ -112,16 +112,30 @@ export function settle(c) {
   return { ...c, entries: entries.reverse() }
 }
 
-export function fill(c, n, date) {
+// time is the hour and minute on the phone; records from before Dec 28, 2026 have only a date
+export function fill(c, n, date, time) {
   const circle = c.circles.find((x) => x.n === n)
   if (!circle || filled(c).has(n)) return c
-  return withEntry(c, { date, type: 'drop', amount: circle.amount, n })
+  return withEntry(c, { date, ...(time && { time }), type: 'drop', amount: circle.amount, n })
 }
-export function addMoney(c, type, amount, date, note) {
+export function addMoney(c, type, amount, date, note, time) {
   if (type === 'out' && amount > total(c)) throw new Error(MONEY.tooMuch(total(c)))
-  return settle(withEntry(c, { date, type, amount, n: null, ...(note && { note }) }))
+  return settle(withEntry(c, { date, ...(time && { time }), type, amount, n: null, ...(note && { note }) }))
 }
-export const setDate = (c, id, date) => ({ ...c, entries: c.entries.map((e) => (e.id === id ? { ...e, date } : e)) })
+
+// Puts a record right, or takes it off the list when there is no `more`. Once an amount is different, the whole record runs again
+// from the start, so each number is filled or open as if it had been that way all along.
+export function amend(c, id, more) {
+  const old = c.entries.find((e) => e.id === id)
+  const entries = c.entries.flatMap((e) => (e !== old ? [e] : more ? [{ ...e, ...more }] : []))
+  if (more && (more.amount ?? old.amount) === old.amount) return { ...c, entries }
+  if (total({ entries }) < 0) throw new Error(MONEY.spent)
+  return entries.reduce((x, { was, ...e }) => {
+    const n = e.n ?? was
+    if (n) Object.assign(e, filled(x).has(n) ? { type: 'extra', n: null, was: n } : { type: 'drop', n })
+    return settle({ ...x, entries: [...x.entries, e] })
+  }, { ...c, entries: [] })
+}
 
 // Oldest missed circle goes to the next due date and the rest line up behind it. Nothing moves earlier.
 export function moveDates(c, today) {

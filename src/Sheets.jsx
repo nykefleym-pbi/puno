@@ -1,59 +1,103 @@
-import { Fragment, useState } from 'react'
-import { addMoney, dueOf, endDate, filled, missed, moveDates, setDate, total } from './money.js'
-import { day, fullDay, month, peso, readAmount } from './format.js'
-import { ENTRY, HOME, HOW_OFTEN, LIST, MONEY, MOVE, PAANO, REMIND, SETUP } from './words.js'
+import { Fragment, useRef, useState } from 'react'
+import { addMoney, amend, dueOf, endDate, filled, missed, moveDates, total } from './money.js'
+import { fullDay, month, now, peso, readAmount } from './format.js'
+import { ENTRY, HOME, HOW_OFTEN, LIPAT, LIST, MONEY, MOVE, PAANO, REMIND, SETUP } from './words.js'
 import { googleLink, icsFile, schedule } from './calendar.js'
-import { download } from './store.js'
+import { MAX, download } from './store.js'
 import { papel } from './art.js'
 import { Button, Choice, Coins, Field, Icon, Sheet } from './ui.jsx'
 import { Amount, pagesOf } from './Home.jsx'
 
+// What the extra money was meant for: a list, and its last line turns it into a field to write in.
+function Galing({ value, onPick }) {
+  const [other, setOther] = useState(!!value && !MONEY.skipped.includes(value))
+  const turn = (on) => { setOther(on); onPick('') }
+  if (!other) return <Field label={MONEY.from} value={value} onChange={(e) => (e.target.value === MONEY.other ? turn(true) : onPick(e.target.value))} options={[['', MONEY.choose], ...MONEY.skipped, MONEY.other]} />
+  return <Field label={MONEY.from} autoFocus placeholder={MONEY.otherHint} maxLength={40} value={value} onChange={(e) => onPick(e.target.value)}
+    end={<Button look="quiet" className="ip-btn--icon" aria-label={MONEY.otherBack} onClick={() => turn(false)}><Icon name="next" /></Button>} />
+}
+
 export function Money({ c, today, onChange, onClose }) {
   const [type, setType] = useState('extra')
   const [text, setText] = useState('')
-  const [note, setNote] = useState(null)
+  const [note, setNote] = useState('')
   const [error, setError] = useState(null)
   const amount = readAmount(text)
   const save = () => {
+    const why = note.trim()
     if (!amount) return setError(SETUP.amountError)
     if (type === 'out' && amount > total(c)) return setError(MONEY.tooMuch(total(c)))
-    if (type === 'out') onChange(addMoney(c, type, amount, today), MONEY.outDone(amount))
-    else onChange(addMoney(c, type, amount, today, note), MONEY.extraDone(amount, note))
+    if (type === 'out') onChange(addMoney(c, type, amount, today, '', now()), MONEY.outDone(amount))
+    else onChange(addMoney(c, type, amount, today, why, now()), MONEY.extraDone(amount, why))
   }
   const pick = (set) => (v) => { set(v); setError(null) }
   return (
     <Sheet title={MONEY.title} onDone={save} onClose={onClose}>
-      <Choice label={MONEY.what} value={type} onPick={pick(setType)} options={[['extra', MONEY.extra], ['out', MONEY.out]]} />
+      <Choice quiet label={MONEY.what} value={type} onPick={pick(setType)} options={[['extra', MONEY.extra], ['out', MONEY.out]]} />
       <Field peso label={MONEY.amount} value={text} onChange={(e) => pick(setText)(e.target.value)} error={error} hint={type === 'extra' ? MONEY.extraHint : MONEY.outHint}>
         <Coins label={SETUP.quick} value={amount} onPick={(v) => pick(setText)(String(v))} options={[20, 50, 100, 500].map((v) => [v, peso(v)])} />
       </Field>
-      {type === 'extra' && <div>
-        <p className="ip-label" aria-hidden="true">{MONEY.from}</p>
-        <div className="tipid" role="group" aria-label={MONEY.from}>
-          {MONEY.skipped.map((v) => <button key={v} type="button" aria-pressed={v === note} onClick={() => setNote(v === note ? null : v)}>{v}</button>)}
-        </div>
-      </div>}
+      {type === 'extra' && <Galing value={note} onPick={setNote} />}
     </Sheet>
   )
 }
 
-// What was saved stays saved: only the day it happened can be put right. Taking money back out is what sungkit is for.
-export function Entry({ c, id, today, onChange, onClose }) {
+// One record. A numbered hulog is always worth what the plan says, so only its day and time can change.
+export function Entry({ c, id, today, onChange, onDelete, onClose }) {
   const e = c.entries.find((x) => x.id === id)
-  const [date, pickDate] = useState(e.date)
+  const [date, setDate] = useState(e.date)
+  const [time, setTime] = useState(e.time ?? '')
+  const [text, setText] = useState(String(e.amount))
+  const [note, setNote] = useState(e.note ?? '')
+  const [error, setError] = useState(null)
+  const numbered = !!(e.n || e.was)
   const wrong = !date || date > today
+  const save = () => {
+    const amount = numbered ? e.amount : readAmount(text)
+    if (wrong) return
+    if (!amount) return setError(SETUP.amountError)
+    try { onChange(amend(c, id, { date, time: time || undefined, amount, note: note.trim() || undefined }), ENTRY.changed) } catch (problem) { setError(problem.message) }
+  }
   return (
-    <Sheet title={ENTRY.title(c, e)} onDone={() => !wrong && onChange(setDate(c, id, date), ENTRY.changed)} onClose={onClose}>
-      <Amount n={e.amount} />
-      <Field label={ENTRY.date} type="date" max={today} value={date} onChange={(x) => pickDate(x.target.value)} error={wrong && ENTRY.dateError} />
+    <Sheet title={ENTRY.title(c, e)} onDone={save} onClose={onClose}>
+      {numbered ? <Amount n={e.amount} /> : <Field peso label={MONEY.amount} value={text} onChange={(x) => { setText(x.target.value); setError(null) }} error={error} />}
+      {!numbered && e.type === 'extra' && <Galing value={note} onPick={setNote} />}
+      <div className="kailan">
+        <Field label={ENTRY.date} type="date" max={today} value={date} onChange={(x) => setDate(x.target.value)} error={wrong && ENTRY.dateError} />
+        <Field label={ENTRY.time} type="time" value={time} onChange={(x) => setTime(x.target.value)} />
+      </div>
+      <Button look="danger" wide onClick={onDelete}>{ENTRY.delete}</Button>
     </Sheet>
   )
 }
+
+// The alkansyas to choose from, each in its own color.
+export const Mga = ({ list, now, onPick }) => (
+  <ul className="dati">
+    {list.map((c) => (
+      <li key={c.id}>
+        <button type="button" className={`banda hugis kulay--${c.kind}`} aria-current={c.id === now || undefined} onClick={() => onPick(c.id)}>
+          <b>{c.name}</b><small>{LIST.of(total(c), c.goal)}{c.id === now ? `, ${LIPAT.now}` : c.status !== 'active' && `, ${LIST.status[c.status]}`}</small>
+        </button>
+      </li>
+    ))}
+  </ul>
+)
+
+export const Lipat = ({ list, now, onPick, onOld, onClose }) => (
+  <Sheet title={LIPAT.title} onClose={onClose}>
+    <Mga list={list} now={now} onPick={onPick} />
+    {list.length < MAX ? <div className="mga-btn">
+      <a className="ip-btn ip-btn--wide" href="#pick" onClick={onClose}>{LIPAT.add}</a>
+      {onOld && <Button look="second" wide onClick={onOld}>{LIPAT.old}</Button>}
+    </div> : <p className="ip-note">{LIPAT.full}</p>}
+  </Sheet>
+)
 
 export const Paano = ({ c, onClose }) => (
   <Sheet title={PAANO.title} onClose={onClose}>
     <ul className="paano">
-      {PAANO.steps(c, pagesOf(c).length > 1).map(([icon, title, text]) => <li key={icon}><span className="tile"><Icon name={icon} /></span><span><b>{title}</b>{text}</span></li>)}
+      {PAANO.steps(c, pagesOf(c).length > 1).map(([icon, title, text]) => <li key={title}><span className="tile"><Icon name={icon} /></span><span><b>{title}</b>{text}</span></li>)}
     </ul>
     <p className="ip-note"><b>{HOME.count(filled(c).size, c.circles.length)}</b>, {c.kind === 'bill' ? HOME.each(c.amount) : c.kind === 'board' ? HOME.board : HOW_OFTEN[c.freq]}.</p>
   </Sheet>
@@ -70,21 +114,30 @@ export function Move({ c, today, onChange, onClose }) {
   )
 }
 
+// The app cannot see the calendar, so it asks. must: every running alkansya needs a reminder, and this one has none yet.
 const isApple = /iPhone|iPad|Macintosh/.test(navigator.userAgent)
-export function Reminder({ c, today, time, onTime, onClose }) {
+export function Reminder({ c, today, time: usual, must, onSet, onClose }) {
+  const [time, setTime] = useState(c.paalala ?? usual)
+  const [sent, setSent] = useState(false) // they went to the calendar, and should be back by now
   const ready = schedule(c, today)
   const url = location.origin
-  const file = () => download('puno-paalala.ics', 'text/calendar', icsFile(c, today, time, url))
-  const google = ready && <a className={`ip-btn ip-btn--wide ${isApple ? 'ip-btn--second' : ''}`} href={googleLink(c, today, time, url)} target="_blank" rel="noreferrer">{REMIND.google}</a>
-  const other = ready && <Button wide look={isApple ? undefined : 'second'} onClick={file}>{isApple ? REMIND.mine : REMIND.other}</Button>
+  const file = () => { download('puno-paalala.ics', 'text/calendar', icsFile(c, today, time, url)); setSent(true) }
+  const look = (main) => `ip-btn ip-btn--wide ${main && !sent ? '' : 'ip-btn--second'}`
+  const google = ready && <a key="google" className={look(!isApple)} href={googleLink(c, today, time, url)} target="_blank" rel="noreferrer" onClick={() => setSent(true)}>{REMIND.google}</a>
+  const other = ready && <button key="other" type="button" className={look(isApple)} onClick={file}>{isApple ? REMIND.mine : REMIND.other}</button>
   return (
-    <Sheet title={REMIND.title} onClose={onClose}>
-      {ready ? <>
-        <p>{REMIND.line(c, ready.first)}</p>
-        <Field label={REMIND.time} type="time" required value={time} onChange={(e) => e.target.value && onTime(e.target.value)} />
-        {isApple ? <>{other}{google}</> : <>{google}{other}</>}
-        <p className="ip-note">{REMIND.note}</p>
-      </> : <p>{REMIND.moveFirst}</p>}
+    <Sheet title={sent ? REMIND.ask : REMIND.title} must={must} onClose={onClose}>
+      {!ready ? <p>{REMIND.moveFirst}</p> : <>
+        <p>{sent ? REMIND.askText : REMIND.line(c, ready.first)}</p>
+        {sent
+          ? <Button wide onClick={() => onSet(time)}>{REMIND.yes}</Button>
+          : <Field label={REMIND.time} type="time" required value={time} onChange={(e) => e.target.value && setTime(e.target.value)} />}
+        <div className="mga-btn">
+          {isApple ? [other, google] : [google, other]}
+          {must && !sent && c.entries.length > 0 && <Button look="quiet" wide onClick={() => onSet(time)}>{REMIND.have}</Button>}
+        </div>
+        {!sent && <p className="ip-note">{REMIND.note}</p>}
+      </>}
     </Sheet>
   )
 }
@@ -103,7 +156,7 @@ export function Earlier({ c, busy, onResume, onDelete, onClose }) {
 // Money that went in, by month, newest month first.
 export const byMonth = (c) => {
   const months = new Map()
-  for (const e of [...c.entries].sort((a, b) => b.date.localeCompare(a.date) || b.id - a.id)) {
+  for (const e of [...c.entries].sort((a, b) => b.date.localeCompare(a.date) || (b.time ?? '').localeCompare(a.time ?? '') || b.id - a.id)) {
     const key = e.date.slice(0, 7)
     if (!months.has(key)) months.set(key, [])
     months.get(key).push(e)
@@ -111,21 +164,52 @@ export const byMonth = (c) => {
   return [...months]
 }
 
-export function Entries({ c, onPick }) {
-  const Row = onPick ? 'button' : 'div'
+// A record that a finger can pull aside: to the left to change it, to the right to delete it. A tap opens it, and has both.
+const PULL = 72 // how far, in pixels
+function Hila({ onLeft, onRight, children }) {
+  const front = useRef(null), from = useRef(null), pulled = useRef(false)
+  const move = (e) => {
+    const f = from.current
+    if (!f) return
+    const x = e.clientX - f.x
+    if (!f.on && (Math.abs(x) < 10 || Math.abs(x) < Math.abs(e.clientY - f.y))) return
+    if (!f.on) { f.on = true; e.currentTarget.setPointerCapture?.(e.pointerId) }
+    f.far = x
+    front.current.style.cssText = `translate: ${x}px; transition: none`
+  }
+  const end = (e) => {
+    const f = from.current
+    from.current = null
+    if (!f?.on) return
+    front.current.style.cssText = ''
+    pulled.current = true // the click that comes with letting go is not a tap
+    setTimeout(() => { pulled.current = false })
+    if (e.type === 'pointerup' && Math.abs(f.far) >= PULL) (f.far < 0 ? onLeft : onRight)()
+  }
+  return (
+    <li className="hila" onPointerDown={(e) => { from.current = { x: e.clientX, y: e.clientY } }} onPointerMove={move} onPointerUp={end} onPointerCancel={end}
+      onClickCapture={(e) => { if (pulled.current) { e.preventDefault(); e.stopPropagation() } }}>
+      <span className="hila__likod" aria-hidden="true"><span><Icon name="bura" />{ENTRY.delete}</span><span>{ENTRY.change}<Icon name="lapis" /></span></span>
+      <div className="hila__harap" ref={front}>{children}</div>
+    </li>
+  )
+}
+
+export function Entries({ c, onPick, onDelete }) {
+  const Row = onPick ? 'button' : 'div', Item = onPick ? Hila : 'li'
   if (!c.entries.length) return <p className="wala">{LIST.empty}</p>
   return byMonth(c).map(([key, list]) => (
     <Fragment key={key}>
       <h3 className="buwan">{month(key)}</h3>
       <ul className="listahan">
         {list.map((e) => (
-          <li key={e.id}>
+          <Item key={e.id} {...(onPick && { onLeft: () => onPick(e.id), onRight: () => onDelete(e.id) })}>
             <Row className="row" type={onPick && 'button'} onClick={onPick && (() => onPick(e.id))}>
               <span className={`barya ${e.type === 'out' ? 'barya--wala' : c.kind === 'bill' ? `barya--papel ${papel(c.amount)}` : ''}`} aria-hidden="true">{e.n ?? e.was ?? (e.type === 'out' ? '−' : '+')}</span>
-              <span><b>{ENTRY.title(c, e)}</b><small>{day(e.date)}</small></span>
+              <span><b>{ENTRY.title(c, e)}</b><small>{ENTRY.when(e)}</small></span>
               <span className={`tala ${e.type === 'out' ? 'tala--out' : ''}`}>{e.type === 'out' ? '−' : '+'}{peso(e.amount)}</span>
             </Row>
-          </li>
+          </Item>
         ))}
       </ul>
     </Fragment>

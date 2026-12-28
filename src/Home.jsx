@@ -49,7 +49,12 @@ const isWaiting = (c, today) => {
   return !!next && (next.slot === null || dueOf(c, next) <= today)
 }
 
-export const Home = (props) => (isFull(props.c) ? <Full {...props} /> : <Open key={props.c.id} {...props} />)
+// Its name is also the way to the others.
+export const Pangalan = ({ c, onOpen }) => (
+  <button type="button" className="lipat" aria-haspopup="dialog" onClick={() => onOpen({ type: 'lipat' })}>{c.name}<Icon name="next" /></button>
+)
+
+export const Home = (props) => (isFull(props.c) ? <Full key={props.c.id} {...props} /> : <Open key={props.c.id} {...props} />)
 
 let shown = false // the pile moves aside once, to show there is more next to it
 function Open({ c, today, act, onFill, onOpen, onFinish }) {
@@ -120,7 +125,7 @@ function Open({ c, today, act, onFill, onOpen, onFinish }) {
       <Lila name="sulok" />
       <button type="button" className="alam" aria-label={PAANO.open} onClick={() => onOpen({ type: 'paano' })}><Icon name="info" /></button>
       <div className="itaas">
-        <h1 className="pangalan" tabIndex={-1}>{c.name}</h1>
+        <h1 className="pangalan" tabIndex={-1}><Pangalan c={c} onOpen={onOpen} /></h1>
         <p role="status"><span key={line} className={act ? 'bago' : undefined}>{line}</span></p>
       </div>
       <Alkansya kind={c.kind} amount={c.amount} waiting={waiting} ref={alk}>
@@ -232,12 +237,12 @@ const Loose = ({ heap, sum }) => {
   )
 }
 
-// Full: first the closed alkansya, then the moment everyone waits for.
-function Full({ c, onFinish, onOpen }) {
-  const [opened, setOpened] = useState(false)
+// Full: first the closed alkansya, then the moment everyone waits for. early: opened before it was full, so only what is in it shows.
+export function Full({ c, early, onFinish, onOpen }) {
+  const [opened, setOpened] = useState(!!early)
   const title = useRef(null)
   useEffect(() => { if (opened) { title.current.focus({ preventScroll: true }); scrollTo(0, 0) } }, [opened])
-  const all = c.kind === 'bill' ? 25 : 30, lay = rows(all)
+  const all = c.kind === 'bill' ? 25 : 30, lay = rows(all), inside = early ? filled(c).size : all
   return (
     <main className={`bahay puno kulay--${c.kind}`}>
       <Lila name="sulok" from={1} />
@@ -245,17 +250,17 @@ function Full({ c, onFinish, onOpen }) {
         <h1 className="ip-title ip-title--xl" ref={title} tabIndex={-1}>{opened ? FULL.title2 : FULL.title}</h1>
         {!opened && <p>{FULL.line(c.name)}{openCount(c) > 0 && ` ${FULL.open}`}</p>}
       </div>
-      <Alkansya kind={c.kind} top={opened && <img src={openPic(c)} alt="" />} className={opened ? 'bukas' : 'siksik'}>
+      <Alkansya kind={c.kind} top={opened && <img src={openPic(c, early && total(c) < c.goal / 2)} alt="" />} className={opened ? 'bukas' : 'siksik'}>
         <section className="laman">
           <Amount n={total(c)} />
         </section>
         {opened
-          ? <div className="sabi"><p>{FULL.line2(c)} {FULL.warn(c.name)}</p><Button wide onClick={onFinish}>{FULL.finish}</Button></div>
+          ? <div className="sabi"><p>{FULL.line2(c)} {FULL.warn(c.name)}</p><Button wide onClick={onFinish}>{early ? FULL.got : FULL.finish}</Button></div>
           : <Button wide onClick={() => setOpened(true)}>{KINDS[c.kind].open}</Button>}
         <div className="mga-hulog" style={lay} aria-hidden="true">
-          <ul className="tumpok">{Array.from({ length: all }, (_, i) => <li key={i} style={place(lay, i)}><span className={`numero ${kind(c)} ${mukha(i)} is-done`} /></li>)}</ul>
+          <ul className="tumpok">{Array.from({ length: all }, (_, i) => <li key={i} style={place(lay, i)}><span className={`numero ${kind(c)} ${mukha(i)} ${i < inside ? 'is-done' : ''}`} /></li>)}</ul>
         </div>
-        <div className="paa"><Button look="pill" onClick={() => onOpen({ type: 'money' })}>{HOME.more}</Button></div>
+        {early ? <Loose heap={barya(c)} sum={loose(c)} /> : <div className="paa"><Button look="pill" onClick={() => onOpen({ type: 'money' })}>{HOME.more}</Button></div>}
       </Alkansya>
     </main>
   )
