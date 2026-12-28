@@ -78,7 +78,7 @@ test('first drop, a double tap, the pop-up that follows it, and reopening the ap
   await tap('I-save')
   await go('history')
   expect(button(/^Week 1 *Fri, Jan 1, 8:00 AM/)).toBeTruthy()
-})
+}, 10000) // it waits for two pop-ups, and that no third one comes
 
 test('a missed week: fill it late, or move the dates', async () => {
   await startWeekly()

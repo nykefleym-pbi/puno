@@ -3,7 +3,7 @@ const all = import.meta.glob('./pics/*.webp', { eager: true, import: 'default' }
 const pic = (name) => all[`./pics/${name}.webp`]
 const each = (part) => Object.fromEntries(['same', 'growing', 'board', 'bill'].map((k) => [k, pic(part.replace('*', k))]))
 
-export const TOP = each('*-top'), OPEN = each('*-open'), HAND = each('hand-*')
+export const TOP = each('*-top'), OPEN = each('*-open'), KONTI = each('*-konti'), HAND = each('hand-*')
 export const BABOY = Object.fromEntries(['likod', 'ulo', 'tainga-1', 'tainga-2', 'nguso'].map((part) => [part, pic(`baboy-${part}`)])) // the pig in parts
 export const PISO = pic('piso'), LOLA = pic('lola'), LILAC = pic('lila')
 export const LOGO = pic('logo'), SIMULA = pic('simula'), DALIRI = pic('daliri'), BRASO = pic('braso'), TUBO = pic('tubo') // the starting page
@@ -13,6 +13,6 @@ export const BILLS = [20, 50, 100, 500, 1000]
 const known = (amount) => (BILLS.includes(amount) ? amount : amount > 1000 ? 1000 : 20)
 export const papel = (amount) => `papel--${known(amount)}`
 // early: opened with less than half in it, so the money lies low
-export const openPic = (c, early) => (c.kind === 'bill' ? pic(`bill-open-${known(c.amount)}`) : OPEN[c.kind])
+export const openPic = (c, early) => (c.kind === 'bill' ? pic(`bill-${early ? 'konti' : 'open'}-${known(c.amount)}`) : early ? KONTI[c.kind] : OPEN[c.kind])
 
 export const tansanPic = (id) => pic(`tansan-${id}`)

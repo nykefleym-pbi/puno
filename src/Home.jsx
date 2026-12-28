@@ -250,7 +250,7 @@ export function Full({ c, early, onFinish, onOpen }) {
         <h1 className="ip-title ip-title--xl" ref={title} tabIndex={-1}>{opened ? FULL.title2 : FULL.title}</h1>
         {!opened && <p>{FULL.line(c.name)}{openCount(c) > 0 && ` ${FULL.open}`}</p>}
       </div>
-      <Alkansya kind={c.kind} top={opened && <img src={openPic(c, early)} alt="" />} className={opened ? 'bukas' : 'siksik'}>
+      <Alkansya kind={c.kind} top={opened && <img src={openPic(c, early && total(c) < c.goal / 2)} alt="" />} className={opened ? 'bukas' : 'siksik'}>
         <section className="laman">
           <Amount n={total(c)} />
         </section>
