@@ -121,7 +121,7 @@ function Open({ c, today, act, onFill, onOpen, onFinish }) {
       <button type="button" className="alam" aria-label={PAANO.open} onClick={() => onOpen({ type: 'paano' })}><Icon name="info" /></button>
       <div className="itaas">
         <h1 className="pangalan" tabIndex={-1}>{c.name}</h1>
-        <p role="status"><span key={line}>{line}</span></p>
+        <p role="status"><span key={line} className={act ? 'bago' : undefined}>{line}</span></p>
       </div>
       <Alkansya kind={c.kind} amount={c.amount} waiting={waiting} ref={alk}>
         <section className="laman" aria-label={HOME.region}>

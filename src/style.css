@@ -178,7 +178,7 @@ small { font-size: .9375rem; }
 .numero--papel.is-done b { color: var(--sulat); text-shadow: none; }
 .numero:focus-visible { z-index: 3; outline-offset: -2px; }
 /* The loose coins and bills under the numbers: a small heap on the bottom, each on the ones below it. */
-.bunton { flex: none; position: relative; isolation: isolate; aspect-ratio: 8 / var(--heap); margin: 2px 11px 8px; }
+.bunton { flex: none; position: relative; isolation: isolate; aspect-ratio: 8 / var(--heap); margin: 2px 22px 8px; }
 .bunton[aria-hidden] { aspect-ratio: auto; height: 0; margin-block: 0; }
 .maluwag { position: absolute; width: 12.5%; aspect-ratio: 1; display: grid; place-items: center; font: 700 calc(var(--wide) * .029) / 1 var(--text); letter-spacing: -.02em; }
 .maluwag::before { content: ""; position: absolute; inset: -6%; rotate: var(--ikot); }
@@ -215,7 +215,7 @@ small { font-size: .9375rem; }
 .dock { position: fixed; inset: auto 0 0; max-width: 480px; margin: 0 auto; z-index: 4; }
 
 /* The one thing to press on this screen. It has an edge like the coin beside it, and goes down when pressed. */
-.hulog { appearance: none; border: 0; cursor: pointer; width: calc(100% - 24px); min-height: 60px; margin: 8px 12px 6px; padding: 6px 16px 6px 10px; display: flex; align-items: center; gap: 10px; text-align: left; color: var(--ink); background: var(--dilaw); border-radius: 16px; box-shadow: 0 4px 0 #c27a06; font-family: var(--text); line-height: 1.15; }
+.hulog { appearance: none; border: 0; cursor: pointer; width: calc(96.41% - 18px); min-height: 60px; margin: 8px 9px 6px calc(3.59% + 9px); padding: 6px 16px 6px 10px; display: flex; align-items: center; gap: 10px; text-align: left; color: var(--ink); background: var(--dilaw); border-radius: 16px; box-shadow: 0 4px 0 #c27a06; font-family: var(--text); line-height: 1.15; }
 .hulog:active { transform: translateY(3px); box-shadow: 0 1px 0 #c27a06; }
 .hulog img, .hulog .papel { width: 48px; height: 48px; object-fit: contain; flex: none; }
 .hulog .papel { filter: drop-shadow(0 0 1px #7a4300) drop-shadow(0 2px 1px rgba(122, 67, 0, .55)); } /* the yellow bill still stands out on the yellow button */
@@ -434,7 +434,7 @@ dialog::backdrop { background: rgba(29, 25, 27, .66); }
 /* ---------- a short screen, like a phone browser with its bars showing: everything still fits above the thumb ---------- */
 @media (max-height: 769px) {
   :root { --tabs: calc(51px + env(safe-area-inset-bottom)); --button: 68px; }
-  .hulog { min-height: 54px; margin: 8px 12px 6px; }
+  .hulog { min-height: 54px; }
   .hulog img, .hulog .papel { width: 42px; height: 42px; }
   .ip-tab { min-height: 50px; gap: 2px; }
   .bahay .itaas { padding-top: calc(12px + env(safe-area-inset-top)); }
@@ -477,7 +477,7 @@ dialog::backdrop { background: rgba(29, 25, 27, .66); }
   .siksik .alk__top > img { animation: siksik 1.8s infinite ease-in-out; transform-origin: 30% 90%; }
   .sheet[open], .alert[open] { animation: angat .2s ease-out; }
   .ip-toast { animation: baba .22s ease-out backwards; }
-  .itaas > p > span { animation: litaw .35s .45s backwards; }
+  .itaas .bago { animation: litaw .35s .45s backwards; }
   .braso { animation: abot 4.2s infinite ease-in-out; }
   .kusing { animation: hulog 4.2s infinite, ikot-hulog 4.2s infinite; }
   .coin-pick[aria-pressed=true] { animation: paikot 1.1s steps(20) infinite; }
