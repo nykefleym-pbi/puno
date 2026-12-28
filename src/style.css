@@ -176,6 +176,7 @@ small { font-size: .9375rem; }
 .hulog { appearance: none; border: 0; cursor: pointer; width: calc(100% - 24px); min-height: 60px; margin: 8px 12px 6px; padding: 6px 16px 6px 10px; display: flex; align-items: center; gap: 10px; text-align: left; color: var(--ink); background: var(--dilaw); border-radius: 16px; box-shadow: 0 4px 0 #c27a06; font-family: var(--text); line-height: 1.15; }
 .hulog:active { transform: translateY(3px); box-shadow: 0 1px 0 #c27a06; }
 .hulog img, .hulog .papel { width: 48px; height: 48px; object-fit: contain; flex: none; }
+.hulog .papel { filter: drop-shadow(0 0 1px #7a4300) drop-shadow(0 2px 1px rgba(122, 67, 0, .55)); } /* the yellow bill still stands out on the yellow button */
 .hulog b { display: block; font: 400 1.4375rem/1.05 var(--display); letter-spacing: -.02em; }
 .hulog small { font-weight: 500; }
 .ip-tab:focus-visible { outline-offset: -5px; }
@@ -243,7 +244,7 @@ html:has(.simula) { background: #fef7f5; }
 .pila .hugis { display: block; text-wrap: balance; margin: calc(-1 * var(--lap)) 0 0 3.59%; padding: var(--lap) 16px 13.5%; line-height: 1.25; }
 .pila .alk--growing .hugis { padding-bottom: 21%; }
 .pila .alk--board { margin-top: -20.5%; } /* its lid is open at the back corners */
-.pila .alk--board .hugis { padding-bottom: 20.5%; }
+.pila .alk--board .hugis { padding-bottom: 20.5%; text-wrap: wrap; } /* its two sentences take a line each */
 .pila .alk--bill { margin-top: -20%; } /* its back is round, so the box behind shows lower down */
 .pila li:last-child .hugis { padding-bottom: calc(40px + env(safe-area-inset-bottom)); }
 .pila b { display: block; font: 400 2.25rem/1.05 var(--display); letter-spacing: -.025em; margin-bottom: 3px; }

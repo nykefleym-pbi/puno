@@ -21,7 +21,7 @@ export const PICK = 'Pumili ng alkansya'
 export const KINDS = {
   same: { title: 'Lata', what: 'Pare-pareho ang bawat hulog.', open: 'Buksan ang lata!' },
   growing: { title: 'Kawayan', what: 'Palaki nang palaki, paliit nang paliit, o halo\u2011halo.', open: 'Biyakin ang kawayan!' },
-  board: { title: 'Kahon', what: 'Pumili ng numero, iyon ang ihuhulog mo. ₱1\u00a0hanggang\u00a0₱100, walang\u00a0ulitan.', open: 'Buksan ang kahon!' },
+  board: { title: 'Kahon', what: 'Pumili ng numero, iyon ang ihuhulog\u00a0mo. ₱1\u00a0hanggang\u00a0₱100, walang\u00a0ulitan.', open: 'Buksan ang kahon!' },
   bill: { title: 'Porselanang Baboy', what: 'Itago ang bawat ₱50 na dumaan. Siya ang tataba, ikaw ang yayaman.', whatOf: (a) => `Itago ang bawat ${peso(a)} na dumaan. Siya ang tataba, ikaw ang yayaman.`, open: 'Basagin ang baboy!' },
 }
 
