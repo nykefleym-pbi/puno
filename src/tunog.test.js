@@ -7,7 +7,7 @@ const played = [], levels = []
 class Sound {
   currentTime = 0; state = 'running'; destination = {}
   createDynamicsCompressor() { return { connect: () => {} } }
-  createGain() { const gain = { setTargetAtTime: (v) => { gain.value = v } }; levels.push(gain); return { gain, connect: () => {} } }
+  createGain() { const gain = { cancelScheduledValues: () => {}, setTargetAtTime: (v) => { gain.value = v } }; levels.push(gain); return { gain, connect: () => {} } }
   createBufferSource() {
     const source = { playbackRate: {}, connect: (x) => x, start: (when) => { if (source.loop) { music = source; return } played.push(source); source.name = source.buffer; source.when = Math.round(when * 1000) }, stop: () => { source.stopped = true } }
     return source

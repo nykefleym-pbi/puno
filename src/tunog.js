@@ -48,8 +48,11 @@ async function tugtog() {
     hina(false)
   } catch { himig = null } // no signal: the next tap tries again
 }
-// quiet: the music steps back, for the moment before an alkansya opens
-export function hina(quiet) { himig?.gain.setTargetAtTime(quiet ? 0 : LAKAS, ctx.currentTime, quiet ? .25 : .9) }
+// quiet: the music steps back, for the moment before an alkansya opens. It comes back once the cheer has rung out.
+export function hina(quiet) {
+  himig?.gain.cancelScheduledValues(ctx.currentTime)
+  himig?.gain.setTargetAtTime(quiet ? 0 : LAKAS, ctx.currentTime + (quiet ? 0 : 1), quiet ? .25 : .9)
+}
 document.addEventListener('visibilitychange', () => { if (awake) (document.hidden ? ctx?.suspend() : ctx?.resume())?.catch(() => {}) })
 
 // Calls off what is still to come; what has begun rings out.

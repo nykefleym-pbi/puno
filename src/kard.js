@@ -8,12 +8,13 @@ const BABA = 1268 // where the strip with the logo begins
 const PAPELITO = ['#ffc21c', '#ee5429', '#64a031', '#2b938b', '#e06a94', '#a583f2', '#7cc8f5']
 
 const kuha = (url) => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = url })
-// a shape filled with one colour, or a picture multiplied by it
-function kulayan(im, w, h, color, mode = 'source-in') {
+// a shape filled with one colour, or, with a shade too, a picture in that colour from its shade up
+function kulayan(im, w, h, color, shade) {
   const c = Object.assign(document.createElement('canvas'), { width: w, height: h }), x = c.getContext('2d')
   x.drawImage(im, 0, 0, w, h)
-  x.globalCompositeOperation = mode; x.fillStyle = color; x.fillRect(0, 0, w, h)
-  if (mode !== 'source-in') { x.globalCompositeOperation = 'destination-in'; x.drawImage(im, 0, 0, w, h) }
+  const fill = (mode, tone) => { x.globalCompositeOperation = mode; x.fillStyle = tone; x.fillRect(0, 0, w, h) }
+  if (!shade) fill('source-in', color)
+  else { fill('multiply', color); fill('lighten', shade); x.globalCompositeOperation = 'destination-in'; x.drawImage(im, 0, 0, w, h) }
   return c
 }
 function hati(x, text, wide) { // into lines that fit
@@ -84,7 +85,7 @@ export async function pintahan(canvas, { c, start, early, selfie }) {
     }
     const hw = 1160, hh = (hw * heap.height) / heap.width, top = 520
     katawan(top + hh - 128)
-    x.drawImage(paper ? kulayan(heap, hw, Math.round(hh), v('--kulay'), 'multiply') : heap, (W - hw) / 2, top, hw, hh)
+    x.drawImage(paper ? kulayan(heap, hw, Math.round(hh), v('--kulay'), v('--lilim')) : heap, (W - hw) / 2, top, hw, hh)
     if (paper) coins.forEach((im, i) => x.drawImage(im, [120, 420, 690, 930][i], top + [150, 90, 170, 130][i], 96, 96))
     y = top + hh + 74
     katawanUlit()

@@ -10,9 +10,11 @@ const make = (kind, n) => {
   for (let i = 1; i <= n; i++) c = fill(c, i, '2026-01-03')
   return c
 }
-// jsdom does not move anything, so this looks at what it is asked to do, and refuses what a browser refuses.
+// jsdom does not move anything, so this looks at what it is asked to do, refuses what a browser refuses, and only keeps the time.
 let moves
 beforeEach(() => {
+  vi.stubGlobal('requestAnimationFrame', (f) => setTimeout(f, 16))
+  vi.stubGlobal('cancelAnimationFrame', (n) => clearTimeout(n))
   moves = []
   Element.prototype.animate = function (frames, options) {
     const at = frames.map((f) => f.offset)
@@ -20,12 +22,13 @@ beforeEach(() => {
     const text = JSON.stringify(frames)
     if (/NaN|undefined|Infinity/.test(text)) throw new Error(`bad numbers for ${this.dataset.p}: ${text}`)
     moves.push([this.dataset.p, options.duration])
-    return { cancel: () => {} }
+    let began = Date.now()
+    return { cancel: () => {}, pause: () => { began = null }, play: () => { began = Date.now() }, get currentTime() { return began === null ? 0 : Math.min(options.duration, Date.now() - began) } }
   }
 })
-afterEach(() => { cleanup(); vi.useRealTimers(); delete Element.prototype.animate })
+afterEach(() => { cleanup(); vi.useRealTimers(); vi.unstubAllGlobals(); delete Element.prototype.animate })
 
-test('every alkansya, full or nearly empty, is looked into and opened with its own tool, and then the page is told', () => {
+test('every alkansya, full or nearly empty, is looked into and opened with its own tool, and then the page is told', async () => {
   vi.useFakeTimers()
   for (const [kind, tool, all] of [['same', 'abrelata', 52], ['growing', 'itak', 52], ['board', 'martilyo', 100], ['bill', 'martilyo', 100]]) for (const n of [all, 1]) {
     const onOpen = vi.fn(), onEnd = vi.fn()
@@ -33,10 +36,10 @@ test('every alkansya, full or nearly empty, is looked into and opened with its o
     const { container } = render(<Bukas c={make(kind, n)} onOpen={onOpen} onEnd={onEnd} />)
     expect(container.querySelector('.gamit img').getAttribute('src')).toContain(tool)
     for (const part of ['xray', 'kamera', 'gamit', 'palo', 'kislap']) expect(moves.map(([p]) => p)).toContain(part)
-    act(() => { vi.advanceTimersByTime(4600) })
+    await act(() => vi.advanceTimersByTimeAsync(4600))
     expect(container.querySelector('.xray__pera').textContent).toMatch(/^₱[1-9]/)
     expect(onOpen).not.toHaveBeenCalled()
-    act(() => { vi.advanceTimersByTime(6000) })
+    await act(() => vi.advanceTimersByTimeAsync(6000))
     expect([onOpen.mock.calls.length, onEnd.mock.calls.length]).toEqual([1, 1])
     cleanup()
   }

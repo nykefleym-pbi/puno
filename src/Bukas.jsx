@@ -5,7 +5,7 @@ import { peso } from './format.js'
 import { total } from './money.js'
 import { BUKAS } from './words.js'
 import { LAMAN, SAYA, eksena, papel } from './art.js'
-import { hina, tela, tigil, tunog } from './tunog.js'
+import { hina, tela, tunog } from './tunog.js'
 import { Button, Lila } from './ui.jsx'
 
 // The day an alkansya is opened: an x-ray looks inside, then its own tool opens it, and the money flies.
@@ -86,13 +86,14 @@ export function Bukas({ c, onOpen, onEnd }) {
 
 // The whole show, in milliseconds from the tap.
 function palabas(el, { c, k, level, onOpen, onEnd }) {
-  const runs = [], waits = [], p = (n) => el.querySelector(`[data-p="${n}"]`), all = (n) => [...el.querySelectorAll(`[data-${n}]`)], { kind } = c, paper = kind === 'bill', sum = total(c)
+  const runs = [], queue = [], p = (n) => el.querySelector(`[data-p="${n}"]`), all = (n) => [...el.querySelectorAll(`[data-${n}]`)], { kind } = c, paper = kind === 'bill', sum = total(c)
   // one element, from its first moment to its last: [when, how it looks then, how it goes on from there]
   const track = (x, keys) => {
     const end = keys.at(-1)[0]
     runs.push(x.animate([...(keys[0][0] > 0 ? [{ ...keys[0][1], offset: 0 }] : []), ...keys.map(([ms, look, easing = 'linear']) => ({ ...look, offset: ms / end, easing }))], { duration: end, fill: 'both' }))
   }
-  const at = (ms, f) => waits.push(setTimeout(f, ms))
+  const at = (ms, f) => queue.push([ms, f])
+  const sound = (name, ms, ...how) => at(ms, (now) => now - ms < 300 && tunog(name, 0, ...how)) // one that comes too late is left out
   const show = (n, ms) => track(p(n), [[ms, { opacity: 0 }], [ms, { opacity: 1 }], [ms + 1, { opacity: 1 }]])
   const hide = (n, ms) => track(p(n), [[ms, { opacity: 1 }], [ms, { opacity: 0 }], [ms + 1, { opacity: 0 }]])
   const SILIP = 700, LAPIT = 1500, TAAS = 3500, LAYO = 4700, GAMIT = 5700
@@ -111,8 +112,8 @@ function palabas(el, { c, k, level, onOpen, onEnd }) {
   ])
   const from = LAPIT + 300, to = LAYO - 250
   for (let t = from; t <= to; t += 50) { const f = (t - from) / (to - from), n = t + 50 > to ? sum : Math.round(sum * (1 - (1 - f) ** 2)); at(t, () => { p('pera').textContent = peso(n) }) }
-  tunog('pihit', SILIP); tunog(paper ? 'papel' : 'barya-dami', LAPIT + 200, .7)
-  for (let t = from + 300, i = 0; t < to; t += 260, i++) tunog(paper && i % 3 ? 'papel' : 'barya', t, .3 + i * .05, 1 + i * .02)
+  sound('pihit', SILIP); sound(paper ? 'papel' : 'barya-dami', LAPIT + 200, .7)
+  for (let t = from + 300, i = 0; t < to; t += 260, i++) sound(paper && i % 3 ? 'papel' : 'barya', t, .3 + i * .05, 1 + i * .02)
 
   // ---------- its own tool
   const hits = [], raise = 30, wrap = (x, y) => ({ transform: `translate(${u(x)}, ${u(y + 70)}) rotate(${k.ikot ?? 0}deg)` }), swing = (d) => ({ transform: `rotate(${d}deg)` })
@@ -124,13 +125,13 @@ function palabas(el, { c, k, level, onOpen, onEnd }) {
     track(p('palo'), Array.from({ length: 14 }, (_, i) => [go + i * 130, swing(i % 2 ? 5 : 0), 'ease-in-out']))
     track(p('susi'), [[go, { transform: 'scaleX(1)' }], ...Array.from({ length: 10 }, (_, i) => [go + (i + 1) * 170, { transform: `scaleX(${i % 2 ? 1 : .15})` }, 'ease-in-out'])])
     track(p('lata-hiwa'), [[go, { clipPath: 'inset(0 0 0 100%)' }], ...Array.from({ length: 16 }, (_, i) => [go + ((i + 1) / 16) * (stop - go), { clipPath: `inset(0 0 0 ${50 + 50 * Math.cos(((i + 1) / 16) * Math.PI)}%)` }])])
-    for (let t = go; t < stop; t += 170) tunog('pihit', t, .7, 1.2)
+    for (let t = go; t < stop; t += 170) sound('pihit', t, .7, 1.2)
     B = stop + 420
     track(p('lata-takip'), [[B - 260, { transform: 'none' }], [B - 200, { transform: 'rotate(-2deg)' }], [B - 130, { transform: 'rotate(2.4deg)' }], [B - 60, { transform: 'rotate(-1.4deg)' }], [B, { transform: 'none' }, 'cubic-bezier(.1, .7, .5, 1)'],
       [B + 380, { transform: `translate(${u(26)}, ${u(-120)}) rotate(-160deg)` }, 'cubic-bezier(.5, 0, .9, .5)'], [B + 900, { transform: `translate(${u(70)}, ${u(260)}) rotate(-420deg)` }]])
     hide('lata-hiwa', B)
     track(p('lata-bunton'), [[B, { opacity: 0, transform: 'translateY(45%)' }], [B, { opacity: 1, transform: 'translateY(45%)' }, 'cubic-bezier(.2, .8, .4, 1)'], [B + 240, { opacity: 1, transform: 'translateY(-7%)' }, 'ease-in'], [B + 360, { opacity: 1, transform: 'none' }]])
-    tunog('lata', B - 200, .6); tunog('lata', B - 90, .7)
+    sound('lata', B - 200, .6); sound('lata', B - 90, .7)
   } else {
     // up, and down on it: [when it lands, where, how hard]
     const G = GAMIT, blows = { growing: [[G + 500, 100, 46, 1], [G + 1250, 100, 50, 1]], board: [[G + 500, 152, 119, .8], [G + 1050, 152, 91, .9], [G + 1650, 152, 148, 1]], bill: [[G + 450, 124, 62, .4], [G + 720, 124, 62, .45], [G + 1650, 124, 64, 1.3]] }[kind]
@@ -149,19 +150,19 @@ function palabas(el, { c, k, level, onOpen, onEnd }) {
       track(p('kawayan-lamat'), [[hits[0][0], crack(100)], [hits[0][0] + 90, crack(62)], [hits[1][0], crack(62)], [hits[1][0] + 60, crack(0)]])
       hide('kawayan-buo', B); hide('kawayan-lamat', B); show('laman', B)
       for (const [n, side] of [['kawayan-1', -1], ['kawayan-2', 1]]) track(p(n), [[B, { opacity: 0, transform: 'none' }], [B, { opacity: 1, transform: 'none' }, 'cubic-bezier(.2, .7, .4, 1)'], [B + 380, { opacity: 1, transform: `translateX(${u(side * 13)}) rotate(${side * 19}deg)` }, 'ease-in-out'], [B + 560, { opacity: 1, transform: `translateX(${u(side * 13)}) rotate(${side * 15}deg)` }]])
-      tunog('kawayan', hits[0][0], 1.2)
+      sound('kawayan', hits[0][0], 1.2)
     }
     if (kind === 'board') {
       const jolt = (n, t) => [[t, { transform: 'none' }], [t + 50, { transform: `translate(${u(-1.4)}, 0)` }], [t + 120, { transform: 'none' }]]
       ;[2, 1, 3].forEach((n, i) => {
         const t = hits[i][0], drop = [0, 78, 50, 22][n]
         track(p(`kahon-tabla-${n}`), [...(i ? jolt(n, hits[0][0]) : []), [t, { transform: 'none' }, 'ease-out'], [t + 150, { transform: `translate(${u(9)}, ${u(-9)}) rotate(24deg)` }, 'cubic-bezier(.5, 0, .9, .6)'], [t + 520, { transform: `translate(${u(8 + i * 5)}, ${u(drop + 4)}) rotate(${96 + i * 12}deg)` }, 'ease-out'], [t + 600, { transform: `translate(${u(9 + i * 5)}, ${u(drop + 1)}) rotate(${88 + i * 12}deg)` }]])
-        tunog('kahon', t, 1.1); if (i < 2) tunog('kahon', t + 520, .5)
+        sound('kahon', t, 1.1); if (i < 2) sound('kahon', t + 520, .5)
       })
     }
     if (paper) {
       show('baboy-lamat-1', hits[1][0]); show('baboy-lamat-2', hits[2][0])
-      tunog('baboy', hits[0][0], .8); tunog('baboy', hits[1][0], .9); tunog('oink', hits[1][0] + 180, .8)
+      sound('baboy', hits[0][0], .8); sound('baboy', hits[1][0], .9); sound('oink', hits[1][0] + 180, .8)
       for (const n of ['baboy-likod2', 'baboy-harap']) show(n, B)
       hide('baboy-buo', B)
       for (const n of ['baboy-lamat-1', 'baboy-lamat-2']) at(B, () => { p(n).style.visibility = 'hidden' })
@@ -191,12 +192,26 @@ function palabas(el, { c, k, level, onOpen, onEnd }) {
     const s = spread(i, BUHOS), level2 = i > 14 ? 9 : 0, land = kind === 'board' ? 178 - bx + s * (level2 ? 14 : 26) : (s < 0 ? -1 : 1) * (kind === 'growing' ? 6 : 0) + s * (level2 ? 26 : 62), floor = 178 - level2 - by + (i % 3) * 2, vy = -60 - (i % 4) * 14
     throwTo(x, land, vy, floor - vy, 520 + i * 26, .95, s * 300, true)
   })
-  tunog(`${tela(kind)}-bukas`, B, 1.2); tunog('saya', B + 120, 1); tunog(paper ? 'papel' : 'barya-dami', B + 150); tunog('barya-dami', B + 520, .8)
-  if (paper) tunog('oink-3', B + 420, .8)
+  sound(`${tela(kind)}-bukas`, B, 1.2); sound('saya', B + 120, 1); sound(paper ? 'papel' : 'barya-dami', B + 150); sound('barya-dami', B + 520, .8)
+  if (paper) sound('oink-3', B + 420, .8)
   at(B + 760, onOpen)
   track(el, [[0, { opacity: 0 }], [220, { opacity: 1 }], [B + 760, { opacity: 1 }], [B + 1150, { opacity: 0 }]])
-  at(B + 1170, onEnd); at(B + 2600, () => hina(false))
-  return () => { waits.forEach(clearTimeout); runs.forEach((a) => a.cancel()); hina(false) }
+  at(B + 1140, onEnd)
+
+  // Everything waits until the pictures are there, but not for long. From then on the page, the numbers and the sounds follow the clock of the moving parts.
+  const clock = runs.at(-1)
+  let frame, began
+  const tick = () => {
+    const now = clock.currentTime ?? 0
+    while (queue[0]?.[0] <= now) queue.shift()[1](now)
+    if (queue.length) frame = requestAnimationFrame(tick)
+  }
+  const go = () => { if (began) return; began = true; runs.forEach((a) => a.play()); tick() }
+  queue.sort((a, b) => a[0] - b[0])
+  runs.forEach((a) => a.pause())
+  const late = setTimeout(go, 800)
+  Promise.allSettled([...el.querySelectorAll('img')].map((i) => i.decode?.())).then(go)
+  return () => { began = true; clearTimeout(late); cancelAnimationFrame(frame); runs.forEach((a) => a.cancel()); hina(false) }
 }
 
 // The girl of the starting page, both hands up.
