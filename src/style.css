@@ -210,6 +210,7 @@ small { font-size: .9375rem; }
 .note__acts .ip-btn { font-size: .9375rem; }
 .note .ip-btn--wide { margin: 12px 0 8px; }
 .note--bad { background: #ffd2bd; padding-bottom: 13px; }
+.bahay .note { margin-top: 12px; }
 
 /* ---------- under the thumb ---------- */
 .dock { position: fixed; inset: auto 0 0; max-width: 480px; margin: 0 auto; z-index: 4; }
