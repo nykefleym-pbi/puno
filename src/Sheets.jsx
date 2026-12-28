@@ -1,12 +1,12 @@
 import { Fragment, useState } from 'react'
-import { addMoney, dueOf, editEntry, endDate, missed, moveDates, removeEntry, total } from './money.js'
+import { addMoney, dueOf, endDate, filled, missed, moveDates, setDate, total } from './money.js'
 import { day, fullDay, month, peso, readAmount } from './format.js'
-import { ENTRY, LIST, MONEY, MOVE, REMIND, SETUP } from './words.js'
+import { ENTRY, HOME, HOW_OFTEN, LIST, MONEY, MOVE, PAANO, REMIND, SETUP } from './words.js'
 import { googleLink, icsFile, schedule } from './calendar.js'
 import { download } from './store.js'
 import { papel } from './art.js'
-import { Button, Choice, Coins, Field, Sheet } from './ui.jsx'
-import { Amount } from './Home.jsx'
+import { Button, Choice, Coins, Field, Icon, Sheet } from './ui.jsx'
+import { Amount, pagesOf } from './Home.jsx'
 
 export function Money({ c, today, onChange, onClose }) {
   const [type, setType] = useState('extra')
@@ -37,31 +37,27 @@ export function Money({ c, today, onChange, onClose }) {
   )
 }
 
+// What was saved stays saved: only the day it happened can be put right. Taking money back out is what sungkit is for.
 export function Entry({ c, id, today, onChange, onClose }) {
   const e = c.entries.find((x) => x.id === id)
-  const [text, setText] = useState(String(e.amount))
-  const [date, setDate] = useState(e.date)
-  const [error, setError] = useState(null)
-  const amount = readAmount(text)
-  const title = ENTRY.title(c, e)
-  const attempt = (change, message) => {
-    try { onChange(change(), message) } catch (problem) { setError(problem.message) }
-  }
-  const save = () => {
-    if (!amount) return setError(SETUP.amountError)
-    if (!date || date > today) return setError(ENTRY.dateError)
-    attempt(() => editEntry(c, id, { amount, date }), ENTRY.changed)
-  }
+  const [date, pickDate] = useState(e.date)
+  const wrong = !date || date > today
   return (
-    <Sheet title={title} onDone={save} onClose={onClose}>
-      <Field peso label={ENTRY.amount} value={text} onChange={(x) => { setText(x.target.value); setError(null) }} error={error} />
-      <Field label={ENTRY.date} type="date" max={today} value={date} onChange={(x) => { setDate(x.target.value); setError(null) }} />
-      <Button look="danger" wide onClick={() => attempt(() => removeEntry(c, id), e.type === 'drop' ? ENTRY.reopened(title) : ENTRY.removed)}>
-        {e.type === 'drop' ? ENTRY.undrop : ENTRY.remove}
-      </Button>
+    <Sheet title={ENTRY.title(c, e)} onDone={() => !wrong && onChange(setDate(c, id, date), ENTRY.changed)} onClose={onClose}>
+      <Amount n={e.amount} />
+      <Field label={ENTRY.date} type="date" max={today} value={date} onChange={(x) => pickDate(x.target.value)} error={wrong && ENTRY.dateError} />
     </Sheet>
   )
 }
+
+export const Paano = ({ c, onClose }) => (
+  <Sheet title={PAANO.title} onClose={onClose}>
+    <ul className="paano">
+      {PAANO.steps(c, pagesOf(c).length > 1).map(([icon, title, text]) => <li key={icon}><span className="tile"><Icon name={icon} /></span><span><b>{title}</b>{text}</span></li>)}
+    </ul>
+    <p className="ip-note"><b>{HOME.count(filled(c).size, c.circles.length)}</b>, {c.kind === 'bill' ? HOME.each(c.amount) : c.kind === 'board' ? HOME.board : HOW_OFTEN[c.freq]}.</p>
+  </Sheet>
+)
 
 export function Move({ c, today, onChange, onClose }) {
   const [oldest] = missed(c, today)
@@ -125,7 +121,7 @@ export function Entries({ c, onPick }) {
         {list.map((e) => (
           <li key={e.id}>
             <Row className="row" type={onPick && 'button'} onClick={onPick && (() => onPick(e.id))}>
-              <span className={`barya ${e.type === 'out' ? 'barya--wala' : c.kind === 'bill' ? `barya--papel ${papel(c.amount)}` : ''}`} aria-hidden="true">{e.type === 'drop' ? e.n : e.type === 'out' ? '−' : '+'}</span>
+              <span className={`barya ${e.type === 'out' ? 'barya--wala' : c.kind === 'bill' ? `barya--papel ${papel(c.amount)}` : ''}`} aria-hidden="true">{e.n ?? e.was ?? (e.type === 'out' ? '−' : '+')}</span>
               <span><b>{ENTRY.title(c, e)}</b><small>{day(e.date)}</small></span>
               <span className={`tala ${e.type === 'out' ? 'tala--out' : ''}`}>{e.type === 'out' ? '−' : '+'}{peso(e.amount)}</span>
             </Row>

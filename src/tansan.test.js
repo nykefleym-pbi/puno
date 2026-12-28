@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest'
 import { addMoney, dueOf, fill, longest, makeChallenge, moveDates, streak } from './money.js'
-import { freshTansan, nextTansan, tansan } from './tansan.js'
+import { nextTansan, tansan } from './tansan.js'
 
 const make = (kind, freq, amount, id = 1) => makeChallenge({ name: 'Test', kind, freq, amount, start: '2027-01-02' }, id)
 const on = (c, numbers) => numbers.reduce((x, n) => fill(x, n, dueOf(x, x.circles[n - 1]) ?? '2027-01-02'), c)
@@ -28,7 +28,6 @@ test('badges come from the record, and stay after a gap or money out', () => {
   const before = on(make('same', 'monthly', 500), upTo(6))
   expect(got(state(before))).toEqual(['buena', 'libo', 'kalahati', 'tibay'])
   const after = fill(before, 7, dueOf(before, before.circles[6]))
-  expect(freshTansan(state(before), state(after), '2027-07-02')).toEqual(['pito'])
   expect(got(state(addMoney(after, 'out', 3500, '2027-07-03')))).toEqual(['buena', 'pito', 'libo', 'kalahati', 'tibay'])
   const early = addMoney(on(make('same', 'monthly', 500), [1]), 'out', 100, '2027-01-03')
   expect(got(state(on(early, [2, 3, 4, 5, 6, 7])))).not.toContain('tibay')

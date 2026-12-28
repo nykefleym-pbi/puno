@@ -1,6 +1,7 @@
 // The money rules. No screens here: every function takes a challenge and returns a new one.
 // A circle counts as filled when a "drop" entry points at its number, so entries are the only record of money.
-import { ENTRY } from './words.js'
+// A drop that was taken out again becomes an "extra" that remembers its number in `was`.
+import { MONEY } from './words.js'
 
 const DAY = 864e5
 const parts = (s) => s.split('-').map(Number)
@@ -49,6 +50,7 @@ export function makeChallenge({ name, kind, freq, amount, order = 'small', luck,
 export const signed = (e) => (e.type === 'out' ? -e.amount : e.amount)
 export const total = (c) => sum(c.entries.map(signed))
 export const filled = (c) => new Set(c.entries.filter((e) => e.type === 'drop').map((e) => e.n))
+export const everFilled = (c) => new Set(c.entries.map((e) => e.n ?? e.was).filter(Boolean)) // also what was taken out later
 export const dueOf = (c, circle) => (circle.slot === null ? null : dateAt(c.freq, c.start, circle.slot))
 export const endDate = (c) => (c.circles[0].slot === null ? null : dateAt(c.freq, c.start, Math.max(...c.circles.map((x) => x.slot))))
 
@@ -79,7 +81,7 @@ export function streak(c, today) {
   return past.length - 1 - past.findLastIndex((x) => !done.has(x.n))
 }
 export function longest(c) {
-  const done = filled(c)
+  const done = everFilled(c)
   if (c.circles[0].slot === null) return done.size
   let run = 0, best = 0
   for (const x of inOrder(c.circles)) best = Math.max(best, run = done.has(x.n) ? run + 1 : 0)
@@ -94,22 +96,32 @@ export function target(c, today) {
 }
 
 const nextId = (c) => Math.max(0, ...c.entries.map((e) => e.id)) + 1
-const withEntries = (c, entries) => {
-  const next = { ...c, entries }
-  if (total(next) < 0) throw new Error(ENTRY.overdrawn)
-  return next
+const withEntry = (c, e) => ({ ...c, entries: [...c.entries, { id: nextId(c), ...e }] })
+
+// Money taken out comes from the loose coins first. When those run short, the newest drops go too:
+// their numbers open again, and whatever is left of the last one lies loose.
+export const loose = (c) => sum([total(c), ...c.entries.filter((e) => e.type === 'drop').map((e) => -e.amount)])
+export function settle(c) {
+  let short = -loose(c)
+  if (short <= 0) return c
+  const entries = c.entries.toReversed().map((e) => {
+    if (short <= 0 || e.type !== 'drop') return e
+    short = sum([short, -e.amount])
+    return { ...e, type: 'extra', n: null, was: e.n }
+  })
+  return { ...c, entries: entries.reverse() }
 }
 
 export function fill(c, n, date) {
   const circle = c.circles.find((x) => x.n === n)
   if (!circle || filled(c).has(n)) return c
-  return withEntries(c, [...c.entries, { id: nextId(c), date, type: 'drop', amount: circle.amount, n }])
+  return withEntry(c, { date, type: 'drop', amount: circle.amount, n })
 }
-export const addMoney = (c, type, amount, date, note) =>
-  withEntries(c, [...c.entries, { id: nextId(c), date, type, amount, n: null, ...(note && { note }) }])
-export const editEntry = (c, id, change) =>
-  withEntries(c, c.entries.map((e) => (e.id === id ? { ...e, ...change } : e)))
-export const removeEntry = (c, id) => withEntries(c, c.entries.filter((e) => e.id !== id))
+export function addMoney(c, type, amount, date, note) {
+  if (type === 'out' && amount > total(c)) throw new Error(MONEY.tooMuch(total(c)))
+  return settle(withEntry(c, { date, type, amount, n: null, ...(note && { note }) }))
+}
+export const setDate = (c, id, date) => ({ ...c, entries: c.entries.map((e) => (e.id === id ? { ...e, date } : e)) })
 
 // Oldest missed circle goes to the next due date and the rest line up behind it. Nothing moves earlier.
 export function moveDates(c, today) {

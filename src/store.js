@@ -1,5 +1,5 @@
 // The record lives in this browser only. Anything read back, from storage or a backup file, is checked first.
-import { total } from './money.js'
+import { settle, total } from './money.js'
 import { WARN } from './words.js'
 
 const KEY = 'puno'
@@ -20,7 +20,7 @@ function isChallenge(c) {
   return (
     c.circles.every((x) => x && Number.isInteger(x.n) && isMoney(x.amount) && slotOk(x.slot)) &&
     numbers.size === c.circles.length &&
-    c.entries.every((e) => e && Number.isInteger(e.id) && isDate(e.date) && isMoney(e.amount) && ['drop', 'extra', 'out'].includes(e.type) && ['undefined', 'string'].includes(typeof e.note)) &&
+    c.entries.every((e) => e && Number.isInteger(e.id) && isDate(e.date) && isMoney(e.amount) && ['drop', 'extra', 'out'].includes(e.type) && ['undefined', 'string'].includes(typeof e.note) && (e.was === undefined || numbers.has(e.was))) &&
     new Set(c.entries.map((e) => e.id)).size === c.entries.length &&
     new Set(drops).size === drops.length && drops.every((n) => numbers.has(n)) &&
     total(c) >= 0
@@ -33,7 +33,8 @@ export function parse(text) {
   const ok = s?.app === 'puno' && s.v === 1 && Array.isArray(s.past) && s.past.every(isChallenge) &&
     (s.active === null || isChallenge(s.active))
   if (!ok) throw new Error(WARN.badFileText)
-  return { ...EMPTY, active: s.active, past: s.past, settings: { ...EMPTY.settings, ...s.settings } }
+  // records from before Dec 28, 2026 kept every number filled after money was taken out
+  return { ...EMPTY, active: s.active && settle(s.active), past: s.past.map(settle), settings: { ...EMPTY.settings, ...s.settings } }
 }
 
 export function load() {

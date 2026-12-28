@@ -1,14 +1,14 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
-import { fill, filled, missed, streak, toISO, total } from './money.js'
-import { APP, BADGES, COMMON, DONE, HOME, KINDS, LIST, MOVE, REMIND, SETTINGS, TABS, TANSAN, TIPS, WARN, dropped } from './words.js'
+import { fill, filled, isFull, missed, streak, toISO, total } from './money.js'
+import { APP, BADGES, DONE, HOME, KINDS, LIST, MOVE, REMIND, SETTINGS, TABS, TANSAN, TIPS, WARN, dropped } from './words.js'
 import { brief, month } from './format.js'
 import { BRASO, DALIRI, LOGO, LOLA, SIMULA, TUBO, tansanPic } from './art.js'
 import { download, forget, load, parse, resume, save, shelve, start } from './store.js'
-import { freshTansan, nextTansan, tansan } from './tansan.js'
-import { Alert, Button, Icon, Lila, Note } from './ui.jsx'
+import { nextTansan, tansan } from './tansan.js'
+import { Alert, Button, Dialog, Icon, Lila, Note } from './ui.jsx'
 import { Pick, Setup } from './Setup.jsx'
 import { Amount, Drop, Home, Next } from './Home.jsx'
-import { Earlier, Entries, Entry, Money, Move, Reminder, byMonth } from './Sheets.jsx'
+import { Earlier, Entries, Entry, Money, Move, Paano, Reminder, byMonth } from './Sheets.jsx'
 
 const listen = (event, target = window) => (run) => { target.addEventListener(event, run); return () => target.removeEventListener(event, run) }
 const onHash = listen('hashchange')
@@ -29,7 +29,7 @@ export default function App() {
   const [state, setState] = useState(load)
   const [sheet, setSheet] = useState(null)
   const [toast, setToast] = useState(null)
-  const [coin, setCoin] = useState(0)
+  const [act, setAct] = useState(null) // the money that just moved, so Home can show it: { from: the alkansya before, text }
   const [kept, setKept] = useState(true)
   const [badFile, setBadFile] = useState(null)
   const view = useHash()
@@ -40,30 +40,30 @@ export default function App() {
   useEffect(() => listen('storage')((e) => { if (e.key === 'puno') setState(load()) }), [])
   useEffect(() => {
     if (!toast) return
-    const t = setTimeout(() => setToast(null), 8000)
+    const t = setTimeout(() => setToast(null), 5000)
     return () => clearTimeout(t)
   }, [toast])
   const first = useRef(true)
   useEffect(() => {
     if (first.current) { first.current = false; return }
-    setCoin(0) // so the last coin doesn't drop again each time Home opens
+    setAct(null) // so the last coin doesn't drop again each time Home opens
     scrollTo(0, 0)
     document.querySelector('h1')?.focus({ preventScroll: true })
   }, [view])
 
   const close = () => setSheet(null)
-  const change = (next, text, fresh = []) => { setState(next); setToast(text ? { text, fresh, undo: state } : null); close() }
-  const changeActive = (active, text) => { const next = { ...state, active }; change(next, text, freshTansan(state, next, today)) }
+  const change = (next, text) => { setState(next); setToast(text ?? null); close() }
+  const changeActive = (active, text) => change({ ...state, active }, text)
+  const moveMoney = (active, text) => { setAct({ from: c, text }); changeActive(active) }
   const set = (more) => setState({ ...state, settings: { ...settings, ...more } })
 
   const onFill = (n) => {
     const next = fill(c, n, today)
     if (next === c) return
-    setCoin((x) => x + 1)
-    changeActive(next, dropped(next.entries.at(-1).amount, next.entries.length, streak(next, today)))
+    moveMoney(next, dropped(next.entries.at(-1).amount, next.entries.length, streak(next, today)))
     navigator.storage?.persist?.() // asks the browser not to clear the record when space runs low
   }
-  const begin = (challenge) => { setState(start(state, challenge)); setToast(null); setCoin(0); location.replace('#') }
+  const begin = (challenge) => { setState(start(state, challenge)); setToast(null); setAct(null); location.replace('#') }
   const backUp = () => {
     const next = { ...state, settings: { ...settings, lastBackup: today } }
     download(`puno-backup-${today}.json`, 'application/json', JSON.stringify(next, null, 1))
@@ -78,10 +78,18 @@ export default function App() {
     } catch (problem) { setBadFile(problem.message) }
   }
   const finish = () => change(shelve(state, 'finished'), DONE.finished)
+  const tipsDone = () => set({ tipsDone: true })
 
   const setup = !c && (view === 'pick' ? <Pick /> : KINDS[view] ? <Setup key={view} kind={view} today={today} onStart={begin} /> : null)
   const tab = ['tansan', 'history', 'settings'].includes(view) && (c || past.length) ? view : 'home'
   const caps = tansan(state, today)
+  // Once, after the first drop has landed: the reminder and the home screen, as a pop-up of their own.
+  const tips = tab === 'home' && !setup && !sheet && !settings.tipsDone && c?.entries.length > 0 && !isFull(c)
+  useEffect(() => {
+    if (!tips) return
+    const t = setTimeout(() => setSheet({ type: 'tips' }), act ? 2600 : 900)
+    return () => clearTimeout(t)
+  }, [tips, act])
   const problems = <>
     {!kept && <Note kind="bad" live="alert" title={WARN.notSaved}><p>{WARN.notSavedText}</p><Button look="danger" small onClick={backUp}>{WARN.notSavedAct}</Button></Note>}
     {badFile && <Note kind="bad" live="alert" title={WARN.badFile}><p>{badFile} {WARN.unchanged}</p></Note>}
@@ -92,28 +100,22 @@ export default function App() {
     <>
       <div className="top-notes">{problems}</div>
       {tab === 'home' && (c
-        ? <Home c={c} today={today} coin={coin} goal={nextTansan(caps)} onFill={onFill} onOpen={setSheet} onFinish={finish}
-            tips={!settings.tipsDone && c.entries.length > 0 && <Tips onRemind={() => setSheet({ type: 'reminder' })} onDone={() => set({ tipsDone: true })} />} />
+        ? <Home c={c} today={today} act={act} onFill={onFill} onOpen={setSheet} onFinish={() => (isFull(c) ? finish() : setSheet({ type: 'finish' }))} />
         : past.length > 0 ? <Again /> : <Welcome onRestore={restore} />)}
       {tab === 'tansan' && <Caps c={c} today={today} caps={caps} />}
       {tab === 'history' && <History c={c} past={past} onOpen={setSheet} />}
       {tab === 'settings' && <Settings c={c} today={today} settings={settings} onOpen={setSheet} onBackUp={backUp} onRestore={restore} onStop={() => { change(shelve(state, 'stopped'), DONE.stopped); location.replace('#') }} />}
 
       <div className="dock">
-        {toast && (
-          <div className="ip-toast" role="status">
-            {toast.fresh[0] && <img src={tansanPic(toast.fresh[0])} alt="" />}
-            <span>{toast.text}{toast.fresh[0] && <b>{TANSAN.fresh(toast.fresh)}</b>}</span>
-            <Button look="quiet" small onClick={() => { setState(toast.undo); setToast(null); setCoin(0) }}>{COMMON.undo}</Button>
-          </div>
-        )}
-        {(c || past.length > 0) && <div className="ibaba">
-          {tab === 'home' && c && <Drop c={c} today={today} onFill={onFill} />}
-          <Tabs tab={tab} />
-        </div>}
+        {toast && <div className="ip-toast" role="status" key={toast}>{toast}</div>}
+        {tab === 'home' && c && <Drop c={c} today={today} onFill={onFill} />}
+        {(c || past.length > 0) && <Tabs tab={tab} />}
       </div>
 
-      {sheet?.type === 'money' && <Money c={c} today={today} onChange={changeActive} onClose={close} />}
+      {sheet?.type === 'money' && <Money c={c} today={today} onChange={moveMoney} onClose={close} />}
+      {sheet?.type === 'paano' && <Paano c={c} onClose={close} />}
+      {sheet?.type === 'tips' && <Tips onRemind={() => { tipsDone(); setSheet({ type: 'reminder' }) }} onClose={() => { tipsDone(); close() }} />}
+      {sheet?.type === 'finish' && <Alert title={WARN.finish(c.name)} text={WARN.finishText} keep={WARN.finishKeep} act={WARN.finishAct} onClose={close} onAct={finish} />}
       {sheet?.type === 'entry' && <Entry c={c} id={sheet.id} today={today} onChange={changeActive} onClose={close} />}
       {sheet?.type === 'move' && <Move c={c} today={today} onChange={changeActive} onClose={close} />}
       {sheet?.type === 'reminder' && <Reminder c={c} today={today} time={settings.time} onTime={(time) => set({ time })} onClose={close} />}
@@ -183,17 +185,20 @@ function useAddToHome() {
 }
 const BY_HAND = /iPhone|iPad/.test(navigator.userAgent) ? TIPS.iphone : TIPS.android
 
-function Tips({ onRemind, onDone }) {
+function Tips({ onRemind, onClose }) {
   const add = useAddToHome()
   return (
-    <Note kind="tips" title={TIPS.title}>
-      <p>{add === null ? TIPS.remindOnly : TIPS.both}{add === undefined && ` ${TIPS.how}`}</p>
-      <div className="note__acts">
-        <Button look="quiet" small onClick={onRemind}>{TIPS.remind}</Button>
-        {add && <Button look="quiet" small onClick={add}>{TIPS.add}</Button>}
-        <Button look="quiet" small onClick={onDone}>{TIPS.hide}</Button>
+    <Dialog className="alert" label={TIPS.title} onClose={onClose}>
+      <div className="ip-alert">
+        <span className="tile"><Icon name="bell" /></span>
+        <h2 className="pangalan">{TIPS.title}</h2>
+        <p>{add === null ? TIPS.remindOnly : TIPS.both}</p>
+        <Button wide onClick={onRemind}>{TIPS.remind}</Button>
+        {add && <Button look="second" wide onClick={async () => { await add(); onClose() }}>{TIPS.add}</Button>}
+        {add === undefined && <p className="ip-note"><b>{TIPS.add}.</b> {BY_HAND}</p>}
+        <Button look="quiet" wide onClick={onClose}>{TIPS.later}</Button>
       </div>
-    </Note>
+    </Dialog>
   )
 }
 
