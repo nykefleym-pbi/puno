@@ -1,5 +1,7 @@
 import { useEffect, useId, useRef } from 'react'
 import PATHS from './icons.js'
+import { LILA } from './lila.js'
+import { LILAC } from './art.js'
 import { COMMON } from './words.js'
 
 export function Icon({ name }) {
@@ -30,6 +32,25 @@ export function Field({ label, hint, error, peso, children, ...input }) {
       {note && <div className="ip-field__msg" id={id + 'n'} role={error ? 'alert' : undefined}>{error && <Icon name="warning" />}<span>{note}</span></div>}
       {children}
     </div>
+  )
+}
+
+// A lilac patch that slowly changes shape. `from` is the outline it starts with, so the pages do not all look the same.
+export function Lila({ name, from = 0 }) {
+  const id = useId().replace(/\W/g, '')
+  const { box: [w, h], shapes, floor, fit } = LILA[name]
+  const turns = shapes.map((_, i) => shapes[(from + i) % shapes.length])
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches
+  return (
+    <svg className={`lila lila--${name}`} viewBox={`0 0 ${w} ${h}`} preserveAspectRatio={fit} aria-hidden="true">
+      <clipPath id={id}>
+        <path d={turns[0]}>
+          {!still && <animate attributeName="d" dur="15s" repeatCount="indefinite" values={[...turns, turns[0]].join(';')} calcMode="spline" keyTimes="0;.333;.667;1" keySplines=".45 0 .55 1;.45 0 .55 1;.45 0 .55 1" />}
+        </path>
+      </clipPath>
+      {floor && <clipPath id={`${id}f`}><path d={floor} /></clipPath>}
+      <g clipPath={floor && `url(#${id}f)`}><image href={LILAC} width={w} height={h} preserveAspectRatio="xMidYMid slice" clipPath={`url(#${id})`} /></g>
+    </svg>
   )
 }
 
