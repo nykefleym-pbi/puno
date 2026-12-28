@@ -167,16 +167,10 @@ test('every challenge starts with the plan’s numbers', async () => {
   expect(jar().getByText('₱50')).toBeTruthy()
 })
 
-test('choosing an alkansya: one is chosen, and going on opens that one', async () => {
+test('choosing an alkansya: all four are there, and a tap opens that one', async () => {
   await go('pick')
-  const next = () => screen.getByRole('link', { name: 'Ituloy' }).getAttribute('href')
-  expect(screen.getAllByRole('radio').map((r) => r.parentElement.textContent)).toEqual(['Lata', 'Kawayan', 'Kahon', 'Porselanang Baboy'])
-  expect(next()).toBe('#same')
-  await user.click(screen.getByLabelText('Porselanang Baboy'))
-  expect(next()).toBe('#bill')
-  await go('bill')
-  await go('pick') // back again: the same one is still chosen
-  expect(screen.getByLabelText('Porselanang Baboy').checked).toBe(true)
+  const four = ['Lata', 'Kawayan', 'Kahon', 'Porselanang Baboy'].map((name) => screen.getByRole('link', { name: new RegExp(`^${name}`) }))
+  expect(four.map((a) => a.getAttribute('href'))).toEqual(['#same', '#growing', '#board', '#bill'])
 })
 
 test('the number board: any number, never late', async () => {

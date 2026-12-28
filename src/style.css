@@ -25,7 +25,7 @@ p, h1, h2, ul, dl, dd { margin: 0; padding: 0; }
 ul { list-style: none; }
 button { touch-action: manipulation; }
 /* these show the press themselves, so the browser's own blue box stays away */
-.coin-pick, .pagpili label, .pili__row label, .tumpok button, .tabla button, .hulog { -webkit-tap-highlight-color: transparent; }
+.coin-pick, .pila a, .pili__row label, .tumpok button, .tabla button, .hulog { -webkit-tap-highlight-color: transparent; }
 img { display: block; }
 .ip-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .ip-ic { width: 20px; height: 20px; flex: none; display: block; fill: currentColor; }
@@ -183,9 +183,9 @@ small { font-size: .9375rem; }
 .bukas { margin-top: -36px; }
 .puno .hugis > .ip-btn { width: calc(100% - 26px); margin: 4px 13px 16px; }
 
-/* ---------- the starting page and the page to choose an alkansya share one look ---------- */
-.simula, .pagpili { --lila: #4b2579; min-height: 100dvh; display: flex; flex-direction: column; align-items: center; text-align: center; padding: calc(16px + env(safe-area-inset-top)) 20px 0; }
-html:has(.simula, .pagpili) { background: #fef7f5; }
+/* ---------- the starting page ---------- */
+.simula { --lila: #4b2579; min-height: 100dvh; display: flex; flex-direction: column; align-items: center; text-align: center; padding: calc(16px + env(safe-area-inset-top)) 20px 0; }
+html:has(.simula) { background: #fef7f5; }
 .ip-btn--lila { width: 100%; max-width: 400px; min-height: 60px; gap: 18px; font-size: 1.375rem; color: #fff; background: var(--lila); border-radius: 99px; box-shadow: 0 6px 14px rgba(75, 37, 121, .22); }
 .ip-btn--lila:active { background: #381a5e; }
 .ip-btn--lila .ip-ic { width: 22px; height: 22px; }
@@ -199,17 +199,6 @@ html:has(.simula, .pagpili) { background: #fef7f5; }
 .simula__balik:active { background: #ecdcfa; }
 .simula__balik .ip-ic { width: 26px; height: 26px; }
 .simula__tubo { width: calc(100% + 40px); margin: auto -20px 0; }
-.pagpili { height: 100dvh; min-height: 480px; padding: calc(10px + env(safe-area-inset-top)) 16px calc(18px + env(safe-area-inset-bottom)); }
-.pagpili .balik { align-self: flex-start; margin: 0; }
-.pagpili h1 { font-size: min(2.125rem, 8.6vw); }
-.pagpili__apat { flex: 1 1 0; min-height: 0; width: 100%; display: grid; grid-template: repeat(2, minmax(0, 236px)) / repeat(2, minmax(0, 1fr)); align-content: center; gap: 14px 10px; margin: 8px 0 6px; }
-.pagpili label { position: relative; min-height: 0; display: flex; flex-direction: column; align-items: center; cursor: pointer; border-radius: 22px; }
-.pagpili label img { flex: 1 1 0; min-height: 0; width: 100%; object-fit: contain; object-position: 50% 100%; transform-origin: 50% 90%; filter: grayscale(1); opacity: .38; transition: opacity .2s, filter .2s; }
-.pagpili label b { padding: 2px 0 6px; font-size: 1.125rem; line-height: 1.2; white-space: nowrap; color: #75686b; }
-.pagpili label:has(input:checked) img { filter: none; opacity: 1; }
-.pagpili label:has(input:checked) b { color: var(--ink); }
-.pagpili label:has(input:focus-visible) { outline: 3px solid var(--lila); }
-.pagpili p { min-height: 2.6em; margin-bottom: 14px; line-height: 1.3; max-width: 22rem; text-wrap: balance; display: grid; place-content: center; }
 
 /* ---------- after the first alkansya: another one? ---------- */
 .isapa { min-height: 100dvh; display: flex; flex-direction: column; }
@@ -218,6 +207,25 @@ html:has(.simula, .pagpili) { background: #fef7f5; }
 .isapa h1 { font-size: 5.25rem; line-height: 1; margin-left: -4px; }
 .isapa p { text-wrap: balance; margin: 14px 0 18px; max-width: 24rem; font-size: 1.1875rem; line-height: 1.3; }
 .balik { justify-content: flex-start; margin: -6px 0 2px -2px; }
+.pila { min-height: 100dvh; padding-top: calc(12px + env(safe-area-inset-top)); }
+.pila, .pila ul, .pila li:last-child, .pila li:last-child a { display: flex; flex-direction: column; }
+.pila ul, .pila li:last-child, .pila li:last-child a, .pila li:last-child .hugis { flex: 1 0 auto; } /* the last one stands on the bottom of the screen */
+.pila > .balik, .pila > h1 { margin-left: 14px; }
+.pila > .balik { align-self: flex-start; }
+.pila > h1 { margin-right: 16px; }
+.pila ul { margin-top: 4px; }
+.pila li + li { margin-top: -13%; }
+.pila li:not(:last-child) a { display: block; }
+.pila a { color: inherit; text-decoration: none; }
+.pila img { position: relative; z-index: 3; width: 100%; }
+.pila .hugis { display: block; text-wrap: balance; margin: calc(-1 * var(--lap)) 0 0 3.59%; padding: var(--lap) 16px 13.5%; line-height: 1.25; }
+.pila .alk--growing .hugis { padding-bottom: 21%; }
+.pila .alk--board { margin-top: -20.5%; } /* its lid is open at the back corners */
+.pila .alk--board .hugis { padding-bottom: 20.5%; }
+.pila .alk--bill { margin-top: -20%; } /* its back is round, so the box behind shows lower down */
+.pila li:last-child .hugis { padding-bottom: calc(40px + env(safe-area-inset-bottom)); }
+.pila b { display: block; font: 400 2.25rem/1.05 var(--display); letter-spacing: -.025em; margin-bottom: 3px; }
+.pila a:focus-visible { outline-offset: -6px; }
 
 /* ---------- setting one up: its name is written on the alkansya, and what it will hold stays in sight below ---------- */
 .setup form { min-height: 100svh; display: flex; flex-direction: column; }
@@ -359,7 +367,7 @@ dialog::backdrop { background: rgba(29, 25, 27, .66); }
   .paa { order: 2; }
   .note--tips ~ .mga-hulog { --note: 0px; }
   .isapa p { margin-block: 10px 14px; font-size: 1.0625rem; }
-  .simula, .pagpili { padding-top: calc(10px + env(safe-area-inset-top)); }
+  .simula { padding-top: calc(10px + env(safe-area-inset-top)); }
   .simula h1 { font-size: min(2.375rem, 11.2vw); }
   .simula p { margin: 6px 0 12px; }
   .ip-btn--lila { min-height: 54px; }
@@ -368,6 +376,19 @@ dialog::backdrop { background: rgba(29, 25, 27, .66); }
 }
 
 @media (max-height: 659px) { :root { --min: 38px; } }
+/* choosing: the four stand closer together, then under flatter lids, so a shorter phone shows them all */
+@media (max-height: 919px) {
+  .pila .hugis { padding-top: calc(var(--lap) - 2.6%); }
+  .pila b { font-size: 2.0625rem; margin-bottom: 1px; }
+  .pila li:last-child .hugis { padding-bottom: calc(16px + env(safe-area-inset-bottom)); }
+}
+@media (max-height: 819px) {
+  .pila { padding-top: calc(6px + env(safe-area-inset-top)); }
+  .pila .balik { margin-bottom: -6px; }
+  .pila b { font-size: 1.875rem; }
+  .pila .hugis { line-height: 1.2; }
+  .pila li:not(:last-child) img { aspect-ratio: 390 / 96; object-fit: fill; }
+}
 
 /* ---------- motion ---------- */
 @media (prefers-reduced-motion: no-preference) {
@@ -379,7 +400,6 @@ dialog::backdrop { background: rgba(29, 25, 27, .66); }
   .ip-toast img { animation: kalansing .6s cubic-bezier(.3, 1.5, .5, 1) backwards; }
   .siksik .alk__top > img { animation: siksik 1.8s infinite ease-in-out; transform-origin: 30% 90%; }
   .sheet[open] { animation: angat .2s ease-out; }
-  .pagpili label:has(input:checked) img { animation: kembot 1.5s infinite ease-in-out; }
   .coin-pick[aria-pressed=true] { animation: paikot 1.1s steps(20) infinite; }
   .coin-pick[aria-pressed=true] b, .kulay--bill .coin-pick[aria-pressed=true] { animation: harap-likod 1.1s linear infinite; }
   .kulay--bill .coin-pick[aria-pressed=true] { animation-duration: 1.8s; }
@@ -393,7 +413,6 @@ dialog::backdrop { background: rgba(29, 25, 27, .66); }
 @keyframes siksik { 0%, 64%, 100% { transform: none; } 70%, 84% { transform: translateY(-5px) rotate(-1.4deg); } 77%, 91% { transform: none; } }
 @keyframes kalansing { from { transform: translateY(-70px) rotate(-200deg); } }
 @keyframes angat { from { transform: translateY(40px); opacity: 0; } }
-@keyframes kembot { 0%, 70%, 100% { transform: none; } 10%, 34%, 58% { transform: rotate(-5deg); } 22%, 46% { transform: rotate(5deg); } }
 @keyframes paikot { to { background-position-x: 105.263%; } }
 /* what is on the coin turns with it, and is never seen from behind */
 @keyframes harap-likod { 50% { transform: rotateY(90deg); } 50.01% { transform: rotateY(-90deg); } }
