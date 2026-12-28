@@ -125,7 +125,7 @@ small { font-size: .9375rem; }
 .tabla li { aspect-ratio: 1; }
 .tabla button::before { border-radius: 3px; }
 .pager ~ .tumpok { --pager: 56px; }
-.note ~ .mga-hulog { --note: 122px; }
+.note ~ .mga-hulog { --note: 122px; --min: 38px; }
 .note:has(.ip-btn--wide) ~ .mga-hulog { --note: 164px; }
 .note--tips ~ .mga-hulog { --note: 148px; --min: 36px; }
 .pager { position: relative; z-index: 2; display: grid; grid-template-columns: 44px 1fr 44px; align-items: center; margin: -8px 6px 0; text-align: center; font-weight: 700; }
@@ -208,6 +208,7 @@ small { font-size: .9375rem; }
 .pila a:focus-visible { outline-offset: -6px; }
 
 /* ---------- setting one up: its name is written on the alkansya, and what it will hold stays in sight below ---------- */
+.setup form { min-height: 100svh; display: flex; flex-direction: column; }
 .setup .itaas { min-height: 128px; padding-top: calc(12px + env(safe-area-inset-top)); }
 .setup .itaas h1 { max-width: 12rem; }
 .setup .alk__body { padding-bottom: 20px; }
@@ -247,7 +248,7 @@ input[type=date], input[type=time] { appearance: none; -webkit-appearance: none;
 .facts { display: grid; grid-template-columns: auto 1fr; gap: 9px 16px; margin-top: 10px; }
 .facts dt { color: var(--ink-soft); }
 .facts dd { font-weight: 700; text-align: right; text-wrap: balance; }
-.bayad { position: sticky; bottom: 0; z-index: 4; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 10px 16px calc(12px + env(safe-area-inset-bottom)); background: var(--body); color: var(--krema); }
+.bayad { position: sticky; bottom: 0; margin-top: auto; z-index: 4; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 10px 16px calc(12px + env(safe-area-inset-bottom)); background: var(--body); color: var(--krema); }
 .bayad p { min-width: 0; line-height: 1.1; }
 .bayad .halaga { font-size: min(2.25rem, calc((var(--wide) - 196px) / var(--n))); margin-bottom: 3px; }
 .bayad .ip-btn { flex: none; margin-left: auto; color: var(--ink); background: var(--dilaw); box-shadow: 0 4px 0 #c27a06; border-radius: 16px; }
