@@ -268,7 +268,7 @@ small { font-size: .9375rem; }
 .piyesa:is([data-p^=kawayan-1]) { transform-origin: 92% 97%; }
 .piyesa:is([data-p^=kawayan-2]) { transform-origin: 6% 97%; }
 .piyesa:is([data-p$=bunton]) { transform-origin: 50% 100%; }
-.kulayan { display: block; background: var(--larawan) 0 0 / 100% 100% no-repeat, var(--kulay); background-blend-mode: multiply; -webkit-mask: var(--larawan) 0 0 / 100% 100% no-repeat; mask: var(--larawan) 0 0 / 100% 100% no-repeat; }
+.kulayan { display: block; background: linear-gradient(var(--lilim), var(--lilim)), var(--larawan) 0 0 / 100% 100% no-repeat, var(--kulay); background-blend-mode: lighten, multiply; -webkit-mask: var(--larawan) 0 0 / 100% 100% no-repeat; mask: var(--larawan) 0 0 / 100% 100% no-repeat; }
 .loob { overflow: hidden; }
 .loob--same { border-radius: 0 0 50% 50% / 0 0 10% 10%; }
 .loob--growing { border-radius: 0 0 50% 50% / 0 0 7% 7%; }
