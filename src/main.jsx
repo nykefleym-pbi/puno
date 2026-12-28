@@ -1,5 +1,6 @@
 import { createRoot } from 'react-dom/client'
 import './style.css'
+import './bantay.js'
 import App from './App.jsx'
 import { BAGO, LUMA, dala, load, salubong, save } from './store.js'
 import { APP } from './words.js'

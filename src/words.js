@@ -222,6 +222,7 @@ export const LIST = {
 }
 export const SETTINGS = {
   title: 'Settings', stop: 'Ihinto ang Pag-iipon', stopSub: 'Pansamantalang ihihinto ang ipon', early: 'Buksan agad ang Alkansya', earlySub: 'Kahit hindi pa punô',
+  sound: 'Musika at tunog', soundOn: 'Naka-on, pati oink ng baboy', soundOff: 'Naka-off. Shh, secret ang ipon.',
   record: 'Mga tala sa Punô', backup: 'Mag-backup', backupSub: 'Wala pang backup. I-save bilang file.', lastBackup: (d) => `Huling backup: ${fullDay(d)}`, restore: 'Ibalik ang backup', restoreSub: 'Magbukas ng backup file',
   note: 'Lahat ng record mo ay naka-save lang sa phone mo. Para hindi mawala ang iyong ipon at progreso, mag-backup nang regular!',
 }

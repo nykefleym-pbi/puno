@@ -8,7 +8,7 @@ export const OINK = { 20: 'oink-antok', 50: 'oink-amoy', 100: 'oink-1', 500: 'oi
 
 const loob = {} // the recordings, ready to play
 const turn = {} // of the ones that are numbered, which was played last
-let ctx, out, himig, awake = false, later = [] // later: what is still to come
+let ctx, out, himig, awake = false, off = false, later = [] // later: what is still to come
 if (window.AudioContext) {
   ctx = new AudioContext()
   out = ctx.createDynamicsCompressor() // many coins at once stay clear
@@ -21,7 +21,7 @@ if (window.AudioContext) {
 // Plays `name`, or the next one of name-1, name-2 and so on, in `at` milliseconds.
 export function tunog(name, at = 0, volume = 1, speed = 1) {
   const all = loob[name] ? [name] : Object.keys(loob).filter((x) => x.replace(/-\d$/, '') === name).sort()
-  if (!awake || !all.length) return
+  if (off || !awake || !all.length) return
   if (ctx.state !== 'running') ctx.resume().catch(() => {})
   const source = ctx.createBufferSource(), level = ctx.createGain(), when = ctx.currentTime + at / 1000
   source.buffer = loob[all[turn[name] = ((turn[name] ?? -1) + 1) % all.length]]
@@ -53,7 +53,18 @@ export function hina(quiet) {
   himig?.gain.cancelScheduledValues(ctx.currentTime)
   himig?.gain.setTargetAtTime(quiet ? 0 : LAKAS, ctx.currentTime + (quiet ? 0 : 1), quiet ? .25 : .9)
 }
-document.addEventListener('visibilitychange', () => { if (awake) (document.hidden ? ctx?.suspend() : ctx?.resume())?.catch(() => {}) })
+document.addEventListener('visibilitychange', () => { if (awake && !off) (document.hidden ? ctx?.suspend() : ctx?.resume())?.catch(() => {}) })
+
+// The switch in Settings. What is off keeps its place, so the music goes on from there.
+export function tahimik(now) {
+  if (off === now) return
+  off = now
+  if (off) { tigil(); ctx?.suspend().catch(() => {}) } else if (awake) { gising(); tunog(tela('settings')) }
+}
+function gising() {
+  tugtog()
+  if (ctx && ctx.state !== 'running') ctx.resume().catch(() => {})
+}
 
 // Calls off what is still to come; what has begun rings out.
 export function tigil() { for (const stop of later.splice(0)) stop() }
@@ -70,8 +81,8 @@ export function pahina(now) {
 // data-tunog on a button names another sound, or none.
 function press(e) {
   awake = true // browsers play nothing before the first tap
-  tugtog()
-  if (ctx && ctx.state !== 'running') ctx.resume().catch(() => {})
+  if (off) return
+  gising()
   const el = e.target.closest?.('button, a, select, input:is([type=radio], [type=file])')
   if (!el || (el.hash && el.hash !== location.hash && el.origin === location.origin)) return // a link to another page: that page sounds
   const own = el.dataset.tunog
