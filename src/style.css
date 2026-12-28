@@ -193,7 +193,7 @@ html:has(.simula, .pagpili) { background: #fef7f5; }
 .simula__pic { flex: 1 1 0; min-height: 120px; max-height: 330px; width: 100%; margin: 10px 0 4px; object-fit: contain; }
 .simula h1 { font-size: min(2.75rem, 11.2vw); line-height: 1.04; }
 .simula h1 span { display: inline-block; padding-bottom: 7px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 216 20' preserveAspectRatio='none'%3E%3Cpath d='M6 10C70 1 150 0 210 5c8 1 8 12 0 12C150 11 70 11 8 18c-8 1-10-7-2-8Z' fill='%23fec107'/%3E%3C/svg%3E") 100% 100% / 78% 11px no-repeat; }
-.simula p { margin: 10px 0 18px; font-size: min(1.1875rem, 4.7vw); line-height: 1.35; }
+.simula p { margin: 10px 0 18px; font-size: min(1.1875rem, 4.4vw); line-height: 1.35; }
 .simula p b { display: block; }
 .simula__balik { min-height: 50px; margin: 14px 0 6px; padding: 8px 18px; gap: 10px; font-size: min(1.0625rem, 4.3vw); white-space: nowrap; color: #2a1548; background: none; border: 2px solid #6a38a4; border-radius: 99px; cursor: pointer; }
 .simula__balik:active { background: #ecdcfa; }
@@ -201,6 +201,7 @@ html:has(.simula, .pagpili) { background: #fef7f5; }
 .simula__tubo { width: calc(100% + 40px); margin: auto -20px 0; }
 .pagpili { height: 100dvh; min-height: 480px; padding: calc(10px + env(safe-area-inset-top)) 16px calc(18px + env(safe-area-inset-bottom)); }
 .pagpili .balik { align-self: flex-start; margin: 0; }
+.pagpili h1 { font-size: min(2.125rem, 8.6vw); }
 .pagpili__apat { flex: 1 1 0; min-height: 0; width: 100%; display: grid; grid-template: repeat(2, minmax(0, 1fr)) / repeat(2, minmax(0, 1fr)); gap: 6px 10px; margin: 8px 0 6px; }
 .pagpili label { position: relative; min-height: 0; display: flex; flex-direction: column; align-items: center; cursor: pointer; border-radius: 22px; }
 .pagpili label img { flex: 1 1 0; min-height: 0; width: 100%; object-fit: contain; object-position: 50% 100%; transform-origin: 50% 90%; filter: grayscale(1); opacity: .38; transition: opacity .2s, filter .2s; }
@@ -222,7 +223,7 @@ html:has(.simula, .pagpili) { background: #fef7f5; }
 .setup form { min-height: 100svh; display: flex; flex-direction: column; }
 .setup .itaas { min-height: 128px; padding-top: calc(12px + env(safe-area-inset-top)); }
 .setup .itaas h1 { max-width: 12rem; }
-.setup.kulay--bill .itaas h1 { font-size: 2.125rem; }
+.setup.kulay--bill .itaas h1 { font-size: 2rem; max-width: 14rem; }
 .setup .alk__body { padding-bottom: 20px; }
 .setup .alk__body .ip-field { padding: 6px 16px 0 12px; }
 .alk__body .ip-field__box { min-height: 60px; border-radius: 0; background: none; box-shadow: none; border-bottom: 3px solid rgba(255, 246, 230, .7); padding: 0; }
