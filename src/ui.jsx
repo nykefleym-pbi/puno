@@ -64,7 +64,7 @@ export function Lila({ name, from = 0 }) {
 // Quick amounts, as a row of coins. The chosen one keeps turning.
 export const Coins = ({ label, options, value, onPick }) => (
   <div className="coins" role="group" aria-label={label}>
-    {options.map(([v, text]) => <button key={v} type="button" className="coin-pick" aria-pressed={v === value} onClick={() => onPick(v)}><b>{text}</b></button>)}
+    {options.map(([v, text]) => <button key={v} type="button" className="coin-pick" data-tunog="barya" aria-pressed={v === value} onClick={() => onPick(v)}><b>{text}</b></button>)}
   </div>
 )
 
@@ -72,7 +72,7 @@ export const Coins = ({ label, options, value, onPick }) => (
 export const Bills = ({ label, options, value, onPick }) => (
   <div className="pera" role="group" aria-label={label}>
     {options.map((v) => (
-      <button key={v} type="button" className={`pera__isa ${papel(v)}`} aria-label={peso(v)} aria-pressed={v === value} onClick={() => onPick(v)}>
+      <button key={v} type="button" className={`pera__isa ${papel(v)}`} data-tunog="" aria-label={peso(v)} aria-pressed={v === value} onClick={() => onPick(v)}>
         <span className="kalahati"><b>{peso(v)}</b></span>
         <span className="tiklop"><span className="kalahati"><b>{peso(v)}</b></span><span className="kalahati likod"><b>{peso(v)}</b></span></span>
       </button>
@@ -99,7 +99,7 @@ export const Note = ({ kind, title, live = 'status', children }) => (
   <div className={`note ${kind ? `note--${kind}` : ''}`} role={live}><b>{title}</b>{children}</div>
 )
 
-export const Back = () => <Button look="quiet" className="ip-btn--icon balik" aria-label={COMMON.back} onClick={() => history.back()}><Icon name="back" /></Button>
+export const Back = () => <Button look="quiet" className="ip-btn--icon balik" data-tunog="" aria-label={COMMON.back} onClick={() => history.back()}><Icon name="back" /></Button>
 
 // The browser's own dialog keeps focus inside, and Android's Back button closes it before anything else.
 export function Dialog({ className, label, must, onClose, children }) {

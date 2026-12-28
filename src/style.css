@@ -127,7 +127,7 @@ small { font-size: .9375rem; }
 .itaas { flex: 1 0 auto; padding: calc(20px + env(safe-area-inset-top)) 16px 6px; }
 .itaas > p { max-width: calc(var(--wide) * .5); margin-top: 5px; line-height: 1.3; text-wrap: balance; color: var(--ink-soft); }
 .bahay .itaas { flex: none; }
-.bahay .itaas > p { min-height: 2.6em; } /* room for two lines, so nothing moves when the words change */
+.bahay .itaas > p { max-width: calc(var(--wide) * .56); min-height: 2.6em; } /* room for two lines, so nothing moves when the words change */
 .itaas > .pangalan { max-width: 58%; }
 .alam { appearance: none; border: 0; background: none; color: var(--ink); cursor: pointer; position: absolute; z-index: 5; top: calc(8px + env(safe-area-inset-top)); right: 8px; width: 48px; height: 48px; padding: 0; display: grid; place-items: center; -webkit-tap-highlight-color: transparent; }
 .alam::before { content: ""; position: absolute; inset: 7px; border-radius: 50%; background: var(--krema); box-shadow: 0 1px 3px rgba(60, 20, 10, .35); }
@@ -204,6 +204,7 @@ small { font-size: .9375rem; }
 .banda .susunod { margin-top: 0; }
 .banda .halaga ~ p { margin: 6px 0 16px; }
 .tansan { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px 12px; margin-top: 16px; text-align: center; line-height: 1.2; }
+.tansan button { appearance: none; border: 0; padding: 0; width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; font: inherit; line-height: inherit; color: inherit; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .tansan img { width: min(100%, 104px); margin: 0 auto 8px; }
 .tansan b { display: block; }
 .tansan small { display: block; margin-top: 3px; color: var(--ink-soft); }
@@ -239,6 +240,7 @@ small { font-size: .9375rem; }
 /* ---------- full, then opened ---------- */
 .puno { min-height: 100dvh; }
 .puno .itaas > p { color: var(--ink); max-width: 14rem; margin-top: 10px; }
+.puno .itaas > p > b { display: block; margin-bottom: 6px; }
 /* the heap has room above it for its highest coins */
 .bukas { margin-top: -36px; }
 .puno .hugis > .ip-btn { width: calc(100% - 26px); margin: 4px 13px 16px; }

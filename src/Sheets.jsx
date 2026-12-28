@@ -5,6 +5,7 @@ import { ENTRY, HOME, HOW_OFTEN, LIPAT, LIST, MONEY, MOVE, PAANO, REMIND, SETUP 
 import { googleLink, icsFile, schedule } from './calendar.js'
 import { MAX, download } from './store.js'
 import { papel } from './art.js'
+import { tunog } from './tunog.js'
 import { Button, Choice, Coins, Field, Icon, Sheet } from './ui.jsx'
 import { Amount, pagesOf } from './Home.jsx'
 
@@ -184,7 +185,7 @@ function Hila({ onLeft, onRight, children }) {
     front.current.style.cssText = ''
     pulled.current = true // the click that comes with letting go is not a tap
     setTimeout(() => { pulled.current = false })
-    if (e.type === 'pointerup' && Math.abs(f.far) >= PULL) (f.far < 0 ? onLeft : onRight)()
+    if (e.type === 'pointerup' && Math.abs(f.far) >= PULL) { tunog('papel'); (f.far < 0 ? onLeft : onRight)() }
   }
   return (
     <li className="hila" onPointerDown={(e) => { from.current = { x: e.clientX, y: e.clientY } }} onPointerMove={move} onPointerUp={end} onPointerCancel={end}
