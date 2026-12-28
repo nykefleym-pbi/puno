@@ -3,7 +3,7 @@ import { settle, total } from './money.js'
 import { WARN } from './words.js'
 
 const KEY = 'puno'
-export const EMPTY = { app: 'puno', v: 1, active: null, past: [], settings: { time: '20:00', lastBackup: null, tipsDone: false, tahimik: false } }
+export const EMPTY = { app: 'puno', v: 1, active: null, past: [], settings: { time: '20:00', lastBackup: null, tipsDone: false } }
 
 const isDate = (s) => typeof s === 'string' && /^\d{4}-\d\d-\d\d$/.test(s) && !Number.isNaN(Date.parse(s))
 const isTime = (s) => s === undefined || (typeof s === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(s))
