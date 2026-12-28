@@ -65,7 +65,7 @@ export function Setup({ kind, today, onStart }) {
           {dated && <Field peso label={kind === 'same' ? SETUP.amount : SETUP.least} hint={kind === 'growing' ? SETUP.leastHint : undefined} value={text} onChange={(e) => setText(e.target.value)} error={amountError}>{quick}</Field>}
           {kind === 'growing' && <Choice label={SETUP.order} hint={plan && (order === 'mix' ? SETUP.mixed : SETUP.ends)(plan)} value={order} onPick={setOrder} options={['small', 'big', 'mix'].map((v) => [v, SETUP[v]])} />}
           {kind === 'bill' && <div><p className="ip-label" aria-hidden="true">{SETUP.bill}</p><Bills label={SETUP.bill} options={BILLS} value={amount} onPick={(v) => { setText(String(v)); setTaps(taps + 1) }} /></div>}
-          {dated && <Field label={kind === 'growing' ? SETUP.startGrowing : SETUP.start} type="date" min={today} value={start} onChange={(e) => setStart(e.target.value)} error={startError} />}
+          {dated && <Field label={SETUP.start} type="date" min={today} value={start} onChange={(e) => setStart(e.target.value)} error={startError} />}
           {plan && <Plan c={plan} reason={name.trim()} />}
         </div>
         <div className="bayad">
