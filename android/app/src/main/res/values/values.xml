@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="name">Punô</string>
+    <string name="statements">[{\"relation\":[\"delegate_permission/common.handle_all_urls\"],\"target\":{\"namespace\":\"web\",\"site\":\"https://puno-iponchallenge.vercel.app\"}}]</string>
+    <color name="papel">#FEECD6</color>
+    <style name="Puno" parent="@android:style/Theme.Translucent.NoTitleBar" />
+</resources>

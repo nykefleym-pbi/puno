@@ -1,0 +1,22 @@
+plugins { id 'com.android.application' version '8.9.1' }
+
+android {
+    namespace 'com.nykefleym.puno'
+    compileSdk 36
+    defaultConfig {
+        applicationId 'com.nykefleym.puno' // fixed for good once the app is on Google Play
+        minSdk 26
+        targetSdk 36 // Google Play raises the lowest one it takes every August
+        versionCode 1 // one higher for every file that goes to Google Play
+        versionName '1.0'
+    }
+    buildTypes {
+        release { // not signed here: the key stays out of the repository
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt')
+        }
+    }
+}
+
+dependencies { implementation 'com.google.androidbrowserhelper:androidbrowserhelper:2.8.0' }

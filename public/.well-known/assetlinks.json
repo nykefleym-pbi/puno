@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.nykefleym.puno",
+      "sha256_cert_fingerprints": [
+        "9A:55:ED:E4:00:06:B5:4F:B2:7F:B6:AE:31:23:C6:43:94:17:B6:98:88:61:C0:FA:DB:7A:6E:10:47:5B:80:F0"
+      ]
+    }
+  }
+]

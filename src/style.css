@@ -439,10 +439,17 @@ input[type=date], input[type=time] { appearance: none; -webkit-appearance: none;
 .screen { padding: calc(26px + env(safe-area-inset-top)) 16px calc(var(--tabs) + 105px); }
 .screen > p { margin-top: 6px; }
 .lumipat .ip-btn { margin-top: 20px; }
+/* the privacy policy, privacy.html: a page to read, and to copy from */
+.sulat { max-width: 640px; margin: 0 auto; padding-bottom: 48px; line-height: 1.5; -webkit-user-select: text; user-select: text; }
+.sulat > :is(p, ul) { margin-top: 12px; }
+.sulat > h2 { margin-top: 28px; font-size: 1.3125rem; }
+.sulat li + li { margin-top: 10px; }
+.sulat .ip-btn { margin-top: 32px; }
 .screen > section, .screen > .grupo { margin-top: 28px; }
 .screen > section > h2 { font-size: 1.3125rem; }
 .screen > section + .ip-note { margin-top: 20px; }
 .screen > .buwan:first-child { margin-top: 0; }
+.pribado { display: inline-block; padding: 12px 0; color: inherit; font-weight: 700; }
 .banda { appearance: none; border: 0; font: inherit; line-height: 1.25; text-align: left; margin: 0 -16px; padding: 18px 16px 16px; }
 .banda h2, .banda b { font: 400 1.25rem/1.15 var(--display); letter-spacing: -.02em; overflow-wrap: anywhere; }
 .banda .halaga { margin: 8px 0 0 -2px; }

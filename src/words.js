@@ -225,6 +225,7 @@ export const SETTINGS = {
   sound: 'Musika at tunog', soundOn: 'Naka-on, pati oink ng baboy', soundOff: 'Naka-off. Shh, secret ang ipon.',
   record: 'Mga tala sa Punô', backup: 'Mag-backup', backupSub: 'Wala pang backup. I-save bilang file.', lastBackup: (d) => `Huling backup: ${fullDay(d)}`, restore: 'Ibalik ang backup', restoreSub: 'Magbukas ng backup file',
   note: 'Lahat ng record mo ay naka-save lang sa phone mo. Para hindi mawala ang iyong ipon at progreso, mag-backup nang regular!',
+  privacy: 'Privacy Policy',
 }
 export const DONE = { finished: 'Tapos na ang challenge!', stopped: (name) => `Nakahinto muna ang “${name}”.`, resumed: 'Balik-hulog na!', restored: 'Naibalik na ang backup.', backup: 'Na-save ang backup.' }
 const ringing = 'Tutunog pa rin ang paalala nito, kaya burahin mo na lang sa calendar mo.'
