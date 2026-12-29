@@ -4,6 +4,7 @@ name: Android app
 on:
   workflow_dispatch:
   push:
+    branches-ignore: [main] # it ran on the branch already, and each run adds the cloud phone to the visit counter
     paths: ['android/**', '!android/README.md', '.github/workflows/android.yml']
 concurrency: { group: android, cancel-in-progress: true }
 permissions:
