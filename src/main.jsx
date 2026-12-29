@@ -2,6 +2,7 @@ import { createRoot } from 'react-dom/client'
 import './style.css'
 import './bantay.js'
 import App from './App.jsx'
+import { bilang } from './bilang.js'
 import { BAGO, LUMA, dala, load, salubong, save } from './store.js'
 import { APP } from './words.js'
 
@@ -26,5 +27,8 @@ if (location.hostname === LUMA) {
     try { localStorage.setItem('puno-lumipat', '1') } catch { /* storage is blocked */ }
     location.replace(dala(text))
   }).catch(() => localStorage.getItem('puno-lumipat') || show())
-} else show()
+} else {
+  show()
+  if (import.meta.env.PROD) bilang() // not at the old address, so someone who is sent on counts once
+}
 if (import.meta.env.PROD) navigator.serviceWorker?.register('/sw.js')
