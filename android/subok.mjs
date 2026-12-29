@@ -30,6 +30,13 @@ const js = (expression) => new Promise((ok, no) => {
   ws.send(JSON.stringify({ id, method: 'Runtime.evaluate', params: { expression, userGesture: true, awaitPromise: true, returnByValue: true } }))
   setTimeout(() => no(new Error('page did not answer')), 15000)
 })
+// until the page shows these words: the phone in the cloud is slow, and a set wait is either too short or wasted
+async function shows(words, limit = 90) {
+  for (const t0 = Date.now(); ; await wait(1)) {
+    try { await attach(); if (await js(`document.fonts.status === 'loaded' && document.body.innerText.includes(${JSON.stringify(words)})`)) return wait(2) } catch { /* not yet */ }
+    if (Date.now() - t0 > limit * 1000) throw new Error('never showed: ' + words)
+  }
+}
 // taps with a finger, where the button with these words is
 async function tap(words) {
   const at = await js(`(() => { const all = [...document.querySelectorAll('button, a, label, .ip-tab')].filter((e) => e.offsetParent !== null || e.closest('dialog')), e = all.findLast((x) => (x.getAttribute('aria-label') ?? x.textContent).includes(${JSON.stringify(words)}) || x.textContent.includes(${JSON.stringify(words)}))
@@ -44,14 +51,13 @@ const back = () => sh('input keyevent 4')
 say('phone', sh('getprop ro.build.version.release'), 'chrome', sh(`dumpsys package ${CHROME} | grep -m1 versionName`))
 say('links', sh(`pm get-app-links ${APP}`).replace(/\s+/g, ' '))
 
-await step('before the website knows the app', async () => { flags(''); open(); await wait(12); pic('bago-i-link'); say(top()) })
+await step('before the website knows the app', async () => { flags(''); open(); await shows('Simulang'); pic('bago-i-link'); say(top()) })
 const crash = sh('logcat -d -b crash')
 if (crash.includes(APP)) { say('it crashed', crash); process.exit(1) }
 
 await step('open', async () => {
   flags(`--disable-digital-asset-link-verification-for-url=${SITE}`)
-  open(); await wait(1); pic('bukas'); await wait(1); pic('bukas-2'); await wait(10); pic('simula'); say(top())
-  await attach()
+  open(); await wait(1); pic('bukas'); await wait(1); pic('bukas-2'); await shows('Simulang'); await wait(6); pic('simula'); say(top())
   say(await js(`({ standalone: matchMedia('(display-mode: standalone)').matches, h: innerHeight, screen: screen.height, dpr: devicePixelRatio, sw: !!navigator.serviceWorker?.controller, picker: !!window.showSaveFilePicker, share: !!navigator.canShare, ua: navigator.userAgent })`))
 })
 await step('new alkansya', async () => {
@@ -81,10 +87,10 @@ await step('open it', async () => {
   await tap('Gumawa ng share card'); await wait(4); pic('kard-2')
 })
 await step('selfie', async () => { await tap('Mag-selfie'); await wait(6); pic('selfie'); say(top()); say(sh('uiautomator dump /sdcard/u.xml >/dev/null; grep -oE \'text="[^"]+"\' /sdcard/u.xml | head -20').replace(/\n/g, ' ')); back(); await wait(2) })
-await step('no signal', async () => { sh('svc wifi disable; svc data disable'); await wait(3); sh(`am force-stop ${CHROME}; am force-stop ${APP}`); open(); await wait(10); pic('walang-signal'); say(top()); sh('svc wifi enable; svc data enable'); await wait(8) })
-await step('a link to the website', async () => { sh(`pm set-app-links --package ${APP} 1 all`); sh(`am force-stop ${CHROME}; am force-stop ${APP}`); sh(`am start -a android.intent.action.VIEW -d ${SITE}/`); await wait(9); pic('link'); say(top()) })
+await step('no signal', async () => { sh('svc wifi disable; svc data disable'); await wait(3); sh(`am force-stop ${CHROME}; am force-stop ${APP}`); open(); await shows('lkansya'); pic('walang-signal'); say(top()); sh('svc wifi enable; svc data enable'); await wait(8) })
+await step('a link to the website', async () => { sh(`pm set-app-links --package ${APP} 1 all`); sh(`am force-stop ${CHROME}; am force-stop ${APP}`); sh(`am start -a android.intent.action.VIEW -d ${SITE}/`); await shows('lkansya'); pic('link'); say(top()) })
 await step('manage space', async () => { sh(`am start -n ${APP}/com.google.androidbrowserhelper.trusted.ManageDataLauncherActivity`); await wait(6); pic('manage-space'); say(top()) })
 await step('home screen', async () => { sh('input keyevent 3'); await wait(1); sh('input swipe 540 1900 540 500 300'); await wait(3); pic('icon') })
-await step('the app is removed', async () => { sh(`am force-stop ${CHROME}`); adb('uninstall', APP); await wait(6); pic('inalis'); say(top()); sh(`am start -a android.intent.action.VIEW -d ${SITE}/ ${CHROME}`); await wait(9); pic('record-sa-chrome'); await attach(); say('record in Chrome:', await js(`(localStorage.getItem('puno') ?? 'none').slice(0, 60)`)) })
+await step('the app is removed', async () => { sh(`am force-stop ${CHROME}`); adb('uninstall', APP); await wait(6); pic('inalis'); say(top()); sh(`am start -a android.intent.action.VIEW -d ${SITE}/ ${CHROME}`); await shows('lkansya'); pic('record-sa-chrome'); say('record in Chrome:', await js(`(localStorage.getItem('puno') ?? 'none').slice(0, 60)`)) })
 say('crashes', sh('logcat -d -b crash | tail -30') || 'none')
 process.exit(0)
