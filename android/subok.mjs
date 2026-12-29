@@ -3,7 +3,7 @@ import { execFileSync } from 'node:child_process'
 import { appendFileSync, writeFileSync } from 'node:fs'
 
 const APP = 'com.nykefleym.puno', SITE = 'https://puno-iponchallenge.vercel.app', CHROME = 'com.android.chrome'
-const adb = (...a) => execFileSync('adb', a, { maxBuffer: 1e8 })
+const adb = (...a) => execFileSync('adb', a, { maxBuffer: 1e8, timeout: 90000 })
 const sh = (c) => adb('shell', c).toString().trim()
 const wait = (s) => new Promise((ok) => setTimeout(ok, s * 1000))
 const say = (...x) => { const t = x.map((v) => (typeof v === 'string' ? v : JSON.stringify(v))).join(' '); console.log(t); appendFileSync('labas/subok/tala.txt', t + '\n') }
