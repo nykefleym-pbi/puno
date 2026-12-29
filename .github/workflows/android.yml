@@ -1,0 +1,33 @@
+# Builds the Android app and tries it on an Android phone that runs in the cloud. The bundle that comes out is not signed yet: android/README.md has the rest.
+name: Android app
+on:
+  workflow_dispatch:
+  push:
+    paths: ['android/**', '.github/workflows/android.yml']
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v5
+      - name: Build
+        working-directory: android
+        run: |
+          export JAVA_HOME=$JAVA_HOME_17_X64
+          ./gradlew --no-daemon bundleRelease assembleRelease
+          mkdir -p labas && cp app/build/outputs/bundle/release/app-release.aab labas/puno-unsigned.aab
+          BT=$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1)
+          keytool -genkeypair -keystore subok.p12 -storepass android -alias subok -keyalg RSA -dname CN=subok 2>/dev/null
+          $BT/zipalign -p 4 app/build/outputs/apk/release/app-release-unsigned.apk subok.apk
+          $BT/apksigner sign --ks subok.p12 --ks-pass pass:android subok.apk
+          { $BT/aapt2 dump badging subok.apk; $BT/aapt2 dump permissions subok.apk; $BT/aapt2 dump xmltree --file AndroidManifest.xml subok.apk; unzip -l subok.apk; } > labas/laman.txt
+      - uses: actions/upload-artifact@v5
+        with: { name: puno-android, path: android/labas }
+      - name: Try it on a phone
+        working-directory: android
+        run: bash subok.sh
+      - uses: actions/upload-artifact@v5
+        if: always()
+        with: { name: puno-subok, path: android/subok }

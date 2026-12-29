@@ -1,0 +1,18 @@
+#!/bin/bash
+# Starts an Android phone on this computer, installs subok.apk and lets subok.mjs use it. Pictures and notes go to subok/.
+set -euo pipefail
+IMAGE='system-images;android-36;google_apis;x86_64'
+SDK=$ANDROID_HOME/cmdline-tools/latest/bin
+export PATH=$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$PATH ANDROID_AVD_HOME=$HOME/.android/avd
+echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules >/dev/null
+sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+"$SDK/sdkmanager" --install emulator platform-tools "$IMAGE" </dev/null >/dev/null
+echo no | "$SDK/avdmanager" create avd -n subok -k "$IMAGE" -d pixel_6 --force >/dev/null
+mkdir -p subok
+emulator -avd subok -no-window -no-snapshot -no-boot-anim -gpu swiftshader_indirect -camera-front emulated -memory 4096 >subok/emulator.txt 2>&1 &
+adb wait-for-device
+timeout 420 adb shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done'
+adb root; sleep 3; adb wait-for-device
+adb shell settings put global window_animation_scale 1
+adb install subok.apk
+node subok.mjs
