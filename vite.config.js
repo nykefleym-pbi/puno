@@ -9,9 +9,10 @@ const offline = () => ({
   name: 'offline',
   enforce: 'post',
   generateBundle(_, bundle) {
-    const files = ['/', ...Object.keys(bundle).filter((f) => f !== 'index.html').map((f) => '/' + f), ...readdirSync('public').map((f) => '/' + f)]
-    const page = Object.values(bundle).find((f) => f.fileName === 'index.html')?.source ?? ''
-    const cache = 'puno-' + createHash('sha1').update(files.join() + page).digest('hex').slice(0, 10)
+    const own = readdirSync('public', { withFileTypes: true }).filter((f) => f.isFile()) // not .well-known, which is for Android
+    const files = ['/', ...Object.keys(bundle).filter((f) => f !== 'index.html').map((f) => '/' + f), ...own.map((f) => '/' + f.name)]
+    const pages = Object.values(bundle).filter((f) => f.fileName.endsWith('.html')).map((f) => f.source).join()
+    const cache = 'puno-' + createHash('sha1').update(files.join() + pages).digest('hex').slice(0, 10)
     this.emitFile({
       type: 'asset', fileName: 'sw.js', source: `const CACHE = ${JSON.stringify(cache)}
 const FILES = ${JSON.stringify(files)}
@@ -30,5 +31,6 @@ self.addEventListener('fetch', (e) => {
 
 export default defineConfig({
   plugins: [react(), offline()],
+  build: { rollupOptions: { input: ['index.html', 'privacy.html'] } },
   test: { environment: 'jsdom', setupFiles: './src/test-setup.js' },
 })

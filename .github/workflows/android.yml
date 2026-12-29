@@ -1,15 +1,17 @@
-# Builds the Android app and tries it on an Android phone that runs in the cloud. The bundle that comes out is not signed yet: android/README.md has the rest.
+# Builds the Android app and tries it on an Android phone that runs in the cloud. What comes out goes to the branch "android-gawa", which only
+# ever holds the last one: the bundle, not signed yet, and a picture of every step. android/README.md has the rest.
 name: Android app
 on:
   workflow_dispatch:
   push:
     paths: ['android/**', '.github/workflows/android.yml']
+concurrency: { group: android, cancel-in-progress: true }
 permissions:
-  contents: read
+  contents: write
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v5
       - name: Build
@@ -17,17 +19,21 @@ jobs:
         run: |
           export JAVA_HOME=$JAVA_HOME_17_X64
           ./gradlew --no-daemon bundleRelease assembleRelease
-          mkdir -p labas && cp app/build/outputs/bundle/release/app-release.aab labas/puno-unsigned.aab
+          mkdir labas && cp app/build/outputs/bundle/release/app-release.aab labas/puno-unsigned.aab
           BT=$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1)
           keytool -genkeypair -keystore subok.p12 -storepass android -alias subok -keyalg RSA -dname CN=subok 2>/dev/null
           $BT/zipalign -p 4 app/build/outputs/apk/release/app-release-unsigned.apk subok.apk
           $BT/apksigner sign --ks subok.p12 --ks-pass pass:android subok.apk
           { $BT/aapt2 dump badging subok.apk; $BT/aapt2 dump permissions subok.apk; $BT/aapt2 dump xmltree --file AndroidManifest.xml subok.apk; unzip -l subok.apk; } > labas/laman.txt
-      - uses: actions/upload-artifact@v5
-        with: { name: puno-android, path: android/labas }
       - name: Try it on a phone
         working-directory: android
+        timeout-minutes: 20
         run: bash subok.sh
-      - uses: actions/upload-artifact@v5
+      - name: Hand it over
         if: always()
-        with: { name: puno-subok, path: android/subok }
+        working-directory: android/labas
+        run: |
+          echo '{ "git": { "deploymentEnabled": false } }' > vercel.json # nothing here is a website
+          git init -q -b android-gawa && git add -A
+          git -c user.name=github-actions -c user.email=41898282+github-actions[bot]@users.noreply.github.com commit -qm "Android build of $GITHUB_SHA"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY" android-gawa

@@ -6,9 +6,9 @@ const APP = 'com.nykefleym.puno', SITE = 'https://puno-iponchallenge.vercel.app'
 const adb = (...a) => execFileSync('adb', a, { maxBuffer: 1e8 })
 const sh = (c) => adb('shell', c).toString().trim()
 const wait = (s) => new Promise((ok) => setTimeout(ok, s * 1000))
-const say = (...x) => { const t = x.map((v) => (typeof v === 'string' ? v : JSON.stringify(v))).join(' '); console.log(t); appendFileSync('subok/tala.txt', t + '\n') }
+const say = (...x) => { const t = x.map((v) => (typeof v === 'string' ? v : JSON.stringify(v))).join(' '); console.log(t); appendFileSync('labas/subok/tala.txt', t + '\n') }
 let n = 0
-const pic = (name) => writeFileSync(`subok/${String(++n).padStart(2, '0')}-${name}.png`, adb('exec-out', 'screencap', '-p'))
+const pic = (name) => writeFileSync(`labas/subok/${String(++n).padStart(2, '0')}-${name}.png`, adb('exec-out', 'screencap', '-p'))
 const top = () => sh('dumpsys activity activities | grep -m1 -E "topResumedActivity|mResumedActivity"')
 const flags = (s) => { sh(`echo "_ --disable-fre --no-first-run --no-default-browser-check ${s}" > /data/local/tmp/chrome-command-line; chmod 644 /data/local/tmp/chrome-command-line`); sh(`am force-stop ${CHROME}; am force-stop ${APP}`) }
 const open = () => sh(`am start -W -n ${APP}/com.google.androidbrowserhelper.trusted.LauncherActivity`)
@@ -82,5 +82,6 @@ await step('selfie', async () => { await tap('Mag-selfie'); await wait(6); pic('
 await step('no signal', async () => { sh('svc wifi disable; svc data disable'); await wait(3); sh(`am force-stop ${CHROME}; am force-stop ${APP}`); open(); await wait(10); pic('walang-signal'); say(top()); sh('svc wifi enable; svc data enable'); await wait(8) })
 await step('a link to the website', async () => { sh(`pm set-app-links --package ${APP} 1 all`); sh(`am force-stop ${CHROME}; am force-stop ${APP}`); sh(`am start -a android.intent.action.VIEW -d ${SITE}/`); await wait(9); pic('link'); say(top()) })
 await step('home screen', async () => { sh('input keyevent 3'); await wait(1); sh('input swipe 540 1900 540 500 300'); await wait(3); pic('icon') })
+await step('the app is removed', async () => { sh(`am force-stop ${CHROME}`); adb('uninstall', APP); await wait(6); pic('inalis'); say(top()); sh(`am start -a android.intent.action.VIEW -d ${SITE}/ ${CHROME}`); await wait(9); pic('record-sa-chrome'); await attach(); say('record in Chrome:', await js(`(localStorage.getItem('puno') ?? 'none').slice(0, 60)`)) })
 say('crashes', sh('logcat -d -b crash | tail -30') || 'none')
 process.exit(0)

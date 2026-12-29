@@ -372,6 +372,7 @@ function Settings({ c, today, settings, onOpen, onSet, onBackUp, onRestore }) {
         </ul>
       </section>
       <p className="ip-note">{SETTINGS.note}</p>
+      <a className="pribado" href="/privacy.html">{SETTINGS.privacy}</a>
     </main>
   )
 }
