@@ -1,0 +1,55 @@
+phone 16 chrome versionName=133.0.6943.137
+links com.nykefleym.puno: ID: 7053bed0-1cb9-40aa-8efe-8082f04f8e8f Signatures: [06:0C:F8:F4:AE:10:5C:D9:7D:28:F5:84:77:0C:B5:AA:DC:9E:A0:95:2F:F5:99:A8:C7:18:6B:B4:C7:BD:2B:1B] Domain verification state: puno-iponchallenge.vercel.app: none
+## before the website knows the app
+topResumedActivity=ActivityRecord{13600076 u0 com.android.chrome/org.chromium.chrome.browser.customtabs.TranslucentCustomTabActivity t7}
+## open
+topResumedActivity=ActivityRecord{62222823 u0 com.android.chrome/org.chromium.chrome.browser.customtabs.TranslucentCustomTabActivity t8}
+{"standalone":true,"h":842,"screen":915,"dpr":2.625,"sw":true,"picker":true,"share":true,"ua":"Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/133.0.0.0 Mobile Safari/537.36"}
+## new alkansya
+## sound
+AudioPlaybackConfiguration piid:167 deviceIds:[2] type:AAudio u/pid:10160/3811 state:started attr:AudioAttributes: usage=USAGE_MEDIA content=CONTENT_TYPE_UNKNOWN source=DEFAULT flags=0x0 tags= bundle=null sessionId:-1 mutedState:none  FormatInfo{isSpatialized=false, channelMask=0x3, sampleRate=48000}
+## save the card
+total 252
+-rwxrwx--- 1 u0_a215 media_rw 250576 2026-12-29 06:48 puno-ipon-challenge.jpg
+## share the card
+topResumedActivity=ActivityRecord{263747111 u0 com.android.intentresolver/.ChooserActivityLauncher t8}
+## reminder, Google Calendar
+topResumedActivity=ActivityRecord{159741188 u0 com.google.android.gms/.auth.uiflows.minutemaid.MinuteMaidActivity t10}
+topResumedActivity=ActivityRecord{62222823 u0 com.android.chrome/org.chromium.chrome.browser.customtabs.TranslucentCustomTabActivity t8}
+## hulog
+## settings
+home screen row: false
+## reminder, other calendar
+total 260
+-rwxrwx--- 1 u0_a215 media_rw 250576 2026-12-29 06:48 puno-ipon-challenge.jpg
+-rwxrwx--- 1 u0_a215 media_rw    499 2026-12-29 06:48 puno-paalala.ics
+topResumedActivity=ActivityRecord{62222823 u0 com.android.chrome/org.chromium.chrome.browser.customtabs.TranslucentCustomTabActivity t8}
+## backup
+topResumedActivity=ActivityRecord{86311233 u0 com.google.android.documentsui/com.android.documentsui.picker.PickActivity t8}
+text="Downloads" text="Files in Downloads" text="Downloads" text="puno-paalala.ics" text="499 B" text="6:48 AM" text="puno-ipon-challenge.jpg" text="251 kB" text="6:48 AM" text="puno-backup-2026-12-29.json" text="SAVE"
+## backup, saved
+topResumedActivity=ActivityRecord{62222823 u0 com.android.chrome/org.chromium.chrome.browser.customtabs.TranslucentCustomTabActivity t8}
+/sdcard/Documents:
+total 0
+
+/sdcard/Download:
+total 288
+-rw-rw---- 1 u0_a215 media_rw  21824 2026-12-29 06:49 puno-backup-2026-12-29.json
+-rwxrwx--- 1 u0_a215 media_rw 250576 2026-12-29 06:48 puno-ipon-challenge.jpg
+-rwxrwx--- 1 u0_a215 media_rw    499 2026-12-29 06:48 puno-paalala.ics
+## long press
+## open it
+## selfie
+topResumedActivity=ActivityRecord{247439891 u0 com.google.android.permissioncontroller/com.android.permissioncontroller.permission.ui.GrantPermissionsActivity t8}
+text="Allow Chrome to take pictures and record video?" text="While using the app" text="Only this time" text="Don’t allow"
+## no signal
+topResumedActivity=ActivityRecord{220103393 u0 com.android.chrome/org.chromium.chrome.browser.customtabs.TranslucentCustomTabActivity t11}
+## a link to the website
+topResumedActivity=ActivityRecord{108342177 u0 com.android.chrome/org.chromium.chrome.browser.customtabs.TranslucentCustomTabActivity t12}
+## manage space
+topResumedActivity=ActivityRecord{252910317 u0 com.android.chrome/org.chromium.chrome.browser.settings.SettingsActivity t12}
+## home screen
+## the app is removed
+topResumedActivity=ActivityRecord{4845499 u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity t6}
+record in Chrome: {"app":"puno","v":1,"active":null,"past":[{"id":179852687355
+crashes none
