@@ -6,6 +6,7 @@
         android:allowBackup="false"
         android:icon="@mipmap/icon"
         android:label="@string/name"
+        android:manageSpaceActivity="com.google.androidbrowserhelper.trusted.ManageDataLauncherActivity"
         android:theme="@style/Puno">
 
         <meta-data android:name="asset_statements" android:resource="@string/statements" />
@@ -36,6 +37,11 @@
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="https" android:host="puno-iponchallenge.vercel.app" />
             </intent-filter>
+        </activity>
+
+        <!-- "Manage space" in the phone's settings opens the browser's page for deleting the record. The library won't start without this one. -->
+        <activity android:name="com.google.androidbrowserhelper.trusted.ManageDataLauncherActivity">
+            <meta-data android:name="android.support.customtabs.trusted.MANAGE_SPACE_URL" android:value="https://puno-iponchallenge.vercel.app/" />
         </activity>
 
         <!-- Hands the opening picture to the browser. -->

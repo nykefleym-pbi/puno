@@ -45,6 +45,8 @@ say('phone', sh('getprop ro.build.version.release'), 'chrome', sh(`dumpsys packa
 say('links', sh(`pm get-app-links ${APP}`).replace(/\s+/g, ' '))
 
 await step('before the website knows the app', async () => { flags(''); open(); await wait(12); pic('bago-i-link'); say(top()) })
+const crash = sh('logcat -d -b crash')
+if (crash.includes(APP)) { say('it crashed', crash); process.exit(1) }
 
 await step('open', async () => {
   flags(`--disable-digital-asset-link-verification-for-url=${SITE}`)
@@ -81,6 +83,7 @@ await step('open it', async () => {
 await step('selfie', async () => { await tap('Mag-selfie'); await wait(6); pic('selfie'); say(top()); say(sh('uiautomator dump /sdcard/u.xml >/dev/null; grep -oE \'text="[^"]+"\' /sdcard/u.xml | head -20').replace(/\n/g, ' ')); back(); await wait(2) })
 await step('no signal', async () => { sh('svc wifi disable; svc data disable'); await wait(3); sh(`am force-stop ${CHROME}; am force-stop ${APP}`); open(); await wait(10); pic('walang-signal'); say(top()); sh('svc wifi enable; svc data enable'); await wait(8) })
 await step('a link to the website', async () => { sh(`pm set-app-links --package ${APP} 1 all`); sh(`am force-stop ${CHROME}; am force-stop ${APP}`); sh(`am start -a android.intent.action.VIEW -d ${SITE}/`); await wait(9); pic('link'); say(top()) })
+await step('manage space', async () => { sh(`am start -n ${APP}/com.google.androidbrowserhelper.trusted.ManageDataLauncherActivity`); await wait(6); pic('manage-space'); say(top()) })
 await step('home screen', async () => { sh('input keyevent 3'); await wait(1); sh('input swipe 540 1900 540 500 300'); await wait(3); pic('icon') })
 await step('the app is removed', async () => { sh(`am force-stop ${CHROME}`); adb('uninstall', APP); await wait(6); pic('inalis'); say(top()); sh(`am start -a android.intent.action.VIEW -d ${SITE}/ ${CHROME}`); await wait(9); pic('record-sa-chrome'); await attach(); say('record in Chrome:', await js(`(localStorage.getItem('puno') ?? 'none').slice(0, 60)`)) })
 say('crashes', sh('logcat -d -b crash | tail -30') || 'none')
