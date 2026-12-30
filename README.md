@@ -6,6 +6,7 @@ An ipon challenge tracker for the phone. It only keeps count: the money stays wi
 - `src/money.js` holds every rule about amounts and dates, with its tests beside it.
 - `src/tansan.js` works out the badges from the record. Nothing about them is saved. Their names are in `src/words.js`, their pictures are `src/pics/tansan-*`.
 - `src/store.js` saves, checks, backs up and restores the record. Up to three alkansya run at the same time: one is on the screen (`active`), the others wait in `past` with the status `active`. It also carries a record from the old web address to the new one.
+- `src/unlimited.js` and `src/Unlimited.jsx` are Punô Unlimited: ₱149 once, for more than three alkansya at a time. `supabase/` holds its database, functions and tests. It stays hidden until its values are set in Vercel. How it works and how to set it up is in [docs/puno-unlimited.md](docs/puno-unlimited.md).
 - `src/calendar.js` makes the reminder event.
 - `src/bilang.js` counts the visits with Vercel Web Analytics. Only the bare address goes with a visit, never the record. The numbers are in the Vercel project, under Analytics.
 - `src/words.js` holds every caption in the app. Change the wording there.

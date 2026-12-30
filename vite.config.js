@@ -32,5 +32,9 @@ self.addEventListener('fetch', (e) => {
 export default defineConfig({
   plugins: [react(), offline()],
   build: { rollupOptions: { input: ['index.html', 'privacy.html'] } },
-  test: { environment: 'jsdom', setupFiles: './src/test-setup.js' },
+  test: {
+    environment: 'jsdom', setupFiles: './src/test-setup.js',
+    // The tests also run when Vercel builds, where the real ones are set. They must never reach a real server.
+    env: { VITE_SUPABASE_URL: '', VITE_SUPABASE_PUBLISHABLE_KEY: '', VITE_ANDROID_SALE: '' },
+  },
 })

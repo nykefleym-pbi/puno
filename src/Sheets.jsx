@@ -1,9 +1,9 @@
 import { Fragment, useRef, useState } from 'react'
 import { addMoney, amend, dueOf, endDate, filled, missed, moveDates, total } from './money.js'
 import { fullDay, month, now, peso, readAmount } from './format.js'
-import { ENTRY, HOME, HOW_OFTEN, LIPAT, LIST, MONEY, MOVE, PAANO, REMIND, SETUP } from './words.js'
+import { ENTRY, HOME, HOW_OFTEN, LIPAT, LIST, MONEY, MOVE, PAANO, REMIND, SETUP, UNLIMITED } from './words.js'
 import { googleLink, icsFile, schedule } from './calendar.js'
-import { MAX, download } from './store.js'
+import { download } from './store.js'
 import { papel } from './art.js'
 import { tunog } from './tunog.js'
 import { Button, Choice, Coins, Field, Icon, Sheet } from './ui.jsx'
@@ -85,20 +85,21 @@ export const Mga = ({ list, now, onPick }) => (
   </ul>
 )
 
-export const Lipat = ({ list, now, onPick, onOld, onClose }) => (
+// full: no room for another, so adding one leads to Unlimited where it is sold
+export const Lipat = ({ list, now, full, onUnlimited, onPick, onOld, onClose }) => (
   <Sheet title={LIPAT.title} onClose={onClose}>
     <Mga list={list} now={now} onPick={onPick} />
-    {list.length < MAX ? <div className="mga-btn">
+    {!full ? <div className="mga-btn">
       <a className="ip-btn ip-btn--wide" href="#pick" onClick={onClose}>{LIPAT.add}</a>
       {onOld && <Button look="second" wide onClick={onOld}>{LIPAT.old}</Button>}
-    </div> : <p className="ip-note">{LIPAT.full}</p>}
+    </div> : onUnlimited ? <Button wide onClick={onUnlimited}>{LIPAT.add}</Button> : <p className="ip-note">{LIPAT.full}</p>}
   </Sheet>
 )
 
-export const Paano = ({ c, onClose }) => (
+export const Paano = ({ c, many, onClose }) => (
   <Sheet title={PAANO.title} onClose={onClose}>
     <ul className="paano">
-      {PAANO.steps(c, pagesOf(c).length > 1).map(([icon, title, text]) => <li key={title}><span className="tile"><Icon name={icon} /></span><span><b>{title}</b>{text}</span></li>)}
+      {PAANO.steps(c, pagesOf(c).length > 1, many).map(([icon, title, text]) => <li key={title}><span className="tile"><Icon name={icon} /></span><span><b>{title}</b>{text}</span></li>)}
     </ul>
     <p className="ip-note"><b>{HOME.count(filled(c).size, c.circles.length)}</b>, {c.kind === 'bill' ? HOME.each(c.amount) : c.kind === 'board' ? HOME.board : HOW_OFTEN[c.freq]}.</p>
   </Sheet>
@@ -143,12 +144,12 @@ export function Reminder({ c, today, time: usual, must, onSet, onClose }) {
   )
 }
 
-export function Earlier({ c, busy, onResume, onDelete, onClose }) {
+export function Earlier({ c, busy, onUnlimited, onResume, onDelete, onClose }) {
   return (
     <Sheet title={c.name} onClose={onClose}>
       <div><Amount n={total(c)} /><p>{LIST.of(total(c), c.goal)}, {LIST.status[c.status]}</p></div>
       <Entries c={c} />
-      {c.status === 'stopped' && (busy ? <p className="ip-note">{LIST.busy}</p> : <Button wide onClick={onResume}>{LIST.resume}</Button>)}
+      {c.status === 'stopped' && (busy ? <><p className="ip-note">{LIST.busy}</p>{onUnlimited && <Button wide onClick={onUnlimited}>{UNLIMITED.title}</Button>}</> : <Button wide onClick={onResume}>{LIST.resume}</Button>)}
       <Button look="danger" wide onClick={onDelete}>{LIST.delete}</Button>
     </Sheet>
   )

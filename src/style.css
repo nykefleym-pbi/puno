@@ -12,6 +12,7 @@
 .kulay--growing { --body: #2d7327; --lit: #64a031; --deep: #154f2c; }
 .kulay--board { --body: #0c6c6d; --lit: #2b938b; --deep: #063f4e; }
 .kulay--bill { --body: #c23f6b; --lit: #e06a94; --deep: #8f2350; }
+.kulay--unlimited { --body: #4b2579; --lit: #7446b3; --deep: #2c1250; }
 /* Five bills side by side in every picture of them: --ika is which one, --kulay its lightest colour, --sulat the colour that reads on it, --lilim its shade. */
 .papel--20 { --ika: 0%; --kulay: #ff8a4c; --sulat: #fff6e6; --lilim: #8a2606; }
 .papel--50 { --ika: 25%; --kulay: #f0524b; --sulat: #fff6e6; --lilim: #6d0810; }
@@ -517,6 +518,15 @@ dialog::backdrop { background: rgba(29, 25, 27, .66); }
 .ip-sheet header .ip-title { font-size: 1.875rem; }
 .ip-sheet header .ip-btn { margin-top: -4px; }
 .ip-sheet .halaga { margin-bottom: 12px; }
+/* Punô Unlimited: its price is money too, so it is yellow */
+.ip-sheet .banda { margin: 0; padding: 16px 18px 18px; border-radius: 18px; overflow: hidden; }
+.ip-sheet .banda h3 { margin: 0; font: 400 1.5rem/1.1 var(--display); letter-spacing: -.02em; }
+.ip-sheet .banda .halaga { margin: 10px 0 8px -2px; font-size: 4.5rem; color: var(--dilaw); }
+.ip-sheet .banda .halaga ~ p { margin: 0; font-weight: 700; }
+.ip-sheet .note { margin: 0; padding-bottom: 13px; }
+.ip-sheet .note .ip-btn { margin: 12px 0 0; }
+.mali { color: var(--pula); font-weight: 700; }
+.susi { padding: 18px 14px; background: var(--krema); border-radius: var(--bilog); box-shadow: inset 0 0 0 1.5px var(--linya); font: 400 1.5rem/1.35 var(--display); text-align: center; overflow-wrap: anywhere; -webkit-user-select: text; user-select: text; }
 .alert { width: calc(100% - 32px); max-width: 360px; margin: auto; }
 .ip-alert { display: grid; gap: 12px; padding: 22px 18px 10px; background: var(--papel); border-radius: 22px; }
 .ip-alert .ip-btn--second { margin-top: 6px; }
