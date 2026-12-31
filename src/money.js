@@ -30,15 +30,21 @@ export function dateAt(freq, start, k) {
 
 const sum = (amounts) => Math.round(amounts.reduce((a, b) => a + b * 100, 0)) / 100
 
+// The calendar covers whole months, from the first day up to the day before that same date comes round again.
+export const mayPetsa = (kind) => ['same', 'growing', 'dates'].includes(kind) // each hulog has its own date
+const daysIn = (start, months) => (utc(dateAt('monthly', start, months)) - utc(start)) / DAY
+
 // order: small first, big first, or mix. A mix deals every step out once, in the order of the luck numbers.
-export function makeChallenge({ name, kind, freq, amount, order = 'small', luck, start }, id = Date.now()) {
-  const dated = kind === 'same' || kind === 'growing'
-  const count = dated ? COUNT[freq] : 100
+// months: how long a calendar runs. goal: what a bottle is for. A bottle has no circles, so all of its money lies loose.
+export function makeChallenge({ name, kind, freq, amount, order = 'small', luck, start, months, goal }, id = Date.now()) {
+  if (kind === 'bottle') return { id, name, kind, freq, amount: null, order, start, goal, status: 'active', circles: [], entries: [] }
+  const dated = mayPetsa(kind)
+  const count = kind === 'dates' ? daysIn(start, months) : dated ? COUNT[freq] : 100
   const steps = Array.from({ length: count }, (_, i) => (order === 'big' ? count - i : i + 1))
   if (order === 'mix') steps.sort((a, b) => luck[a - 1] - luck[b - 1])
   const circles = Array.from({ length: count }, (_, i) => ({
     n: i + 1,
-    amount: { same: amount, bill: amount, board: i + 1, growing: sum([amount * steps[i]]) }[kind],
+    amount: { same: amount, bill: amount, dates: amount, board: i + 1, growing: sum([amount * steps[i]]) }[kind],
     slot: dated ? i : null,
   }))
   return {
@@ -51,8 +57,12 @@ export const signed = (e) => (e.type === 'out' ? -e.amount : e.amount)
 export const total = (c) => sum(c.entries.map(signed))
 export const filled = (c) => new Set(c.entries.filter((e) => e.type === 'drop').map((e) => e.n))
 export const everFilled = (c) => new Set(c.entries.map((e) => e.n ?? e.was).filter(Boolean)) // also what was taken out later
+// How many times money went in: a bottle has no numbers, so there every handful of coins counts.
+export const hulogCount = (c) => (c.kind === 'bottle' ? c.entries.filter((e) => e.type === 'extra').length : everFilled(c).size)
+export const nahulog = (c) => (c.kind === 'bottle' ? hulogCount(c) : filled(c).size)
 export const dueOf = (c, circle) => (circle.slot === null ? null : dateAt(c.freq, c.start, circle.slot))
-export const endDate = (c) => (c.circles[0].slot === null ? null : dateAt(c.freq, c.start, Math.max(...c.circles.map((x) => x.slot))))
+const walangPetsa = (c) => (c.circles[0]?.slot ?? null) === null
+export const endDate = (c) => (walangPetsa(c) ? null : dateAt(c.freq, c.start, Math.max(...c.circles.map((x) => x.slot))))
 
 // Once the jar has been full it stays full, so spending the money afterwards doesn't undo the win.
 export function peak(c) {
@@ -75,14 +85,14 @@ export const missed = (c, today) => openCircles(c).filter((x) => x.slot !== null
 export function streak(c, today) {
   const done = filled(c)
   const line = inOrder(c.circles)
-  if (line[0].slot === null) return done.size
+  if (walangPetsa(c)) return c.kind === 'bottle' ? hulogCount(c) : done.size
   const open = line.findIndex((x) => !done.has(x.n) && dueOf(c, x) >= today)
   const past = open < 0 ? line : line.slice(0, open)
   return past.length - 1 - past.findLastIndex((x) => !done.has(x.n))
 }
 export function longest(c) {
   const done = everFilled(c)
-  if (c.circles[0].slot === null) return done.size
+  if (walangPetsa(c)) return hulogCount(c)
   let run = 0, best = 0
   for (const x of inOrder(c.circles)) best = Math.max(best, run = done.has(x.n) ? run + 1 : 0)
   return best
@@ -139,12 +149,14 @@ export function amend(c, id, more) {
 
 // Oldest missed circle goes to the next due date and the rest line up behind it. Nothing moves earlier.
 export function moveDates(c, today) {
+  const done = filled(c), taken = new Set(c.kind === 'dates' ? c.circles.filter((x) => done.has(x.n)).map((x) => x.slot) : []) // on a calendar two bills cannot lie on one date
   if (!missed(c, today).length) return c
   let next = 0
   while (dateAt(c.freq, c.start, next) < today) next++
   const slots = new Map()
   for (const x of openCircles(c)) {
-    const slot = Math.max(x.slot, next)
+    let slot = Math.max(x.slot, next)
+    while (taken.has(slot)) slot++
     slots.set(x.n, slot)
     next = slot + 1
   }

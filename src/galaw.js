@@ -177,7 +177,7 @@ export function galaw(alk, { kind, bill, resting, again, papel, hold, fell, rain
     if (rain.length) at -= 120
   } else if (fell.length) at = give(0, papel)
   else if (rain.length) at = give(0, hold)
-  const ends = [...fell.map((t) => fall(t, at)), ...rain.map((t, i) => fall(t, at + i * 85, i % 2 ? 1 : -1))]
+  const ends = [...fell.map((t, i) => fall(t, at + i * 70, i % 2 ? -1 : 1)), ...rain.map((t, i) => fall(t, at + i * 85, i % 2 ? 1 : -1))]
   if (ends.length) {
     const lands = at + (ends[0] - at) * .74
     tunog(tela(kind), lands, .55) // what it falls on

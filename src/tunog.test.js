@@ -100,7 +100,7 @@ test('every page opens with its own sound, and the pig oinks', () => {
   expect(opens('tansan')).toEqual(['tansan'])
   expect(opens('history')).toEqual(['pahina'])
   expect(opens('settings')).toEqual(['pihit'])
-  expect(opens('pick')).toEqual(['lata', 'kawayan', 'kahon', 'baboy'])
+  expect(opens('pick')).toEqual(['lata', 'kawayan', 'kahon', 'baboy', 'papel', 'kahon'])
   expect(opens(undefined)).toEqual(['barya'])
 })
 
@@ -110,7 +110,7 @@ test('what is still to come can be called off, and every name that is used has a
   s.tigil()
   expect(played.map((x) => [x.when, !!x.stopped])).toEqual([[0, false], [300, true]])
   const files = readdirSync('src/tunog').filter((f) => f.endsWith('.mp3')).map((f) => f.slice(0, -4))
-  for (const name of [...Object.values(s.OINK), 'magnet', 'dikit-1', 'papel-1', 'barya-dami', 'lata-bukas', 'kawayan-bukas', 'kahon-bukas', 'baboy-bukas']) expect(files).toContain(name)
+  for (const name of [...Object.values(s.OINK), 'magnet', 'pahina', 'dikit-1', 'papel-1', 'barya-dami', 'lata-bukas', 'kawayan-bukas', 'kahon-bukas', 'baboy-bukas']) expect(files).toContain(name)
 })
 
 test('only shaking back and forth is a shake', () => {

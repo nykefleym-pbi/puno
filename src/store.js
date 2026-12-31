@@ -1,5 +1,5 @@
 // The record lives in this browser only. Anything read back, from storage or a backup file, is checked first.
-import { settle, total } from './money.js'
+import { mayPetsa, settle, total } from './money.js'
 import { WARN } from './words.js'
 
 const KEY = 'puno'
@@ -8,13 +8,13 @@ export const EMPTY = { app: 'puno', v: 1, active: null, past: [], settings: { ti
 const isDate = (s) => typeof s === 'string' && /^\d{4}-\d\d-\d\d$/.test(s) && !Number.isNaN(Date.parse(s))
 const isTime = (s) => s === undefined || (typeof s === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(s))
 const isMoney = (n) => typeof n === 'number' && Number.isFinite(n) && n > 0
-const FREQS = { same: ['daily', 'weekly', 'biweekly', 'semi', 'monthly'], growing: ['daily', 'weekly', 'biweekly', 'semi', 'monthly'], board: ['daily', 'weekly'], bill: ['weekly'] }
+const FREQS = { same: ['daily', 'weekly', 'biweekly', 'semi', 'monthly'], growing: ['daily', 'weekly', 'biweekly', 'semi', 'monthly'], board: ['daily', 'weekly'], bill: ['weekly'], dates: ['daily'], bottle: ['weekly'] }
 
 function isChallenge(c) {
   if (!c || typeof c.name !== 'string' || !FREQS[c.kind]?.includes(c.freq) || !isDate(c.start) || !isMoney(c.goal)) return false
   if (!Number.isFinite(c.id) || !['active', 'stopped', 'finished'].includes(c.status)) return false
-  if (!Array.isArray(c.circles) || !c.circles.length || !Array.isArray(c.entries) || !isTime(c.paalala)) return false
-  const dated = c.kind === 'same' || c.kind === 'growing'
+  if (!Array.isArray(c.circles) || !c.circles.length !== (c.kind === 'bottle') || !Array.isArray(c.entries) || !isTime(c.paalala)) return false
+  const dated = mayPetsa(c.kind)
   const slotOk = (s) => (dated ? Number.isInteger(s) && s >= 0 && s < 5000 : s === null)
   const numbers = new Set(c.circles.map((x) => x?.n))
   const drops = c.entries.filter((e) => e?.type === 'drop').map((e) => e.n)

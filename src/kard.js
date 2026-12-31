@@ -1,5 +1,5 @@
 // Draws the card to share, on the phone itself. Nothing is sent or kept: it is gone when the sheet is closed.
-import { HAND, KARD_BUNTON, LILAC, LIWANAG, LOGO, SAYA, TOP, HAWAK, BILLS, barya } from './art.js'
+import { HAND, KARD_BUNTON, LILAC, LIWANAG, LOGO, SAYA, TOP, HAWAK, BILLS, barya, mayPapel } from './art.js'
 import { LILA } from './lila.js'
 import { KARD } from './words.js'
 
@@ -26,7 +26,7 @@ function hati(x, text, wide) { // into lines that fit
 // c: the alkansya; start: it was just begun; early: opened before it was full; selfie: a picture, or none
 export async function pintahan(canvas, { c, start, early, selfie }) {
   const css = getComputedStyle(canvas), v = (n) => css.getPropertyValue(n).trim(), part = (n) => parseFloat(v(n)) / 100
-  const paper = c.kind === 'bill', bill = BILLS.includes(c.amount) ? BILLS.indexOf(c.amount) : c.amount > 1000 ? 4 : 0
+  const paper = mayPapel(c), bill = BILLS.includes(c.amount) ? BILLS.indexOf(c.amount) : c.amount > 1000 ? 4 : 0
   const need = [LOGO, LILAC, ...LIWANAG, ...(start ? [TOP[c.kind], HAND[c.kind], HAWAK[paper ? 1 : 0]] : [paper ? KARD_BUNTON.papel : KARD_BUNTON.barya, ...SAYA, ...[1, 2, 3, 4].map(barya)])]
   const [logo, lilac, lit, deep, ...own] = await Promise.all(need.map(kuha))
   await Promise.all(['400 100px Bitter', '500 44px "Alegreya Sans"', '700 44px "Alegreya Sans"'].map((f) => document.fonts?.load(f)))
@@ -62,7 +62,7 @@ export async function pintahan(canvas, { c, start, early, selfie }) {
     x.drawImage(top, 0, y0, W, th)
     const hw = W * .58, hh = (hw * hand.height) / hand.width, hx = (part('--x') - .1624) * W, hy = y0 + th * (part('--y') - .05) - hh
     x.drawImage(hand, hx, hy, hw, hh)
-    const n = paper ? 5 : 4, i = paper ? bill : { same: 0, growing: 1, board: 2 }[c.kind], fw = held.width / n
+    const n = paper ? 5 : 4, i = paper ? bill : { same: 0, growing: 1, board: 2, bottle: 3 }[c.kind], fw = held.width / n
     const [a, b, w, h] = paper ? [.174, .765, .21, .235] : [.164, .795, .232, .195]
     x.drawImage(held, i * fw, 0, fw, held.height, hx + a * hw, hy + b * hh, w * hw, h * hh)
     const [big1, small] = KARD.first(c)

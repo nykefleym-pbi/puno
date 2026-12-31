@@ -4,13 +4,19 @@ import { barya } from './barya.js'
 import { peso } from './format.js'
 import { total } from './money.js'
 import { BUKAS } from './words.js'
-import { LAMAN, SAYA, eksena, papel } from './art.js'
-import { hina, tela, tunog } from './tunog.js'
+import { LAMAN, SAYA, eksena, mayPapel, papel } from './art.js'
+import { bukasNg, hina, tunog } from './tunog.js'
 import { Button, Lila } from './ui.jsx'
 
 // The day an alkansya is opened: an x-ray looks inside, then its own tool opens it, and the money flies.
 // Everything is drawn on a sheet of 200 by 270; --u in style.css is one unit of it. y starts 70 above the drawings.
 const row3 = (xs, ys, dip = 0) => ys.flatMap((y) => xs.map((x, i) => [x, y - Math.abs(i - 2) * dip]))
+// The calendar's string goes over a nail, and holds it at two corners; its money lies on the dates, from the 1st on.
+const PAKO = [100, -7.5], SULOK = [49.5, 32.5]
+const petsa = Array.from({ length: 31 }, (_, i) => [49 + ((i + 3) % 7) * 17, 92.5 + Math.floor((i + 3) / 7) * 18.5]).reverse()
+// The inside of the bottle, in percent of its box; `top`: how high it still stands once its top is off.
+const bote = (top) => { const right = [[63.5, 1], [63.5, 11], [80.5, 19.5], [92, 26], [98.5, 33.5], [98.5, 53], [96.5, 56], [96.5, 76.5], [98.5, 79.5], [98.5, 95], [88, 99]]
+  return `polygon(${[...right, ...right.map(([x, y]) => [100 - x, y]).reverse()].map(([x, y]) => `${x}% ${Math.max(top, y)}%`)})` }
 const EKSENA = {
   same: { sara: ['lata-likod', 'lata-bunton', 'lata-harap', 'lata-takip', 'lata-hiwa'], tago: ['lata-bunton'], loob: [40, 62, 120, 115], gamit: 'abrelata', dulo: [32, 92], butas: [100, 50],
     lugar: row3([52, 76, 100, 124, 148], [104, 126, 148], 1.6) },
@@ -19,6 +25,8 @@ const EKSENA = {
     lugar: row3([33, 55, 77, 99, 121], [106, 132, 158]) },
   bill: { sara: ['baboy-likod2', 'baboy-bunton', 'baboy-harap', 'baboy-buo', 'baboy-lamat-1', 'baboy-lamat-2', 'piraso-1', 'piraso-2', 'piraso-3', 'piraso-4'], tago: ['baboy-likod2', 'baboy-bunton', 'baboy-harap', 'baboy-lamat-1', 'baboy-lamat-2', 'piraso-1', 'piraso-2', 'piraso-3', 'piraso-4'],
     loob: [54, 67, 118, 92], gamit: 'martilyo', dulo: [24, 92], butas: [132, 84], lugar: [] },
+  dates: { sara: ['tali-2', 'pako'], tago: [], loob: [37, 31, 126, 143], gamit: 'gunting', dulo: [50, 59], butas: [100, 104], lugar: petsa },
+  bottle: { sara: ['bote-ibaba', 'bote-itaas', 'bote-hiwa'], tago: [], loob: [48, 14, 104, 161], gamit: 'itak', dulo: [50, 88], butas: [100, 66], lugar: [] },
 }
 const LAKI = .74 // the tool, next to the alkansya
 const u = (n) => `calc(var(--u) * ${Math.round(n * 100) / 100})`, xy = (x, y) => `${u(x)} ${u(y)}`
@@ -36,21 +44,26 @@ const Piyesa = ({ n, tago, bill }) => {
 
 // What is inside, as high as it really is.
 const Laman = ({ c, level, tago }) => {
-  const [x, y, w, h] = EKSENA[c.kind].loob, paper = c.kind === 'bill'
+  const [x, y, w, h] = EKSENA[c.kind].loob, paper = c.kind === 'bill', bottle = c.kind === 'bottle'
   return (
-    <div className={`loob loob--${c.kind} ${tago ? 'is-tago' : ''}`} data-p={tago ? 'laman' : undefined} style={{ left: u(x), top: u(y + 70), width: u(w), height: u(h) }}>
+    <div className={`loob loob--${c.kind} ${tago ? 'is-tago' : ''}`} data-p={tago ? 'laman' : undefined} style={{ left: u(x), top: u(y + 70), width: u(w), height: u(h), clipPath: bottle ? bote(0) : undefined }}>
       <div style={{ top: `${6 + (1 - level) * 90}%`, width: u(144), left: u(w / 2 - 72) }}>
-        {paper ? <><Kulayan url={LAMAN.papel} ratio="1300 / 961" bill={c.amount} /><img src={LAMAN.halo} alt="" /></> : <img src={LAMAN.barya} alt="" />}
+        {paper ? <><Kulayan url={LAMAN.papel} ratio="1300 / 961" bill={c.amount} /><img src={LAMAN.halo} alt="" /></> : bottle ? <><img src={LAMAN.bote} alt="" style={{ position: 'absolute', left: 0, top: u(70) }} /><img src={LAMAN.bote} alt="" /></> : <img src={LAMAN.barya} alt="" />}
       </div>
     </div>
   )
 }
 
+// The bills on the dates of the calendar, or the coins on the ground of the scene.
+const Nakalagay = ({ c, k, level }) => k.lugar.slice(-Math.round(level * k.lugar.length) || k.lugar.length).map(([x, y], i) => (
+  <i key={i} data-lugar="" className={`lilipad lilipad--nakalagay ${c.kind === 'dates' ? `lilipad--papel ${papel(c.amount)}` : ''} mukha-${(i % 4) + 1}`} style={{ left: u(x), top: u(y + 70) }} />
+))
+
 export function Bukas({ c, early, onOpen, onEnd }) {
   const el = useRef(null), k = EKSENA[c.kind], level = Math.min(1, total(c) / c.goal), done = useRef({ onOpen, onEnd })
   done.current = { onOpen, onEnd }
   useLayoutEffect(() => palabas(el.current, { c, k, level, early, onOpen: () => done.current.onOpen(), onEnd: () => done.current.onEnd() }), [])
-  const paper = c.kind === 'bill', mixed = barya(c).filter((p) => p.v >= 20)
+  const paper = mayPapel(c), dates = c.kind === 'dates', mixed = c.kind === 'bottle' ? [] : barya(c).filter((p) => p.v >= 20)
   const piece = (i) => (paper ? i % 6 !== 5 : mixed.length > 0 && i % 5 === 4) ? `lilipad--papel ${papel(paper ? c.amount : mixed[i % mixed.length].v)}` : `mukha-${(i % 4) + 1}`
   const [dx, dy] = k.dulo, [ax, ay, aw] = AT[k.gamit]
   return (
@@ -59,19 +72,25 @@ export function Bukas({ c, early, onOpen, onEnd }) {
       <p className="bukasan__sabi" data-p="sabi">{BUKAS.gamit[c.kind]}</p>
       <div className="entablado" data-p="entablado">
         {k.sara.includes('kawayan-1') && <Laman c={c} level={level} tago />}
+        {c.kind === 'bottle' && <div data-p="laman"><Laman c={c} level={level} /></div>}
+        {dates && <div className="sabit" data-p="sabit" style={{ transformOrigin: xy(PAKO[0], PAKO[1] + 70) }}>
+          <Piyesa n="tali-1" />
+          <div className="sabit" data-p="buo" style={{ transformOrigin: xy(SULOK[0], SULOK[1] + 70) }}><Piyesa n="kalendaryo" /><Nakalagay c={c} k={k} level={level} /></div>
+        </div>}
         {k.sara.map((n) => <Piyesa key={n} n={n} tago={k.tago.includes(n)} bill={c.amount} />)}
-        {k.lugar.slice(-Math.round(level * k.lugar.length) || k.lugar.length).map(([x, y], i) => <i key={i} data-lugar="" className={`lilipad lilipad--nakalagay mukha-${(i % 4) + 1}`} style={{ left: u(x), top: u(y + 70) }} />)}
+        {!dates && <Nakalagay c={c} k={k} level={level} />}
         {Array.from({ length: BUHOS }, (_, i) => <i key={i} data-buhos="" className={`lilipad is-tago ${piece(i)}`} style={{ left: u(k.butas[0]), top: u(k.butas[1] + 70) }} />)}
         <div className="gamit" data-p="gamit">
           <div data-p="palo" style={{ transformOrigin: xy((178 - dx) * LAKI, (58 - dy) * LAKI) }}>
             <img src={eksena(k.gamit)} alt="" style={{ left: u((ax * 2 - dx) * LAKI), top: u((ay * 2.7 - dy) * LAKI), width: u(aw * 2 * LAKI) }} />
+            {dates && ['talim-1', 'talim-2'].map((n) => { const [bx, by, bw] = AT[n]; return <img key={n} src={eksena(n)} data-p={n} alt="" style={{ left: u((bx * 2 - dx) * LAKI), top: u((by * 2.7 - dy) * LAKI), width: u(bw * 2 * LAKI), transformOrigin: xy((83.5 - bx * 2) * LAKI, (59 - by * 2.7) * LAKI), zIndex: -1 }} /> })}
             {c.kind === 'same' && <img src={eksena('susi')} data-p="susi" alt="" style={{ left: u((13 - dx) * LAKI), top: u((60 - dy) * LAKI), width: u(38 * LAKI) }} />}
           </div>
         </div>
       </div>
       <div className="xray" data-p="xray">
         <p className="bukasan__sabi">{BUKAS.silip}</p>
-        <div className="entablado"><div data-p="kamera"><Laman c={c} level={level} /><Piyesa n={`xray-${c.kind}`} /></div></div>
+        <div className="entablado"><div data-p="kamera">{dates ? <Nakalagay c={c} k={k} level={level} /> : <Laman c={c} level={level} />}<Piyesa n={`xray-${c.kind}`} /></div></div>
         <p className="xray__pera" data-p="pera">{peso(0)}</p>
       </div>
       <i className="sinag" data-p="sinag" />
@@ -86,7 +105,7 @@ export function Bukas({ c, early, onOpen, onEnd }) {
 
 // The whole show, in milliseconds from the tap.
 function palabas(el, { c, k, level, early, onOpen, onEnd }) {
-  const runs = [], queue = [], p = (n) => el.querySelector(`[data-p="${n}"]`), all = (n) => [...el.querySelectorAll(`[data-${n}]`)], { kind } = c, paper = kind === 'bill', sum = total(c)
+  const runs = [], queue = [], p = (n) => el.querySelector(`[data-p="${n}"]`), all = (n) => [...el.querySelectorAll(`[data-${n}]`)], { kind } = c, paper = mayPapel(c), sum = total(c)
   // one element, from its first moment to its last: [when, how it looks then, how it goes on from there]
   const track = (x, keys) => {
     const end = keys.at(-1)[0]
@@ -132,9 +151,22 @@ function palabas(el, { c, k, level, early, onOpen, onEnd }) {
     hide('lata-hiwa', B)
     track(p('lata-bunton'), [[B, { opacity: 0, transform: 'translateY(45%)' }], [B, { opacity: 1, transform: 'translateY(45%)' }, 'cubic-bezier(.2, .8, .4, 1)'], [B + 240, { opacity: 1, transform: 'translateY(-7%)' }, 'ease-in'], [B + 360, { opacity: 1, transform: 'none' }]])
     sound('lata', B - 200, .6); sound('lata', B - 90, .7)
+  } else if (kind === 'dates') {
+    // two snips: after the first the calendar swings by one corner, after the second it falls off the wall
+    const one = GAMIT + 650, two = one + 1150, turn = (d) => ({ transform: `rotate(${d}deg)` }), [ax, ay, bx, by] = [125, 12.5, 80, 17.6]
+    B = two + 60
+    hits.push([one, .3], [two, .4])
+    track(p('gamit'), [[GAMIT - 300, wrap(ax + away[0], ay + away[1]), 'cubic-bezier(.2, .8, .3, 1)'], [one - 300, wrap(ax, ay)], [one + 120, wrap(ax, ay), smooth], [two - 400, wrap(bx, by)], [two + 60, wrap(bx, by), 'ease-in'], [two + 600, wrap(bx + away[0], by + away[1])]])
+    track(p('palo'), [[one - 300, swing(3), 'ease-in-out'], [one - 90, swing(0)], [one + 120, swing(0)], [two - 400, swing(3), 'ease-in-out'], [two - 90, swing(0)]])
+    for (const [n, side] of [['talim-1', 1], ['talim-2', -1]]) track(p(n), [one, two].flatMap((t) => [[t - 420, turn(side * 3), 'ease-out'], [t - 200, turn(side * 15), 'ease-in'], [t, turn(0)], [t + 130, turn(0), 'ease-out']]).concat([[two + 300, turn(side * 5)]]))
+    const swingBy = (n, ds) => track(p(n), [[one, turn(0), 'ease-in-out'], ...[340, 620, 860, 1040].map((ms, i) => [one + ms, turn(ds[i]), 'ease-in-out']), ...(n === 'buo' ? [[B, turn(ds[3]), 'cubic-bezier(.5, 0, .9, .6)'], [B + 720, { transform: `translate(${u(-10)}, ${u(260)}) rotate(58deg)` }]] : [])])
+    swingBy('sabit', [-19, -9, -15, -13]); swingBy('buo', [31, 16, 25, 22]); swingBy('tali-2', [66, 40, 56, 51])
+    track(p('tali-1'), [[two, turn(0), 'ease-in-out'], [two + 260, turn(-52), 'ease-in-out'], [two + 460, turn(-28), 'ease-in-out'], [two + 640, turn(-38)]])
+    for (const x of all('lugar').filter((x) => p('buo').contains(x))) track(x, [[B, { opacity: 1 }], [B + 90, { opacity: 0 }]]) // from here on it flies
+    sound('magnet', one - 40, .7, 1.3); sound('papel', one + 200, .8); sound('papel', one + 560, .5); sound('magnet', two - 40, .7, 1.3)
   } else {
     // up, and down on it: [when it lands, where, how hard]
-    const G = GAMIT, blows = { growing: [[G + 500, 100, 46, 1], [G + 1250, 100, 50, 1]], board: [[G + 500, 152, 119, .8], [G + 1050, 152, 91, .9], [G + 1650, 152, 148, 1]], bill: [[G + 450, 124, 62, .4], [G + 720, 124, 62, .45], [G + 1650, 124, 64, 1.3]] }[kind]
+    const G = GAMIT, blows = { growing: [[G + 500, 100, 46, 1], [G + 1250, 100, 50, 1]], board: [[G + 500, 152, 119, .8], [G + 1050, 152, 91, .9], [G + 1650, 152, 148, 1]], bill: [[G + 450, 124, 62, .4], [G + 720, 124, 62, .45], [G + 1650, 124, 64, 1.3]], bottle: [[G + 500, 100, 68, .9], [G + 1250, 100, 71, 1.1]] }[kind]
     const move = [[G - 300, wrap(blows[0][1] + away[0], blows[0][2] + away[1]), 'cubic-bezier(.2, .8, .3, 1)'], [G + 150, wrap(blows[0][1], blows[0][2])]], arm = [[G + 150, swing(raise * blows[0][3]), 'ease-in-out']]
     blows.forEach(([t, x, y, hard], i) => {
       const next = blows[i + 1]
@@ -160,7 +192,15 @@ function palabas(el, { c, k, level, early, onOpen, onEnd }) {
         sound('kahon', t, 1.1); if (i < 2) sound('kahon', t + 520, .5)
       })
     }
-    if (paper) {
+    if (kind === 'bottle') {
+      const slit = (n) => ({ clipPath: `inset(0 ${n}% 0 ${n}%)` }), off = 'cubic-bezier(.5, 0, .9, .5)'
+      track(p('bote-hiwa'), [[hits[0][0], slit(50)], [hits[0][0] + 90, slit(24)], [hits[1][0], slit(24)], [hits[1][0] + 60, slit(0)]])
+      hide('bote-hiwa', B)
+      track(p('bote-itaas'), [[B, { transform: 'none' }, 'cubic-bezier(.1, .7, .5, 1)'], [B + 380, { transform: `translate(${u(-34)}, ${u(-120)}) rotate(-130deg)` }, off], [B + 900, { transform: `translate(${u(-84)}, ${u(260)}) rotate(-330deg)` }]])
+      track(p('laman').firstChild, [[B, { clipPath: bote(0) }, 'ease-in'], [B + 220, { clipPath: bote(31) }]]) // what stood in the top spills over
+      sound('kahon', hits[0][0], 1.1); sound('barya', hits[0][0] + 40, .7); sound('kahon', hits[1][0], 1.2)
+    }
+    if (kind === 'bill') {
       show('baboy-lamat-1', hits[1][0]); show('baboy-lamat-2', hits[2][0])
       sound('baboy', hits[0][0], .8); sound('baboy', hits[1][0], .9); sound('oink', hits[1][0] + 180, .8)
       for (const n of ['baboy-likod2', 'baboy-harap']) show(n, B)
@@ -189,11 +229,11 @@ function palabas(el, { c, k, level, early, onOpen, onEnd }) {
   const [bx, by] = k.butas
   all('buhos').forEach((x, i) => { // these come to rest on the ground, the later ones on top
     if (kind === 'same' || paper) return
-    const s = spread(i, BUHOS), level2 = i > 14 ? 9 : 0, land = kind === 'board' ? 178 - bx + s * (level2 ? 14 : 26) : (s < 0 ? -1 : 1) * (kind === 'growing' ? 6 : 0) + s * (level2 ? 26 : 62), floor = 178 - level2 - by + (i % 3) * 2, vy = -60 - (i % 4) * 14
+    const s = spread(i, BUHOS), level2 = i > 14 ? 9 : 0, land = kind === 'board' ? 178 - bx + s * (level2 ? 14 : 26) : (s < 0 ? -1 : 1) * ({ growing: 6, bottle: 20 }[kind] ?? 0) + s * (level2 ? 26 : 62), floor = 178 - level2 - by + (i % 3) * 2, vy = -60 - (i % 4) * 14
     throwTo(x, land, vy, floor - vy, 520 + i * 26, .95, s * 300, true)
   })
-  sound(`${tela(kind)}-bukas`, B, 1.2); sound('saya', B + 120, 1); sound(paper ? 'papel' : 'barya-dami', B + 150); sound('barya-dami', B + 520, .8)
-  if (paper) sound('oink-3', B + 420, .8)
+  sound(bukasNg(kind), B, 1.2); sound('saya', B + 120, 1); sound(paper ? 'papel' : 'barya-dami', B + 150); sound('barya-dami', B + 520, .8)
+  if (kind === 'bill') sound('oink-3', B + 420, .8)
   at(B + 760, onOpen)
   track(el, [[0, { opacity: early ? 1 : 0 }], [220, { opacity: 1 }], [B + 760, { opacity: 1 }], [B + 1150, { opacity: 0 }]])
   at(B + 1140, onEnd)

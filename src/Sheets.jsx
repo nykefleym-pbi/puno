@@ -1,10 +1,10 @@
 import { Fragment, useRef, useState } from 'react'
-import { addMoney, amend, dueOf, endDate, filled, missed, moveDates, total } from './money.js'
+import { addMoney, amend, dueOf, endDate, missed, moveDates, nahulog, total } from './money.js'
 import { fullDay, month, now, peso, readAmount } from './format.js'
 import { ENTRY, HOME, HOW_OFTEN, LIPAT, LIST, MONEY, MOVE, PAANO, REMIND, SETUP } from './words.js'
 import { googleLink, icsFile, schedule } from './calendar.js'
 import { MAX, download } from './store.js'
-import { papel } from './art.js'
+import { mayPapel, papel } from './art.js'
 import { tunog } from './tunog.js'
 import { Button, Choice, Coins, Field, Icon, Sheet } from './ui.jsx'
 import { Amount, pagesOf } from './Home.jsx'
@@ -39,6 +39,30 @@ export function Money({ c, today, onChange, onClose }) {
         <Coins label={SETUP.quick} value={amount} onPick={(v) => pick(setText)(String(v))} options={[20, 50, 100, 500].map((v) => [v, peso(v)])} />
       </Field>
       {type === 'extra' && <Galing value={note} onPick={setNote} />}
+    </Sheet>
+  )
+}
+
+// For the bottle: how many of each coin goes in. A tap on a coin adds one, and many can be written at once.
+const COINS = [1, 5, 10, 20], MANY = 999
+export function Barya({ onDrop, onClose }) {
+  const [ilan, setIlan] = useState({})
+  const [error, setError] = useState(null)
+  const sum = COINS.reduce((a, v) => a + v * (ilan[v] ?? 0), 0)
+  const set = (v, n) => { setIlan({ ...ilan, [v]: Math.min(MANY, Math.max(0, n)) }); setError(null) }
+  return (
+    <Sheet title={MONEY.coins} done={sum ? HOME.drop(sum) : MONEY.drop} onDone={() => (sum ? onDrop(sum) : setError(MONEY.noCoins))} onClose={onClose}>
+      <p>{MONEY.coinsLine}</p>
+      <ul className="bilangan">
+        {COINS.map((v) => (
+          <li key={v}>
+            <button type="button" className={`coin-pick mukha-${COINS.indexOf(v) + 1}`} data-tunog="barya" aria-label={MONEY.coin(v)} onClick={() => set(v, (ilan[v] ?? 0) + 1)}><b>{peso(v)}</b></button>
+            <input type="text" inputMode="numeric" autoComplete="off" aria-label={MONEY.many(v)} placeholder="0" value={ilan[v] || ''} onChange={(e) => set(v, Number(e.target.value.replace(/\D/g, '')))} />
+            <Button look="quiet" className="ip-btn--icon" disabled={!ilan[v]} aria-label={MONEY.less(v)} onClick={() => set(v, ilan[v] - 1)}>−</Button>
+          </li>
+        ))}
+      </ul>
+      {error && <p className="mali" role="alert">{error}</p>}
     </Sheet>
   )
 }
@@ -100,7 +124,7 @@ export const Paano = ({ c, onClose }) => (
     <ul className="paano">
       {PAANO.steps(c, pagesOf(c).length > 1).map(([icon, title, text]) => <li key={title}><span className="tile"><Icon name={icon} /></span><span><b>{title}</b>{text}</span></li>)}
     </ul>
-    <p className="ip-note"><b>{HOME.count(filled(c).size, c.circles.length)}</b>, {c.kind === 'bill' ? HOME.each(c.amount) : c.kind === 'board' ? HOME.board : HOW_OFTEN[c.freq]}.</p>
+    <p className="ip-note"><b>{HOME.count(nahulog(c), c.circles.length)}</b>, {mayPapel(c) ? HOME.each(c.amount) : { board: HOME.board, bottle: HOME.bottle }[c.kind] ?? HOW_OFTEN[c.freq]}.</p>
   </Sheet>
 )
 
@@ -196,6 +220,7 @@ function Hila({ onLeft, onRight, children }) {
   )
 }
 
+const numero = (c, n) => (n && c.kind === 'dates' ? Number(dueOf(c, c.circles.find((x) => x.n === n)).slice(8)) : n) // what is written on its coin or bill
 export function Entries({ c, onPick, onDelete }) {
   const Row = onPick ? 'button' : 'div', Item = onPick ? Hila : 'li'
   if (!c.entries.length) return <p className="wala">{LIST.empty}</p>
@@ -206,7 +231,7 @@ export function Entries({ c, onPick, onDelete }) {
         {list.map((e) => (
           <Item key={e.id} {...(onPick && { onLeft: () => onPick(e.id), onRight: () => onDelete(e.id) })}>
             <Row className="row" type={onPick && 'button'} onClick={onPick && (() => onPick(e.id))}>
-              <span className={`barya ${e.type === 'out' ? 'barya--wala' : c.kind === 'bill' ? `barya--papel ${papel(c.amount)}` : ''}`} aria-hidden="true">{e.n ?? e.was ?? (e.type === 'out' ? '−' : '+')}</span>
+              <span className={`barya ${e.type === 'out' ? 'barya--wala' : mayPapel(c) ? `barya--papel ${papel(c.amount)}` : ''}`} aria-hidden="true">{numero(c, e.n ?? e.was) ?? (e.type === 'out' ? '−' : '+')}</span>
               <span><b>{ENTRY.title(c, e)}</b><small>{ENTRY.when(e)}</small></span>
               <span className={`tala ${e.type === 'out' ? 'tala--out' : ''}`}>{e.type === 'out' ? '−' : '+'}{peso(e.amount)}</span>
             </Row>

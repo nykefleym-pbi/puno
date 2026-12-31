@@ -12,6 +12,8 @@
 .kulay--growing { --body: #2d7327; --lit: #64a031; --deep: #154f2c; }
 .kulay--board { --body: #0c6c6d; --lit: #2b938b; --deep: #063f4e; }
 .kulay--bill { --body: #c23f6b; --lit: #e06a94; --deep: #8f2350; }
+.kulay--dates { --body: #2b3a86; --lit: #4a5fb8; --deep: #17204f; }
+.kulay--bottle { --body: #1673b1; --lit: #4fb0e2; --deep: #0c4f86; }
 /* Five bills side by side in every picture of them: --ika is which one, --kulay its lightest colour, --sulat the colour that reads on it, --lilim its shade. */
 .papel--20 { --ika: 0%; --kulay: #ff8a4c; --sulat: #fff6e6; --lilim: #8a2606; }
 .papel--50 { --ika: 25%; --kulay: #f0524b; --sulat: #fff6e6; --lilim: #6d0810; }
@@ -93,6 +95,8 @@ small { font-size: .9375rem; }
 .alk--growing { --x: 67.2%; --y: 39%; --lap: 13.3%; }
 .alk--board { --x: 63.6%; --y: 37.3%; --lap: 9.7%; }
 .alk--bill { --x: 67.2%; --y: 36.4%; --lap: 7.2%; }
+.alk--dates { --x: 67.2%; --y: 37.3%; --lap: 7.4%; }
+.alk--bottle { --x: 67.2%; --y: 35.8%; --lap: 5.6%; }
 .alk__top { position: relative; z-index: 3; pointer-events: none; }
 .alk__top > img { width: 100%; }
 .alk__body { margin: calc(-1 * var(--lap)) 0 0 3.59%; padding-top: var(--lap); }
@@ -107,7 +111,7 @@ small { font-size: .9375rem; }
 .hawak--piso { left: 16.4%; top: 79.5%; width: 23.2%; height: 19.5%; background: url("pics/hawak-piso.webp") var(--balat, 0%) 0 / 400% 100%; }
 .alk--growing { --balat: 33.333%; }
 .alk--board { --balat: 66.667%; }
-.alk--bill { --balat: 100%; }
+.alk--bill, .alk--bottle { --balat: 100%; }
 .is-in { position: absolute; width: 16.7%; left: calc(var(--x) - 8.35%); bottom: calc(100% - var(--y) + 1.6%); transform: translateY(125%); }
 .multo { position: absolute; display: block; }
 .multo > :is(.numero, .maluwag) { position: absolute; inset: 0; width: 100%; height: 100%; }
@@ -186,6 +190,29 @@ small { font-size: .9375rem; }
 .numero--papel.is-done.mukha-2::before { background-position-y: 50%; }
 .numero--papel.is-done.mukha-3::before { background-image: url("pics/lilibuhin.webp"); background-position-y: 100%; }
 .numero--papel.is-done b { color: var(--sulat); text-shadow: none; }
+/* The calendar: a sheet of paper on the wall for every month, read from the top. A folded bill covers each date that is in. */
+.kalendaryo { --col: calc((var(--wide) * .964 - 46px) / 7); --ulo: 30px; min-height: calc(var(--rows) * var(--min, 40px) + var(--ulo) + 10px); max-height: calc(var(--rows) * var(--col) * .86 + var(--ulo) + 10px); }
+.buwanan { position: relative; display: flex; flex-direction: column; padding: 0 13px 10px; isolation: isolate; }
+.buwanan::before { content: ""; position: absolute; z-index: -1; inset: 0 13px; background: var(--krema); border-radius: 2px; box-shadow: 0 2px 0 #d9b98c, 0 5px 6px rgba(20, 4, 2, .3); }
+.buwanan > p { flex: none; height: var(--ulo); margin: 0 10px 4px; display: grid; grid-template-columns: repeat(7, 1fr); place-items: center; font: 700 1rem/1 var(--text); color: var(--body); border-bottom: 2px solid var(--body); }
+.buwanan > p > :first-child { color: #c93a24; }
+.buwanan .tumpok { flex: 1; min-height: 0; }
+.buwanan li::before { content: none !important; }
+.buwanan .numero, .buwanan i { font: 700 1.25rem/1 var(--text); color: var(--body); }
+.buwanan i { font-style: normal; opacity: .28; }
+.buwanan .linggo :is(.numero, i) { color: #c93a24; }
+.buwanan .is-today::before, .buwanan .numero:active::before { background: var(--body); }
+.buwanan :is(.is-today, .numero:active) b { color: var(--krema); }
+.buwanan .is-missed::before { background: none; border-color: var(--body); }
+.buwanan .numero.is-done::before { background-color: transparent; }
+.buwanan .is-done b { font-size: 1.0625rem; color: var(--sulat); }
+/* The bottle: a band of clear plastic, and the coins packed behind it. */
+.bote { --col: calc((var(--wide) * .964 - 44px) / 8); min-height: calc(var(--rows) * 34px + 16px); max-height: calc(var(--rows) * var(--col) * .84 + 16px); overflow: hidden; margin: 8px 13px; padding: 10px 0 6px; border-radius: 16px; background: linear-gradient(100deg, rgba(255, 255, 255, .26) 0 9%, rgba(255, 255, 255, .1) 9% 62%, rgba(6, 42, 78, .16) 62%), #a9d8ee; box-shadow: inset 0 0 0 3px var(--lit), inset 0 6px 8px rgba(12, 79, 134, .35); position: relative; }
+.bote::after { content: ""; position: absolute; z-index: 2; left: 16px; top: 16px; width: 7px; height: 38%; border-radius: 9px; background: rgba(255, 252, 244, .8); pointer-events: none; }
+.bote .tumpok li { translate: var(--lihis) 0; }
+.bote .tumpok li::before { content: none; }
+.bote .numero { height: auto; width: 100%; flex: none; cursor: default; }
+.bote .numero::before { rotate: var(--ikot); }
 .numero:focus-visible { z-index: 3; outline-offset: -2px; }
 /* The loose coins and bills under the numbers: a small heap on the bottom, each on the ones below it. */
 .bunton { flex: none; position: relative; isolation: isolate; aspect-ratio: 8 / var(--heap); margin: 2px 22px 8px; }
@@ -250,7 +277,7 @@ small { font-size: .9375rem; }
 /* she comes up behind the heap */
 .bukas-na .itaas { position: relative; min-height: calc(var(--wide) * .46); }
 .bukas-na .itaas h1 { max-width: 2.6em; }
-.kulay--same { --lubog: .18; } .kulay--growing { --lubog: .2; } .kulay--board { --lubog: .29; } .kulay--bill { --lubog: .25; } .konti { --lubog: .35; } /* how low the money starts, in screen widths */
+.kulay--same { --lubog: .18; } .kulay--growing { --lubog: .2; } .kulay--board { --lubog: .29; } .kulay--bill { --lubog: .25; } .kulay--dates { --lubog: .25; } .kulay--bottle { --lubog: .18; } .konti { --lubog: .35; } /* how low the money starts, in screen widths */
 .saya { position: absolute; z-index: -1; right: 0; bottom: calc(36px - var(--wide) * var(--lubog)); width: 62%; aspect-ratio: 648 / 514; animation: talon .5s ease-in-out 0s 12 alternate; }
 .saya img { position: absolute; inset: 0; width: 100%; height: 100%; }
 .saya img:nth-child(1) { transform-origin: 28.9% 76.6%; animation: kaway .34s ease-in-out 0s 18 alternate; }
@@ -286,6 +313,12 @@ small { font-size: .9375rem; }
 .lilipad.mukha-4 { background-image: url("pics/barya-4.webp"); }
 .lilipad--nakalagay { width: calc(var(--u) * 21); height: calc(var(--u) * 21); margin: calc(var(--u) * -10.5); }
 .lilipad.lilipad--papel { width: calc(var(--u) * 28); height: calc(var(--u) * 28); margin: calc(var(--u) * -14); background: url("pics/lilibuhin.webp") var(--ika) 0 / 500% 300%; }
+.lilipad--nakalagay.lilipad--papel { width: calc(var(--u) * 20); height: calc(var(--u) * 20); margin: calc(var(--u) * -10); }
+.lilipad--papel.mukha-2 { background-position-y: 50%; }
+.lilipad--papel.mukha-3 { background-position-y: 100%; }
+.sabit { position: absolute; inset: 0; } /* the calendar on its nail, and under that by its corner */
+.piyesa[data-p=tali-1] { transform-origin: calc(var(--u) * 52.24) calc(var(--u) * 1.24); }
+.piyesa[data-p=tali-2] { transform-origin: calc(var(--u) * 1.76) calc(var(--u) * 1.24); }
 .kislap { width: 170%; height: calc(var(--u) * 340); margin: calc(var(--u) * -170) -85%; background: radial-gradient(closest-side, #fff8dc, rgba(255, 216, 72, .8) 34%, rgba(255, 194, 28, 0)); }
 .bukasan__sabi { position: absolute; z-index: 2; inset: calc(6dvh + env(safe-area-inset-top)) 20px auto; text-align: center; text-wrap: balance; font: 400 1.75rem/1.1 var(--display); letter-spacing: -.02em; }
 .bukasan > .bukasan__sabi { opacity: 0; }
@@ -348,6 +381,9 @@ html:has(.simula) { background: #fef7f5; }
 .pila .alk--growing .hugis { padding-bottom: 21%; }
 .pila .alk--board { margin-top: -20.5%; } /* its lid is open at the back corners */
 .pila .alk--board .hugis { padding-bottom: 20.5%; text-wrap: wrap; } /* its two sentences take a line each */
+.pila .alk--dates { margin-top: -19%; } /* the pig in front of it has a chin, and the bottle a handle */
+.pila .alk--bottle { margin-top: -22%; }
+.pila .alk--dates .hugis { padding-bottom: 21%; }
 .pila .alk--bill { margin-top: -20%; } /* its back is round, so the box behind shows lower down */
 .pila li:last-child .hugis { padding-bottom: calc(40px + env(safe-area-inset-bottom)); }
 .pila b { display: block; font: 400 2.25rem/1.05 var(--display); letter-spacing: -.025em; margin-bottom: 3px; }
@@ -402,6 +438,16 @@ input[type=date], input[type=time] { appearance: none; -webkit-appearance: none;
 /* the chosen coin is the one that turns: twenty steps of a half turn, side by side */
 .coin-pick[aria-pressed=true] { background: url("pics/ikot.webp") 0 0 / 2000% 100%; }
 .coin-pick b { display: block; }
+/* counting the coins for the bottle */
+.bilangan { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.bilangan li { display: grid; grid-template-columns: 72px 1fr 52px; gap: 14px; align-items: center; }
+.bilangan input { width: 100%; min-width: 0; min-height: 58px; border: 0; padding: 0 16px; text-align: center; font: 400 1.875rem/1.2 var(--display); color: var(--ink); background: var(--krema); border-radius: var(--bilog); box-shadow: inset 0 0 0 1.5px var(--linya); outline: none; }
+.bilangan input:focus { box-shadow: inset 0 0 0 3px var(--ink); }
+.bilangan .ip-btn { font-size: 1.75rem; }
+.coin-pick.mukha-2 { background-image: url("pics/barya-2.webp"); }
+.coin-pick.mukha-3 { background-image: url("pics/barya-3.webp"); }
+.coin-pick.mukha-4 { background-image: url("pics/barya-4.webp"); }
+.mali { color: var(--pula); font-weight: 700; }
 /* the bills: three and two, wide enough to see them fold */
 .pera { display: grid; grid-template-columns: repeat(3, minmax(0, 112px)); gap: 12px 10px; padding-top: 10px; }
 .pera__isa { appearance: none; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; border: 0; padding: 0; cursor: pointer; position: relative; aspect-ratio: 112 / 70; background: none; perspective: 420px; filter: drop-shadow(1px 3px 1.5px rgba(70, 30, 10, .38)); font: 700 1.25rem/1 var(--text); color: var(--sulat); }
@@ -547,7 +593,7 @@ dialog::backdrop { background: rgba(29, 25, 27, .66); }
 }
 
 @media (max-height: 659px) { :root { --min: 38px; } }
-/* choosing: the four stand closer together, then under flatter lids, so a shorter phone shows them all */
+/* choosing: they stand closer together, then under flatter lids, so a shorter phone shows more of them */
 @media (max-height: 919px) {
   .pila .hugis { padding-top: calc(var(--lap) - 2.6%); }
   .pila b { font-size: 2.0625rem; margin-bottom: 1px; }

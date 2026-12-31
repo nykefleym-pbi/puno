@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
-import { amend, fill, filled, isFull, missed, peak, streak, toISO, total } from './money.js'
+import { addMoney, amend, endDate, fill, isFull, missed, nahulog, peak, streak, toISO, total } from './money.js'
 import { APP, BADGES, DONE, ENTRY, HOME, KINDS, LIPAT, LIST, MONEY, MOVE, REMIND, SETTINGS, TABS, TANSAN, TIPS, WARN, dropped, reached } from './words.js'
 import { brief, month, now, peso } from './format.js'
 import { schedule } from './calendar.js'
@@ -11,7 +11,7 @@ import { Alert, Button, Dialog, Icon, Lila, Note, Sheet } from './ui.jsx'
 import { Kard } from './Kard.jsx'
 import { Pick, Setup } from './Setup.jsx'
 import { Amount, Drop, Full, Home, Next, Pangalan } from './Home.jsx'
-import { Earlier, Entries, Entry, Lipat, Mga, Money, Move, Paano, Reminder, byMonth } from './Sheets.jsx'
+import { Barya, Earlier, Entries, Entry, Lipat, Mga, Money, Move, Paano, Reminder, byMonth } from './Sheets.jsx'
 
 const listen = (event, target = window) => (run) => { target.addEventListener(event, run); return () => target.removeEventListener(event, run) }
 const onHash = listen('hashchange')
@@ -67,6 +67,11 @@ export default function App() {
     if (next === c) return
     moveMoney(next, dropped(next.entries.at(-1).amount, next.entries.length, streak(next, today)))
     navigator.storage?.persist?.() // asks the browser not to clear the record when space runs low
+  })
+  const onBarya = (sum) => payag(() => { // coins for the bottle
+    const next = addMoney(c, 'extra', sum, today, '', now())
+    moveMoney(next, dropped(sum, next.entries.length, streak(next, today)))
+    navigator.storage?.persist?.()
   })
   const begin = (challenge) => { setState(start(state, challenge)); setToast(null); setAct(null); setSheet({ type: 'kard', c: challenge, start: true }); location.replace('#') }
   const go = (next, text) => { setAct(null); change(next, text); location.replace('#') } // to the alkansya
@@ -127,11 +132,12 @@ export default function App() {
 
       <div className="dock">
         {toast && <div className="ip-toast" role="status" key={toast}>{toast}</div>}
-        {tab === 'home' && !early && c && <Drop c={c} today={today} onFill={onFill} />}
+        {tab === 'home' && !early && c && <Drop c={c} today={today} onFill={onFill} onOpen={setSheet} />}
         {(c || past.length > 0) && <Tabs tab={tab} />}
       </div>
 
       {sheet?.type === 'money' && <Money c={c} today={today} onChange={moveMoney} onClose={close} />}
+      {sheet?.type === 'barya' && <Barya onDrop={onBarya} onClose={close} />}
       {sheet?.type === 'kard' && <Kard c={sheet.c} start={sheet.start} early={sheet.early} onClose={close} />}
       {sheet?.type === 'paano' && <Paano c={c} onClose={close} />}
       {sheet?.type === 'lipat' && <Lipat list={mine} now={c?.id} onPick={(id) => { setAct(null); change(resume(state, id)) }} onOld={stopped.length > 0 && (() => setSheet({ type: 'ituloy' }))} onClose={close} />}
@@ -249,7 +255,7 @@ function pitik(e, got) {
 
 function Caps({ c, today, caps }) {
   const next = c && nextTansan(caps)
-  const row = c && c.circles[0].slot !== null ? streak(c, today) : 0
+  const row = c && endDate(c) ? streak(c, today) : 0
   return (
     <main className="screen">
       <Lila name="sulok" />
@@ -348,7 +354,7 @@ function Settings({ c, today, settings, onOpen, onSet, onBackUp, onRestore }) {
       <Lila name="sulok" from={2} />
       <h1 className="ip-title" tabIndex={-1}>{SETTINGS.title}</h1>
       {c && <section>
-        <header className={`banda hugis kulay--${c.kind}`}><h2><Pangalan c={c} onOpen={onOpen} /></h2><p>{LIST.of(total(c), c.goal)}. {HOME.count(filled(c).size, c.circles.length)}.</p></header>
+        <header className={`banda hugis kulay--${c.kind}`}><h2><Pangalan c={c} onOpen={onOpen} /></h2><p>{LIST.of(total(c), c.goal)}. {HOME.count(nahulog(c), c.circles.length)}.</p></header>
         <ul className="grupo">
           <Row icon="bell" title={REMIND.title} sub={REMIND.row(c.paalala)} onClick={() => onOpen({ type: 'reminder' })} />
           {missed(c, today).length > 0 && <Row icon="usog" title={MOVE.title} sub={MOVE.row} onClick={() => onOpen({ type: 'move' })} />}

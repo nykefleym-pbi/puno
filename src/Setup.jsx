@@ -1,14 +1,14 @@
 import { useState } from 'react'
-import { dueOf, endDate, makeChallenge } from './money.js'
+import { dueOf, endDate, makeChallenge, mayPetsa } from './money.js'
 import { fullDay, peso, readAmount } from './format.js'
 import { HOW_OFTEN, KINDS, PICK, SETUP } from './words.js'
-import { BILLS, TOP } from './art.js'
+import { BILLS, TOP, mayPapel } from './art.js'
 import { Back, Bills, Button, Choice, Coins, Field, Lila } from './ui.jsx'
 import { Baboy } from './Baboy.jsx'
 import { OINK, tunog } from './tunog.js'
 import { Alkansya, Amount } from './Home.jsx'
 
-// The four alkansyas, one standing in front of the next.
+// The six alkansyas, one standing in front of the next.
 export const Pick = () => (
   <main className="pila">
     <Back />
@@ -24,28 +24,31 @@ export const Pick = () => (
 )
 
 const ALLOWED = { same: ['daily', 'weekly', 'biweekly', 'monthly'], growing: ['daily', 'weekly', 'biweekly', 'monthly'], board: ['daily', 'weekly'] }
-const QUICK = { same: [20, 50, 100, 500], growing: [10, 20, 50, 100] }
+const QUICK = { same: [20, 50, 100, 500], growing: [10, 20, 50, 100], bottle: [500, 1000, 2000, 5000] }
+const USUAL = { bill: '50', dates: '100', bottle: '1000' }
+const MONTHS = [1, 3, 6, 12]
 const QUICK_DAILY = [1, 2, 5, 10] // 365 steps add up fast: ₱1 already makes ₱66,795
 
 export function Setup({ kind, today, onStart }) {
   const [name, setName] = useState('')
   const [often, setOften] = useState(kind === 'same' ? 'daily' : 'weekly')
   const [payday, setPayday] = useState('semi')
+  const [months, setMonths] = useState(1)
   const [typed, setText] = useState(null)
   const [order, setOrder] = useState('small')
   const [luck] = useState(() => Array.from({ length: 365 }, Math.random)) // drawn once, so the plan holds still while they type
   const [start, setStart] = useState(today)
   const [taps, setTaps] = useState(0) // every tap on a bill brings the hand and the pig back, also on the same bill
 
-  const freq = often === 'biweekly' ? payday : often
+  const freq = kind === 'dates' ? 'daily' : often === 'biweekly' ? payday : often
   const daily365 = kind === 'growing' && often === 'daily'
-  const text = typed ?? (daily365 ? '1' : kind === 'bill' ? '50' : '20')
+  const text = typed ?? (daily365 ? '1' : USUAL[kind] ?? '20')
   const amount = readAmount(text)
-  const dated = kind === 'same' || kind === 'growing'
+  const dated = mayPetsa(kind), papelan = mayPapel({ kind }) // papelan: they pick one of the bills, and do not write an amount
   const amountError = kind === 'board' || amount ? null : SETUP.amountError
   const startError = start >= today ? null : SETUP.startError
   const ok = !amountError && !startError
-  const plan = ok && makeChallenge({ name: name.trim() || SETUP.noName, kind, freq, amount, order, luck, start })
+  const plan = ok && makeChallenge({ name: name.trim() || SETUP.noName, kind, freq, amount, order, luck, start, months, goal: amount })
   const quick = QUICK[kind] && <Coins label={SETUP.quick} value={amount} onPick={(v) => setText(String(v))} options={(daily365 ? QUICK_DAILY : QUICK[kind]).map((v) => [v, peso(v)])} />
 
   return (
@@ -63,9 +66,10 @@ export function Setup({ kind, today, onStart }) {
         <div className="form">
           {ALLOWED[kind] && <Choice label={SETUP.often} hint={daily365 ? SETUP.daily365 : SETUP[often][1]} value={often} onPick={setOften} options={ALLOWED[kind].map((v) => [v, SETUP[v][0]])} />}
           {often === 'biweekly' && <Choice label={SETUP.payday} value={payday} onPick={setPayday} options={[['semi', SETUP.semi], ['biweekly', SETUP.every2]]} />}
-          {dated && <Field peso label={kind === 'same' ? SETUP.amount : SETUP.least} hint={kind === 'growing' ? SETUP.leastHint : undefined} value={text} onChange={(e) => setText(e.target.value)} error={amountError}>{quick}</Field>}
+          {!papelan && kind !== 'board' && <Field peso label={{ same: SETUP.amount, growing: SETUP.least, bottle: SETUP.goal }[kind]} hint={{ growing: SETUP.leastHint, bottle: SETUP.goalHint }[kind]} value={text} onChange={(e) => setText(e.target.value)} error={amountError}>{quick}</Field>}
           {kind === 'growing' && <Choice label={SETUP.order} hint={plan && (order === 'mix' ? SETUP.mixed : SETUP.ends)(plan)} value={order} onPick={setOrder} options={['small', 'big', 'mix'].map((v) => [v, SETUP[v]])} />}
-          {kind === 'bill' && <div><p className="ip-label" aria-hidden="true">{SETUP.bill}</p><Bills label={SETUP.bill} options={BILLS} value={amount} onPick={(v) => { setText(String(v)); setTaps(taps + 1); tunog('papel'); tunog(OINK[v], 220) }} /></div>}
+          {papelan && <div><p className="ip-label" aria-hidden="true">{SETUP.bill}</p><Bills label={SETUP.bill} options={BILLS} value={amount} onPick={(v) => { setText(String(v)); setTaps(taps + 1); tunog('papel'); if (kind === 'bill') tunog(OINK[v], 220) }} /></div>}
+          {kind === 'dates' && <Choice label={SETUP.months} hint={plan && SETUP.monthsHint(plan.circles.length, amount)} value={months} onPick={setMonths} options={MONTHS.map((n) => [n, SETUP.monthsOf[n]])} />}
           {dated && <Field label={SETUP.start} type="date" min={today} value={start} onChange={(e) => setStart(e.target.value)} error={startError} />}
           {plan && <Plan c={plan} reason={name.trim()} />}
         </div>
@@ -88,7 +92,7 @@ function Plan({ c, reason }) {
         <dt>{SETUP.reason}</dt><dd>{reason || '…'}</dd>
         {end && <><dt>{SETUP.firstDrop}</dt><dd>{fullDay(dueOf(c, c.circles[0]))}</dd></>}
         {end && <><dt>{SETUP.lastDrop}</dt><dd>{fullDay(end)}</dd></>}
-        <dt>{SETUP.count}</dt><dd>{end ? SETUP.countOf(c.circles.length, HOW_OFTEN[c.freq]) : c.kind === 'board' ? SETUP.countBoard : SETUP.countBill(c.amount)}</dd>
+        <dt>{SETUP.count}</dt><dd>{end ? SETUP.countOf(c.circles.length, HOW_OFTEN[c.freq]) : { board: SETUP.countBoard, bottle: SETUP.countBottle }[c.kind] ?? SETUP.countBill(c.amount)}</dd>
       </dl>
     </section>
   )

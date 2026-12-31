@@ -3,10 +3,11 @@ import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import { Bukas } from './Bukas.jsx'
 import { Kard } from './Kard.jsx'
-import { fill, makeChallenge } from './money.js'
+import { addMoney, fill, makeChallenge } from './money.js'
 
 const make = (kind, n) => {
-  let c = makeChallenge({ name: 'Bagong phone', kind, freq: 'weekly', amount: 50, start: '2026-01-03' }, 1)
+  let c = makeChallenge({ name: 'Bagong phone', kind, freq: 'weekly', amount: 50, start: '2026-01-03', months: 1, goal: 1000 }, 1)
+  if (kind === 'bottle') return addMoney(c, 'extra', n, '2026-01-03')
   for (let i = 1; i <= n; i++) c = fill(c, i, '2026-01-03')
   return c
 }
@@ -30,7 +31,7 @@ afterEach(() => { cleanup(); vi.useRealTimers(); vi.unstubAllGlobals(); delete E
 
 test('every alkansya, full or nearly empty, is looked into and opened with its own tool, and then the page is told', async () => {
   vi.useFakeTimers()
-  for (const [kind, tool, all] of [['same', 'abrelata', 52], ['growing', 'itak', 52], ['board', 'martilyo', 100], ['bill', 'martilyo', 100]]) for (const n of [all, 1]) {
+  for (const [kind, tool, all] of [['same', 'abrelata', 52], ['growing', 'itak', 52], ['board', 'martilyo', 100], ['bill', 'martilyo', 100], ['dates', 'gunting', 31], ['bottle', 'itak', 1000]]) for (const n of [all, 1]) {
     const onOpen = vi.fn(), onEnd = vi.fn()
     moves = []
     const { container } = render(<Bukas c={make(kind, n)} onOpen={onOpen} onEnd={onEnd} />)

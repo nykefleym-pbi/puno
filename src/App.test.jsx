@@ -218,10 +218,44 @@ test('every challenge starts with the plan’s numbers', async () => {
   expect(button(/^Tago 1/)).toBeTruthy()
 })
 
-test('choosing an alkansya: all four are there, and a tap opens that one', async () => {
+test('choosing an alkansya: all six are there, and a tap opens that one', async () => {
   await go('pick')
-  const four = ['Lata', 'Kawayan', 'Kahon', 'Porselanang Baboy'].map((name) => screen.getByRole('link', { name: new RegExp(`^${name}`) }))
-  expect(four.map((a) => a.getAttribute('href'))).toEqual(['#same', '#growing', '#board', '#bill'])
+  const all = ['Lata', 'Kawayan', 'Kahon', 'Porselanang Baboy', 'Lumang Kalendaryo', 'Plastic na Bote'].map((name) => screen.getByRole('link', { name: new RegExp(`^${name}`) }))
+  expect(all.map((a) => a.getAttribute('href'))).toEqual(['#same', '#growing', '#board', '#bill', '#dates', '#bottle'])
+})
+
+test('the calendar: a bill on each date, today first, any date with a tap, and a page for every month', async () => {
+  await go('dates')
+  await user.click(screen.getByLabelText('3 buwan'))
+  await tap('₱50')
+  await begin()
+  expect(screen.getAllByRole('button', { name: /, hindi pa/ })).toHaveLength(30) // January from the 2nd on
+  await drop()
+  expect(jar().getByText('₱50')).toBeTruthy()
+  await tap(/Jan 10, ₱50, hindi pa/)
+  expect(jar().getByText('₱100')).toBeTruthy()
+  await open('2027-02-01')
+  expect(button(/Feb 1, ₱50, hindi pa/)).toBeTruthy()
+  await go('history')
+  expect(button(/Jan 10/)).toBeTruthy()
+})
+
+test('the bottle: coins are counted and dropped, it fills up to its target, and it is never late', async () => {
+  await go('bottle')
+  await user.clear(screen.getByLabelText('Ang target kong mapuno ay...'))
+  await user.type(screen.getByLabelText('Ang target kong mapuno ay...'), '100')
+  await begin()
+  const count = async (value, many) => { await tap(/^Maghulog ng barya/); const box = screen.getByLabelText(`Ilang ₱${value}?`); await user.clear(box); await user.type(box, String(many)) }
+  await count(5, 7)
+  await tap('Dagdagan ang ₱1')
+  await tap('Ihulog ang ₱36')
+  expect(jar().getByText('₱36')).toBeTruthy()
+  await open('2027-03-02')
+  expect(jar().getByText('₱36')).toBeTruthy()
+  expect(screen.queryByText(/ang naiwan/)).toBeNull()
+  await count(20, 4)
+  await tap('Ihulog ang ₱80')
+  expect(screen.queryByRole('button', { name: /^Maghulog ng barya/ })).toBeNull() // it is full
 })
 
 test('the number board: any number, never late', async () => {
@@ -531,6 +565,12 @@ test('a damaged backup is refused', () => {
   expect(bad((c) => { c.entries = [{ id: 1, type: 'drop', n: 500, amount: 50, date: '2027-01-02' }] })).toThrow()
   expect(bad((c) => { c.entries = [{ id: 1, type: 'out', n: null, amount: 50, date: '2027-01-02' }] })).toThrow()
   expect(() => parse('not json')).toThrow()
+  for (const kind of ['dates', 'bottle']) {
+    good.active = makeChallenge({ name: 'B', kind, freq: kind === 'dates' ? 'daily' : 'weekly', amount: 100, start: '2027-01-02', months: 1, goal: 1000 }, 1)
+    expect(parse(JSON.stringify(good)).active.kind).toBe(kind)
+    expect(bad((c) => { c.circles = kind === 'dates' ? [] : [{ n: 1, amount: 100, slot: 0 }] })).toThrow()
+    expect(bad((c) => { c.goal = 0 })).toThrow()
+  }
 })
 
 test('shaking the phone shakes the alkansya, and it says how full it is', async () => {
