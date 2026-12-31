@@ -7,7 +7,8 @@ import { MAX, download } from './store.js'
 import { mayPapel, papel } from './art.js'
 import { tunog } from './tunog.js'
 import { Button, Choice, Coins, Field, Icon, Sheet } from './ui.jsx'
-import { Amount, pagesOf } from './Home.jsx'
+import { Amount } from './Home.jsx'
+import { pagesOf } from './pahina.js'
 
 // What the extra money was meant for: a list, and its last line turns it into a field to write in.
 function Galing({ value, onPick }) {

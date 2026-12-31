@@ -70,10 +70,17 @@ export const HOME = {
   allIn: 'Kumpleto na ang hulog', allInLine: 'May nasungkit lang, kaya hindi pa punô. Dagdagan, o tapusin na rito.',
   pick: 'Pumili ng numero', pickLine: 'Ihulog ang ganoong piso, tapos i‑tap ito.', picked: (list) => `Naihulog ngayon: ${list}`, pickedLine: 'Puwede pang humirit ng isa.',
   missed: (n, a) => `${n} hulog ang naiwan: ${peso(a)}`, missedLine: 'Walang tubo. Ihulog kung kailan kaya.', dropOld: (c, x) => `Ihulog ang ${isa(c, x.n)}, ${peso(x.amount)}`,
-  drops: 'Mga hulog mo', count: (done, all) => (all ? `${done} sa ${all} hulog` : done ? `${done} hulog na` : 'Wala pang hulog'), each: (a) => `${peso(a)} bawat isa`, board: '₱1 hanggang ₱100', bottle: 'kahit anong barya, kahit kailan', araw: ['L', 'L', 'M', 'M', 'H', 'B', 'S'],
+  drops: 'Mga hulog mo', count: (done, all) => (all ? `${done} sa ${all} hulog` : done ? `${done} hulog na` : 'Wala pang hulog'), each: (a) => `${peso(a)} bawat isa`, board: '₱1 hanggang ₱100', bottle: 'kahit anong barya, kahit kailan',
   page: (unit, a, b, all) => `${unit} ${a} - ${b}${b - a + 1 < all ? ` of ${all}` : ''}`, loose: (a) => `Dagdag: ${peso(a)}`,
   cell: (what, done, due) => `${what}, ${done ? 'naihulog na' : `hindi pa${due ? `, ${day(due)}` : ''}`}`,
   more: 'Dagdag o sungkit', streak: (n) => `${n} sunod na!`, rest: (n, d) => `${n} sunod na! Kita‑kits ulit sa ${day(d)}.`,
+}
+// What is printed on the kalendaryo, in English as on the one on the wall.
+export const KALENDARYO = {
+  araw: ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'],
+  buwan: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'],
+  langit: ['NEW MOON', 'FIRST QUARTER', 'FULL MOON', 'LAST QUARTER'], pistaNg: 'LEGAL HOLIDAYS', tala: 'MEMORANDUM',
+  pista: { bago: ['New Year’s', 'Day'], huwebes: ['Maundy', 'Thursday'], biyernes: ['Good', 'Friday'], kagitingan: ['Araw ng', 'Kagitingan'], manggagawa: ['Labor', 'Day'], kalayaan: ['Independence', 'Day'], bayani: ['National', 'Heroes Day'], bonifacio: ['Bonifacio', 'Day'], pasko: ['Christmas', 'Day'], rizal: ['Rizal', 'Day'] },
 }
 // Behind the i: how the page works, so the alkansya itself stays clean.
 export const PAANO = {

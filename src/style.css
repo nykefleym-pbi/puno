@@ -12,8 +12,8 @@
 .kulay--growing { --body: #2d7327; --lit: #64a031; --deep: #154f2c; }
 .kulay--board { --body: #0c6c6d; --lit: #2b938b; --deep: #063f4e; }
 .kulay--bill { --body: #c23f6b; --lit: #e06a94; --deep: #8f2350; }
-.kulay--dates { --body: #2b3a86; --lit: #4a5fb8; --deep: #17204f; }
-.kulay--bottle { --body: #1673b1; --lit: #4fb0e2; --deep: #0c4f86; }
+.kulay--dates { --body: #1f2c6d; --lit: #3a4a9c; --deep: #131b48; }
+.kulay--bottle { --body: #1868bd; --lit: #3b8bdc; --deep: #0f3f86; }
 /* Five bills side by side in every picture of them: --ika is which one, --kulay its lightest colour, --sulat the colour that reads on it, --lilim its shade. */
 .papel--20 { --ika: 0%; --kulay: #ff8a4c; --sulat: #fff6e6; --lilim: #8a2606; }
 .papel--50 { --ika: 25%; --kulay: #f0524b; --sulat: #fff6e6; --lilim: #6d0810; }
@@ -23,6 +23,7 @@
 @font-face { font-family: "Bitter"; font-display: swap; src: url("fonts/Bitter.woff2") format("woff2"); }
 @font-face { font-family: "Alegreya Sans"; font-weight: 400 500; font-display: swap; src: url("fonts/AlegreyaSans.woff2") format("woff2"); }
 @font-face { font-family: "Alegreya Sans"; font-weight: 700; font-display: swap; src: url("fonts/AlegreyaSans-Bold.woff2") format("woff2"); }
+@font-face { font-family: "Anton"; font-display: swap; src: url("fonts/Anton.woff2") format("woff2"); } /* only the letters and numbers of the calendar */
 
 /* ---------- page ---------- */
 *, *::before, *::after { box-sizing: border-box; }
@@ -190,29 +191,60 @@ small { font-size: .9375rem; }
 .numero--papel.is-done.mukha-2::before { background-position-y: 50%; }
 .numero--papel.is-done.mukha-3::before { background-image: url("pics/lilibuhin.webp"); background-position-y: 100%; }
 .numero--papel.is-done b { color: var(--sulat); text-shadow: none; }
-/* The calendar: a sheet of paper on the wall for every month, read from the top. A folded bill covers each date that is in. */
-.kalendaryo { --col: calc((var(--wide) * .964 - 46px) / 7); --ulo: 30px; min-height: calc(var(--rows) * var(--min, 40px) + var(--ulo) + 10px); max-height: calc(var(--rows) * var(--col) * .86 + var(--ulo) + 10px); }
-.buwanan { position: relative; display: flex; flex-direction: column; padding: 0 13px 10px; isolation: isolate; }
-.buwanan::before { content: ""; position: absolute; z-index: -1; inset: 0 13px; background: var(--krema); border-radius: 2px; box-shadow: 0 2px 0 #d9b98c, 0 5px 6px rgba(20, 4, 2, .3); }
-.buwanan > p { flex: none; height: var(--ulo); margin: 0 10px 4px; display: grid; grid-template-columns: repeat(7, 1fr); place-items: center; font: 700 1rem/1 var(--text); color: var(--body); border-bottom: 2px solid var(--body); }
-.buwanan > p > :first-child { color: #c93a24; }
-.buwanan .tumpok { flex: 1; min-height: 0; }
-.buwanan li::before { content: none !important; }
-.buwanan .numero, .buwanan i { font: 700 1.25rem/1 var(--text); color: var(--body); }
-.buwanan i { font-style: normal; opacity: .28; }
-.buwanan .linggo :is(.numero, i) { color: #c93a24; }
-.buwanan .is-today::before, .buwanan .numero:active::before { background: var(--body); }
-.buwanan :is(.is-today, .numero:active) b { color: var(--krema); }
-.buwanan .is-missed::before { background: none; border-color: var(--body); }
-.buwanan .numero.is-done::before { background-color: transparent; }
-.buwanan .is-done b { font-size: 1.0625rem; color: var(--sulat); }
-/* The bottle: a band of clear plastic, and the coins packed behind it. */
-.bote { --col: calc((var(--wide) * .964 - 44px) / 8); min-height: calc(var(--rows) * 34px + 16px); max-height: calc(var(--rows) * var(--col) * .84 + 16px); overflow: hidden; margin: auto 13px; padding: 10px 0 6px; border-radius: 16px; background: linear-gradient(100deg, rgba(255, 255, 255, .26) 0 9%, rgba(255, 255, 255, .1) 9% 62%, rgba(6, 42, 78, .16) 62%), #a9d8ee; box-shadow: inset 0 0 0 3px var(--lit), inset 0 6px 8px rgba(12, 79, 134, .35); position: relative; }
-.bote::after { content: ""; position: absolute; z-index: 2; left: 16px; top: 16px; width: 7px; height: 38%; border-radius: 9px; background: rgba(255, 252, 244, .8); pointer-events: none; }
-.bote .tumpok li { translate: var(--lihis) 0; }
-.bote .tumpok li::before { content: none; }
-.bote .numero { height: auto; width: 100%; flex: none; cursor: default; }
-.bote .numero::before { rotate: var(--ikot); }
+/* The calendar: white paper in a frame of navy links, hung by its tin strip. Its page is drawn in Kalendaryo.jsx; a folded bill covers each date that is in. */
+.pader { --lap: 16.4%; --y: 37.7%; --lit: #1f2c6d; }
+.bahay .pader .alk__body { flex: none; margin-inline: 2.05%; padding: calc(var(--wide) * .034) calc(var(--wide) * .0218) calc(var(--wide) * .0218); background: #fffdf6; color: var(--body); box-shadow: 0 2px 0 #d9b98c, 0 6px 8px rgba(60, 20, 10, .28); }
+.may-hulog .pader .alk__body { margin-bottom: calc(var(--button) + 10px); }
+.pader .alk__body::before, .pader .alk__body::after { --kawing: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 16'%3E%3Cpath fill='%231f2c6d' d='M0 0h18v16H0z'/%3E%3Cpath stroke='%23fffdf6' stroke-width='1.8' d='M3 0v16M15 0v16'/%3E%3Cpath stroke='%23fffdf6' stroke-width='4' stroke-linecap='round' d='M9 5v6'/%3E%3C/svg%3E"); background: var(--kawing) 0 0 / calc(var(--wide) * .0218) auto repeat-y, var(--kawing) 100% 0 / calc(var(--wide) * .0218) auto repeat-y; -webkit-mask: none; mask: none; }
+.pader .alk__body::after { inset: auto 0 0; height: calc(var(--wide) * .0218); background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 18'%3E%3Cpath fill='%231f2c6d' d='M0 0h16v18H0z'/%3E%3Cpath stroke='%23fffdf6' stroke-width='1.8' d='M0 3h16M0 15h16'/%3E%3Cpath stroke='%23fffdf6' stroke-width='4' stroke-linecap='round' d='M5 9h6'/%3E%3C/svg%3E") 0 0 / auto 100%; }
+.pader .ip-btn--pill { box-shadow: inset 0 0 0 2px rgba(31, 44, 109, .45); }
+.pader .ip-btn--pill:active { background: rgba(31, 44, 109, .12); }
+.pader .tuldok button::before { background: var(--body); }
+.pader .laman { column-gap: 6px; padding: 0 4px 8px 5px; }
+.pader .note { background: #f7ead2; margin-inline: 8px; }
+.kalendaryo { flex: none; min-height: 0; max-height: none; margin: 0; padding: 0; }
+.bukas .kalendaryo { margin: 0 13px 13px; }
+.buwanan { position: relative; }
+.buwanan svg { display: block; width: 100%; }
+.buwanan ul { position: absolute; inset: 0; }
+.buwanan li { position: absolute; }
+.buwanan .numero { width: 100%; height: 100%; aspect-ratio: auto; font-size: 1.0625rem; }
+.buwanan .numero::after { content: none; }
+.buwanan .numero:not(.is-done)::before { inset: 1px; border: 0; background: none; }
+.buwanan .numero:not(.is-done):active::before { background: rgba(255, 194, 28, .5); }
+.buwanan .numero:not(.is-done) b { opacity: 0; } /* the page has it already */
+.buwanan .numero.is-done, .alk__loob .petsa { place-content: center; }
+.petsa.is-done::before, .petsa.is-done:is(.mukha-1, .mukha-2, .mukha-3, .mukha-4)::before { inset: auto; left: 50%; top: 50%; width: 118%; aspect-ratio: 1; translate: -50% -50%; }
+.pader .saan p { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } /* the page says its month itself */
+.hati .petsa.is-done::before { width: 76%; }
+.hati--1 .petsa.is-done { left: -14%; } .hati--2 .petsa.is-done { left: 14%; }
+.hati .petsa b { font-size: .875rem; }
+.pader .bunton { margin-top: 10px; }
+/* The bottle, whole and clear: the far wall, the coins, the near wall with its label and the light on it. --b is how wide its picture is; on a short screen it is smaller, so all of it shows. */
+.bote { --b: max(270px, min(var(--wide) * .9, (100svh - var(--tabs) - var(--button) - 108px) * .6964)); --x: 50%; --y: 35.6%; }
+.bahay .bote { flex: none; display: block; width: var(--b); margin: auto calc(var(--b) * -.068) 0 auto; }
+.bote__likod, .mga-barya { position: absolute; left: 0; top: 0; width: 100%; aspect-ratio: 780 / 1120; }
+.mga-barya > div { position: absolute; inset: 0; }
+.mga-barya > :first-child { filter: brightness(.6) saturate(.9); }
+.bote .alk__top { position: absolute; inset: 0 0 auto; aspect-ratio: 780 / 236; }
+.bahay .bote .alk__body { position: relative; z-index: 4; display: block; margin: 0; padding: calc(var(--b) * 1.436) 0 0; background: none; box-shadow: none; }
+.may-hulog .bote .alk__body { padding-bottom: calc(var(--button) + 4px); }
+.bote .alk__body::before, .bote .alk__body::after { content: none; }
+.numero--bote { position: absolute; width: 13.333%; height: auto; aspect-ratio: 1; cursor: default; visibility: hidden; }
+.numero--bote.is-done { visibility: visible; }
+.numero--bote.is-done::before { inset: -30%; background: url("pics/barya-bote.webp") var(--larawan) / 800% auto; }
+.numero--bote::after { content: none; }
+.bote .laman { position: absolute; left: 13%; right: 12.4%; top: calc(var(--b) * .538); height: calc(var(--b) * .368); padding: 0; grid-template: auto auto auto / max-content 1fr; white-space: nowrap; align-content: center; column-gap: 8px; }
+.bahay .bote .laman .halaga { grid-area: 1 / 1 / 2 / 3; margin: 0 0 5px; text-align: center; font-size: min(3.5rem, calc(var(--b) * .155), calc(var(--b) * .74 / var(--n))); }
+.bote .laman .target { grid-area: 2 / 1; justify-self: start; margin: 0; }
+.bote .laman .ip-btn { grid-area: 2 / 2 / 4 / 3; align-self: center; justify-self: end; min-height: 40px; padding: 5px 12px; font-size: 1rem; line-height: 1.1; white-space: normal; }
+.bote .saan { grid-area: 3 / 1; margin: 2px 0 0; padding: 0; }
+.kulay--bottle .itaas > :is(p, .pangalan) { max-width: calc(var(--wide) * .44); }
+.puno.kulay--bottle .itaas > p { max-width: 14rem; }
+.puno .bote { --b: min(var(--wide) * .86, max(270px, (100svh - var(--tabs) - 300px) * .6964)); margin-inline: auto; }
+.puno .bote .hugis > .ip-btn { margin-top: 14px; }
+.puno .bote .paa { text-align: center; }
+.puno .bote .ip-btn--pill { box-shadow: inset 0 0 0 2px rgba(29, 25, 27, .4); color: var(--ink); }
 .numero:focus-visible { z-index: 3; outline-offset: -2px; }
 /* The loose coins and bills under the numbers: a small heap on the bottom, each on the ones below it. */
 .bunton { flex: none; position: relative; isolation: isolate; aspect-ratio: 8 / var(--heap); margin: 2px 22px 8px; }
@@ -277,7 +309,7 @@ small { font-size: .9375rem; }
 /* she comes up behind the heap */
 .bukas-na .itaas { position: relative; min-height: calc(var(--wide) * .46); }
 .bukas-na .itaas h1 { max-width: 2.6em; }
-.kulay--same { --lubog: .18; } .kulay--growing { --lubog: .2; } .kulay--board { --lubog: .29; } .kulay--bill { --lubog: .25; } .kulay--dates { --lubog: .25; } .kulay--bottle { --lubog: .18; } .konti { --lubog: .35; } /* how low the money starts, in screen widths */
+.kulay--same { --lubog: .18; } .kulay--growing { --lubog: .2; } .kulay--board { --lubog: .29; } .kulay--bill { --lubog: .25; } .kulay--dates { --lubog: .26; } .kulay--bottle { --lubog: .18; } .konti { --lubog: .35; } /* how low the money starts, in screen widths */
 .saya { position: absolute; z-index: -1; right: 0; bottom: calc(36px - var(--wide) * var(--lubog)); width: 62%; aspect-ratio: 648 / 514; animation: talon .5s ease-in-out 0s 12 alternate; }
 .saya img { position: absolute; inset: 0; width: 100%; height: 100%; }
 .saya img:nth-child(1) { transform-origin: 28.9% 76.6%; animation: kaway .34s ease-in-out 0s 18 alternate; }
@@ -313,12 +345,15 @@ small { font-size: .9375rem; }
 .lilipad.mukha-4 { background-image: url("pics/barya-4.webp"); }
 .lilipad--nakalagay { width: calc(var(--u) * 21); height: calc(var(--u) * 21); margin: calc(var(--u) * -10.5); }
 .lilipad.lilipad--papel { width: calc(var(--u) * 28); height: calc(var(--u) * 28); margin: calc(var(--u) * -14); background: url("pics/lilibuhin.webp") var(--ika) 0 / 500% 300%; }
-.lilipad--nakalagay.lilipad--papel { width: calc(var(--u) * 20); height: calc(var(--u) * 20); margin: calc(var(--u) * -10); }
+.lilipad--nakalagay.lilipad--papel { width: calc(var(--u) * 19); height: calc(var(--u) * 19); margin: calc(var(--u) * -9.5); }
 .lilipad--papel.mukha-2 { background-position-y: 50%; }
 .lilipad--papel.mukha-3 { background-position-y: 100%; }
 .sabit { position: absolute; inset: 0; } /* the calendar on its nail, and under that by its corner */
-.piyesa[data-p=tali-1] { transform-origin: calc(var(--u) * 52.24) calc(var(--u) * 1.24); }
-.piyesa[data-p=tali-2] { transform-origin: calc(var(--u) * 1.76) calc(var(--u) * 1.24); }
+.piyesa[data-p=tali-1] { transform-origin: calc(var(--u) * 50.25) calc(var(--u) * 1.75); }
+.piyesa[data-p=tali-2] { transform-origin: calc(var(--u) * 1.75) calc(var(--u) * 1.75); }
+.buong-kalendaryo { position: absolute; left: calc(var(--u) * 44); top: calc(var(--u) * 101); width: calc(var(--u) * 112); filter: drop-shadow(0 calc(var(--u) * 1) calc(var(--u) * 1) rgba(60, 20, 10, .35)); }
+.buong-kalendaryo svg { display: block; width: 100%; }
+.buong-bote { position: absolute; left: calc(var(--u) * 35.82); top: calc(var(--u) * 65.3); width: calc(var(--u) * 128.35); aspect-ratio: 780 / 1120; }
 .kislap { width: 170%; height: calc(var(--u) * 340); margin: calc(var(--u) * -170) -85%; background: radial-gradient(closest-side, #fff8dc, rgba(255, 216, 72, .8) 34%, rgba(255, 194, 28, 0)); }
 .bukasan__sabi { position: absolute; z-index: 2; inset: calc(6dvh + env(safe-area-inset-top)) 20px auto; text-align: center; text-wrap: balance; font: 400 1.75rem/1.1 var(--display); letter-spacing: -.02em; }
 .bukasan > .bukasan__sabi { opacity: 0; }
@@ -402,7 +437,7 @@ html:has(.simula) { background: #fef7f5; }
 .setup form { min-height: 100svh; display: flex; flex-direction: column; }
 .setup .itaas { min-height: 128px; padding-top: calc(12px + env(safe-area-inset-top)); }
 .setup .itaas h1 { max-width: 12rem; }
-.setup.kulay--bill .itaas h1 { font-size: 2rem; max-width: 14rem; }
+.setup:is(.kulay--bill, .kulay--dates) .itaas h1 { font-size: 2rem; max-width: 14rem; }
 .setup .alk__body { padding-bottom: 20px; }
 .setup .alk__body .ip-field { padding: 6px 16px 0 12px; }
 .alk__body .ip-field__box { min-height: 60px; border-radius: 0; background: none; box-shadow: none; border-bottom: 3px solid rgba(255, 246, 230, .7); padding: 0; }
@@ -610,7 +645,7 @@ dialog::backdrop { background: rgba(29, 25, 27, .66); }
 /* ---------- motion ---------- */
 @media (prefers-reduced-motion: no-preference) {
   .is-waiting { animation: balik .55s .15s backwards cubic-bezier(.2, .8, .3, 1); }
-  .siksik .alk__top > img { animation: siksik 1.8s infinite ease-in-out; transform-origin: 30% 90%; }
+  .siksik:not(.bote) .alk__top > img { animation: siksik 1.8s infinite ease-in-out; transform-origin: 30% 90%; }
   .sheet[open], .alert[open] { animation: angat .2s ease-out; }
   .ip-toast { animation: baba .22s ease-out backwards; }
   .itaas .bago { animation: litaw .35s .45s backwards; }

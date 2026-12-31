@@ -19,7 +19,7 @@ export function uga(alk, { kind, percent, coins, bills }) {
   navigator.vibrate?.(30)
   if (!alk.animate || still()) return
   alk.animate([[0, 0], [-7, -2.6], [7, 2.4], [-5, -1.7], [4, 1.1], [-2, -.5], [0, 0]].map(([x, turn]) => ({ translate: px(x, 0), rotate: `${turn}deg` })), { duration: 560, easing: 'ease-in-out' })
-  for (const [i, el] of alk.querySelectorAll('.numero.is-done, .bunton > li').entries()) {
+  for (const [i, el] of alk.querySelectorAll('.numero.is-done:not(.is-ilalim), .bunton > li').entries()) {
     const up = (6 + ((i * 7) % 5) * 2.5) * loud, side = (((i * 5) % 7) - 3) * loud
     el.animate([{ translate: px(0, 0), easing: 'ease-out' }, { translate: px(side, -up), easing: 'ease-in' }, { translate: px(0, 0), easing: 'ease-out' }, { translate: px(-side / 2, -up * .5), easing: 'ease-in' }, { translate: px(0, 0) }], { duration: 430, delay: (i % 4) * 35 })
   }
