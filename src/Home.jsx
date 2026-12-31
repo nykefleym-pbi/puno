@@ -237,7 +237,7 @@ const kind = (c) => (mayPapel(c) ? `numero--papel ${papel(c.amount)}` : '')
 const Sisidlan = ({ n, roll }) => (
   <div className="mga-hulog bote" ref={roll} aria-hidden="true" style={{ '--across': 8, '--rows': BOTE / 8 }}>
     <ul className="tumpok">
-      {Array.from({ length: BOTE }, (_, i) => <li key={i} style={{ ...place({ '--across': 8, '--rows': BOTE / 8 }, i), '--lihis': `${(i >> 3) % 2 ? 9 : -9}%`, '--ikot': `${((i * 47) % 70) - 35}deg` }}><span data-n={i + 1} className={`numero ${mukha(i + (i >> 3))} ${i < n ? 'is-done' : ''}`} /></li>)}
+      {Array.from({ length: BOTE }, (_, i) => <li key={i} style={{ ...place({ '--across': 8, '--rows': BOTE / 8 }, i), '--lihis': `${(i >> 3) % 2 ? 5 : -5}%`, '--ikot': `${((i * 47) % 70) - 35}deg` }}><span data-n={i + 1} className={`numero ${mukha(i + (i >> 3))} ${i < n ? 'is-done' : ''}`} /></li>)}
     </ul>
   </div>
 )
