@@ -1,7 +1,7 @@
 // Draws the card to share, on the phone itself. Nothing is sent or kept: it is gone when the sheet is closed.
 import { HAND, KARD_BUNTON, LILAC, LIWANAG, LOGO, SAYA, TOP, HAWAK, BILLS, barya, mayTatak, tulad } from './art.js'
 import { LILA } from './lila.js'
-import { KARD, SETUP, isUnnamed } from './wika.js'
+import { KARD, LANGUAGES, SETUP, isUnnamed, pakaliwa, wika } from './wika.js'
 
 export const LAPAD = 1080, TAAS = 1440
 const BABA = 1268 // where the strip with the logo begins
@@ -17,19 +17,32 @@ function kulayan(im, w, h, color, shade) {
   else { fill('multiply', color); fill('lighten', shade); x.globalCompositeOperation = 'destination-in'; x.drawImage(im, 0, 0, w, h) }
   return c
 }
+// The words of a language that has no spaces between them, each with the marks that belong to it.
+function salita(text, lang) {
+  if (!Intl.Segmenter) return [...text]
+  const out = []
+  let before = ''
+  for (const { segment: s, isWordLike } of new Intl.Segmenter(lang, { granularity: 'word' }).segment(text)) {
+    if (/^[「“(（]$/.test(s)) before += s
+    else if (isWordLike || !out.length || before) { out.push(before + s); before = '' }
+    else out[out.length - 1] += s
+  }
+  return out
+}
 function hati(x, text, wide) { // into lines that fit
-  const lines = ['']
-  for (const word of text.split(' ')) { const t = `${lines.at(-1)} ${word}`.trim(); if (lines.at(-1) && x.measureText(t).width > wide) lines.push(word); else lines[lines.length - 1] = t }
+  const { lang } = LANGUAGES[wika()], solid = /^(ja|zh|th)/.test(lang), lines = [''] // solid: written without spaces between the words
+  for (const word of solid ? salita(text, lang) : text.split(' ')) { const t = `${lines.at(-1)}${solid ? '' : ' '}${word}`.trimStart(); if (lines.at(-1) && x.measureText(t).width > wide) lines.push(word); else lines[lines.length - 1] = t }
   return lines
 }
 
 // c: the alkansya; start: it was just begun; early: opened before it was full; selfie: a picture, or none
 export async function pintahan(canvas, { c, start, early, selfie }) {
   const css = getComputedStyle(canvas), v = (n) => css.getPropertyValue(n).trim(), part = (n) => parseFloat(v(n)) / 100
+  const pamagat = (size) => `${v('--bigat')} ${size}px ${v('--display')}`, teksto = (weight, size) => `${weight} ${size}px ${v('--text')}`, malaki = v('--bigat') > 400
   const paper = c.kind === 'bill', bill = BILLS.indexOf(tulad(c.amount)), name = isUnnamed(c.name) ? SETUP.noName : c.name
   const need = [LOGO, LILAC, ...LIWANAG, ...(start ? [TOP[c.kind], HAND[c.kind], HAWAK[paper ? 1 : mayTatak() ? 0 : 2]] : [paper ? KARD_BUNTON.papel : KARD_BUNTON.barya, ...SAYA, ...[1, 2, 3, 4].map(barya)])]
   const [logo, lilac, lit, deep, ...own] = await Promise.all(need.map(kuha))
-  await Promise.all(['400 100px Bitter', '500 44px "Alegreya Sans"', '700 44px "Alegreya Sans"'].map((f) => document.fonts?.load(f)))
+  await Promise.all([pamagat(100), '500 44px "Alegreya Sans"', '700 44px "Alegreya Sans"'].map((f) => document.fonts?.load(f)))
   const x = canvas.getContext('2d'), W = LAPAD, H = TAAS
   x.fillStyle = v('--papel'); x.fillRect(0, 0, W, H)
 
@@ -55,6 +68,8 @@ export async function pintahan(canvas, { c, start, early, selfie }) {
     }
   }
 
+  // Arabic and Hebrew start from the right
+  const kanan = pakaliwa(), sulat = (dir = kanan ? 'rtl' : 'ltr') => { x.direction = dir; x.textAlign = kanan ? 'right' : 'left' }, gilid = (left) => (kanan ? W - left : left)
   let y // where the words begin
   if (start) {
     const [top, hand, held] = own, y0 = 596, th = (W * top.height) / top.width
@@ -66,9 +81,9 @@ export async function pintahan(canvas, { c, start, early, selfie }) {
     const [a, b, w, h] = paper ? [.174, .765, .21, .235] : [.164, .795, .232, .195]
     x.drawImage(held, i * fw, 0, fw, held.height, hx + a * hw, hy + b * hh, w * hw, h * hh)
     const [big1, small] = KARD.first(c)
-    x.fillStyle = v('--ink'); x.textAlign = 'left'
-    let size = 176; do x.font = `400 ${size -= 6}px Bitter`; while (x.measureText(big1).width > 500)
-    x.fillText(big1, 56, 330); x.font = '400 78px Bitter'; x.fillText(small, 60, 436)
+    x.fillStyle = v('--ink'); sulat()
+    let size = 176; do x.font = pamagat(size -= 6); while (x.measureText(big1).width > 500)
+    x.fillText(big1, kanan ? 556 : 56, 330); x.font = pamagat(78); x.fillText(small, kanan ? 552 : 60, 436)
     y = y0 + th + 92
   } else {
     const [heap, body, left, right, ...coins] = own
@@ -96,20 +111,21 @@ export async function pintahan(canvas, { c, start, early, selfie }) {
     }
   }
 
-  x.fillStyle = v('--krema'); x.textAlign = 'left'
+  x.fillStyle = v('--krema'); sulat()
   const title = start ? KARD.start : early ? KARD.early : KARD.full
-  let size = 104; do x.font = `400 ${size -= 4}px Bitter`; while (Math.max(...title.map((t) => x.measureText(t).width)) > W - 150)
-  for (const t of title) { x.fillText(t, 84, y); y += size * .98 }
-  x.font = '500 46px "Alegreya Sans"'; y -= size * .98 - 72
-  for (const t of hati(x, start ? KARD.startLine(name) : KARD.fullLine(name), W - 170).slice(0, 2)) { x.fillText(t, 86, y); y += 52 }
+  let size = malaki ? 92 : 104; const taas = malaki ? 1.2 : .98; do x.font = pamagat(size -= 4); while (Math.max(...title.map((t) => x.measureText(t).width)) > W - 150)
+  for (const t of title) { x.fillText(t, gilid(84), y); y += size * taas }
+  x.font = teksto(500, 46); y -= size * taas - 72
+  for (const t of hati(x, start ? KARD.startLine(name) : KARD.fullLine(name), W - 170).slice(0, 2)) { x.fillText(t, gilid(86), y); y += 52 }
 
   // where others can start too
   x.fillStyle = v('--papel'); x.fillRect(0, BABA, W, H - BABA)
   const lw = 268, lh = (lw * logo.height) / logo.width
-  x.drawImage(logo, 56, BABA + (H - BABA - lh) / 2, lw, lh)
-  x.fillStyle = v('--ink'); x.font = '500 40px "Alegreya Sans"'; x.fillText(KARD.invite, 372, BABA + 74)
-  size = 50; do x.font = `700 ${size -= 2}px "Alegreya Sans"`; while (x.measureText(KARD.url).width > W - 372 - 44)
-  x.fillText(KARD.url, 372, BABA + 126)
+  x.drawImage(logo, kanan ? W - 56 - lw : 56, BABA + (H - BABA - lh) / 2, lw, lh)
+  x.fillStyle = v('--ink'); size = 42; do x.font = teksto(500, size -= 2); while (x.measureText(KARD.invite).width > W - 372 - 44)
+  x.fillText(KARD.invite, gilid(372), BABA + 74); sulat('ltr')
+  size = 50; do x.font = teksto(700, size -= 2); while (x.measureText(KARD.url).width > W - 372 - 44)
+  x.fillText(KARD.url, gilid(372), BABA + 126)
 }
 
 export const larawan = (canvas) => new Promise((ok) => canvas.toBlob(ok, 'image/jpeg', .92))

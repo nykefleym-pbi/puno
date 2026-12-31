@@ -1,29 +1,30 @@
 // The loose money: what every dagdag looks like at the bottom of the alkansya, always worth exactly what is there.
 import { signed } from './money.js'
-import { peraOf } from './pera.js'
+import { PERA, peraOf } from './pera.js'
 
-// Coins up to ₱10, bills from ₱20, or from the smallest bill of another currency. Past ₱1,000 a bill stands for a bundle.
-const WORTH = [1e6, 5e5, 1e5, 5e4, 1e4, 5000, 1000, 500, 100, 50, 20, 10, 5, 1].map((v) => v * 100) // in centavos
-const up = (paper) => [...WORTH.filter((v) => v >= paper).reverse(), ...WORTH.filter((v) => v < paper && (v > 100 || paper < 2000))] // small ones become a bill if they can, or else a bigger coin
+// Coins up to ₱10, bills from ₱20, or from the smallest bill of another currency. Past the biggest one a bill stands for a bundle.
+const ALL = [1e9, 5e8, 1e8, 5e7, 1e7, 5e6, 1e6, 5e5, 1e5, 5e4, 2e4, 1e4, 5000, 1000, 500, 100, 50, 20, 10, 5, 1]
+const SIZES = new Map(Object.values(PERA).map((p) => [p, ALL.filter((v) => v <= p.most && v >= p.least && !p.none.includes(v) && (v !== 2e4 || p.step === 1000)).map((v) => v * 100)])) // in centavos
+const up = (WORTH, paper) => [...WORTH.filter((v) => v >= paper).reverse(), ...WORTH.filter((v) => v < paper && (v > 100 || paper < 2000))] // small ones become a bill if they can, or else a bigger coin
 export const BUNTON = 8 // how many lie side by side; with more than that, small ones are changed
 
 // The same id always breaks an amount the same way, so the heap looks the same every time the app opens.
 const luck = (seed) => () => { seed = (seed * 48271) % 2147483647; return seed / 2147483647 }
 
-const fewest = (left) => {
+const fewest = (WORTH, left) => {
   const out = []
   for (const v of WORTH) for (; left >= v; left -= v) out.push(v)
   return left ? [...out, left] : out
 }
-function handful(amount, id) {
+function handful(WORTH, amount, id) {
   const next = luck(id * 7919 + 17)
-  const money = fewest(amount)
+  const money = fewest(WORTH, amount)
   const want = 4 + Math.floor(next() * 4)
   for (let tries = 0; money.length < want && tries < 12; tries++) {
     const i = Math.floor(next() * money.length)
     const smaller = WORTH.find((v) => v < money[i])
     if (!smaller || money[i] / smaller > 5) continue
-    money.splice(i, 1, ...fewest(money[i] - smaller), smaller)
+    money.splice(i, 1, ...fewest(WORTH, money[i] - smaller), smaller)
   }
   return money.map((v) => [next(), v]).sort((a, b) => a[0] - b[0]).map(([, v]) => v)
 }
@@ -50,7 +51,7 @@ const take = (heap, owed) => {
 // Each piece: what it is worth, `at`, its place in the heap, and `from`, the small ones it was changed for.
 export function barya(c) {
   let heap = []
-  const sizes = up(peraOf(c).bills[0] * 100)
+  const worth = SIZES.get(peraOf(c)), sizes = up(worth, peraOf(c).paper * 100)
   for (const e of c.entries) {
     if (e.type === 'drop') continue
     let owed = -Math.round(signed(e) * 100), k = 0
@@ -61,7 +62,7 @@ export function barya(c) {
       heap = heap.filter((p) => !out.includes(p))
       for (const p of out) owed -= p.cents
     }
-    if (owed < 0) for (const v of e.type === 'out' ? fewest(-owed) : handful(-owed, e.id)) put(v, free())
+    if (owed < 0) for (const v of e.type === 'out' ? fewest(worth, -owed) : handful(worth, -owed, e.id)) put(v, free())
     while (heap.length > BUNTON) {
       const found = swap(heap, sizes)
       if (!found) break

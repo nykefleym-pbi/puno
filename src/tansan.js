@@ -17,7 +17,10 @@ export function tansan(state, today) {
   const drops = all.reduce((a, c) => a + everFilled(c).size, 0)
   const sums = new Map() // pesos and dollars do not add up, so each currency has its own
   for (const c of all) sums.set(peraOf(c), (sums.get(peraOf(c)) ?? 0) + peak(c))
-  const money = (need) => [Math.max(...sums.values()) >= need ? need : sums.get(peraOf(now)) ?? 0, need]
+  const money = (n) => { // a thousand pesos, and as much more in money with bigger numbers
+    const need = n * peraOf(now).step
+    return [[...sums].some(([p, sum]) => sum >= n * p.step) ? need : sums.get(peraOf(now)) ?? 0, need]
+  }
   const skipped = all.flatMap((c) => c.entries).filter((e) => e.note).length
   const best = Math.max(0, ...all.map(longest))
   const row = (need) => [best >= need ? need : now ? streak(now, today) : 0, need]

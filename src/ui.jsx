@@ -2,7 +2,7 @@ import { useEffect, useId, useRef } from 'react'
 import PATHS from './icons.js'
 import { LILA } from './lila.js'
 import { LILAC, papel } from './art.js'
-import { money, onCoin, peso } from './format.js'
+import { money, onBill, onCoin, peso } from './format.js'
 import { COMMON } from './wika.js'
 
 export function Icon({ name }) {
@@ -25,14 +25,16 @@ export function Field({ label, hint, error, peso: amount, options, end, children
   const id = useId()
   const note = error || hint
   const Box = options ? 'select' : 'input'
+  const sign = <span className="ip-peso" aria-hidden="true">{money().sign}</span>
   return (
     <div className={['ip-field', amount && 'ip-field--amount', error && 'is-error'].filter(Boolean).join(' ')}>
       <label className="ip-label" htmlFor={id}>{label}</label>
       <div className="ip-field__box">
-        {amount && <span className="ip-peso" aria-hidden="true">{money().sign}</span>}
+        {amount && !money().after && sign}
         <Box id={id} autoComplete="off" inputMode={amount ? 'decimal' : undefined} aria-invalid={!!error} aria-describedby={note ? id + 'n' : undefined} {...input}>
           {options?.map((o) => { const [v, text = v] = [o].flat(); return <option key={v} value={v}>{text}</option> })}
         </Box>
+        {amount && money().after && sign}
         {options && <Icon name="next" />}
         {end}
       </div>
@@ -73,8 +75,8 @@ export const Bills = ({ label, options, value, onPick }) => (
   <div className="pera" role="group" aria-label={label}>
     {options.map((v) => (
       <button key={v} type="button" className={`pera__isa ${papel(v)}`} data-tunog="" aria-label={peso(v)} aria-pressed={v === value} onClick={() => onPick(v)}>
-        <span className="kalahati"><b>{peso(v)}</b></span>
-        <span className="tiklop"><span className="kalahati"><b>{peso(v)}</b></span><span className="kalahati likod"><b>{peso(v)}</b></span></span>
+        <span className="kalahati"><b>{onBill(v)}</b></span>
+        <span className="tiklop"><span className="kalahati"><b>{onBill(v)}</b></span><span className="kalahati likod"><b>{onBill(v)}</b></span></span>
       </button>
     ))}
   </div>

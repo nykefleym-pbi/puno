@@ -14,7 +14,7 @@ export const LOGO = pic('logo'), SIMULA = pic('simula'), DALIRI = pic('daliri'),
 // They are named after the peso bills, and the bills of another currency take the same places, from the smallest up.
 export const BILLS = [20, 50, 100, 500, 1000]
 export const tulad = (amount) => BILLS[Math.max(0, money().bills.findLastIndex((v) => v <= amount))] // the peso bill in the same place
-export const isPaper = (amount) => amount >= money().bills[0]
+export const isPaper = (amount) => amount >= money().paper
 export const papel = (amount) => `papel--${tulad(amount)}`
 // early: opened with less than half in it, so the money lies low
 export const openPic = (c, early) => (c.kind === 'bill' ? pic(`bill-${early ? 'konti' : 'open'}-${tulad(c.amount)}`) : early ? KONTI[c.kind] : OPEN[c.kind])

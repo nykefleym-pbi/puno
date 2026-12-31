@@ -1,7 +1,7 @@
 // Every caption in the app in English. words.js has the same ones in Tagalog, with what each group is for.
 // It keeps the teasing voice, and the words that make Punô what it is: ipon (savings), alkansya (coin bank), tansan (bottle cap).
-import { MOST, clock, day, fullDay, money, peso } from './format.js'
-import { droppedOf, reachedOf, shakeOf } from './sabi.js'
+import { clock, day, fullDay, money, peso } from './format.js'
+import { droppedOf, ilan, isaOf, laki, reachedOf, shakeOf } from './sabi.js'
 
 const s = (n, one, many = `${one}s`) => `${n} ${n === 1 ? one : many}`
 
@@ -28,7 +28,7 @@ export const PICK = 'Pick an alkansya'
 export const KINDS = {
   same: { title: 'Tin can', what: 'The same amount, every single time.', open: 'Open the can!' },
   growing: { title: 'Bamboo', what: 'Bigger and bigger, smaller and smaller, or all mixed\u00a0up.', open: 'Split the bamboo!' },
-  board: { title: 'Wooden box', get what() { return `Pick a number, and that is what you\u00a0drop. ${peso(1)}\u00a0to\u00a0${peso(100)}, no\u00a0repeats.` }, open: 'Open the box!' },
+  board: { title: 'Wooden box', get what() { return `Pick a number, and that is what you\u00a0drop. ${laki(1)}\u00a0to\u00a0${laki(100)}, no\u00a0repeats.` }, open: 'Open the box!' },
   bill: { title: 'Piggy bank', get what() { return this.whatOf(money().first.bill) }, whatOf: (a) => `Stash every ${peso(a)} bill that comes your way. The pig gets fat, you get rich.`, open: 'Smash the pig!' },
 }
 
@@ -39,9 +39,9 @@ export const SETUP = {
   daily365: 'The 365-day savings challenge.',
   payday: 'When is payday?', semi: '15th and last day', every2: 'Every 2 weeks',
   amount: 'Each time, I will drop...', least: 'The smallest amount I will drop is...', leastHint: 'Each drop also goes up by this much.',
-  quick: 'Quick picks', get amountError() { return `From ${peso(money().least)} to ${peso(MOST)} only.` },
+  quick: 'Quick picks', get amountError() { return `From ${peso(money().least)} to ${peso(money().most)} only.` },
   order: 'I want to start with the...', small: 'Smallest', big: 'Biggest', mix: 'Mixed up',
-  ends: (c) => [c.circles[0], c.circles.at(-1)].map((x) => `${unitOf(c)} ${x.n}: ${peso(x.amount)}.`).join(' '),
+  ends: (c) => [c.circles[0], c.circles.at(-1)].map((x) => `${isa(c, x.n)}: ${peso(x.amount)}.`).join(' '),
   mixed: (c) => `Like a lucky draw: ${peso(c.amount)} to ${peso(Math.max(...c.circles.map((x) => x.amount)))}, in no order at all.`,
   bill: 'Which bill will you stash?',
   start: 'I will start on...', startError: 'Pick a date from today on.',
@@ -50,9 +50,10 @@ export const SETUP = {
   countOf: (n, often) => `${n}, ${often}`, countBoard: '100 numbers, never late', countBill: (a) => `100 bills of ${peso(a)}`,
   go: 'Let’s start!', sum: 'is what I will save',
 }
-export const HOW_OFTEN = { daily: 'every day', weekly: 'every week', biweekly: 'every 2 weeks', semi: 'on the 15th and the last day', monthly: 'every month' }
+export const HOW_OFTEN = { daily: 'every day', weekly: 'every week', biweekly: 'every 2 weeks', semi: 'on the 15th and last day', monthly: 'every month' }
 const UNIT = { daily: 'Day', weekly: 'Week', biweekly: 'Payday', semi: 'Payday', monthly: 'Month' }
-export const unitOf = (c) => ({ board: 'Number', bill: 'Stash' }[c.kind] ?? UNIT[c.freq])
+const unitOf = (c) => ({ board: 'Number', bill: 'Stash' }[c.kind] ?? UNIT[c.freq])
+export const isa = isaOf((c, n) => `${unitOf(c)} ${n}`)
 
 export const HOME = {
   region: 'Your alkansya', goal: 'Target', meter: 'Saved so far',
@@ -61,9 +62,9 @@ export const HOME = {
   finishWith: (a) => `Finish with ${peso(a)}`,
   allIn: 'Every drop is in', allInLine: 'Some money was fished out, so it is not full yet. Add more, or finish it here.',
   pick: 'Pick a number', pickLine: 'Drop that amount, then tap it here.', picked: (list) => `Dropped today: ${list}`, pickedLine: 'Room for one more, if you like.',
-  missed: (n, a) => `${s(n, 'drop')} left behind: ${peso(a)}`, missedLine: 'No interest, no scolding. Drop it when you can.', dropOld: (c, x) => `Drop ${unitOf(c)} ${x.n}, ${peso(x.amount)}`,
-  drops: 'Your drops', count: (done, all) => `${done} of ${s(all, 'drop')}`, each: (a) => `${peso(a)} each`, get board() { return `${peso(1)} to ${peso(100)}` },
-  page: (unit, a, b, all) => `${unit} ${a} - ${b}${b - a + 1 < all ? ` of ${all}` : ''}`, loose: (a) => `Extra: ${peso(a)}`,
+  missed: (n, a) => `${s(n, 'drop')} left behind: ${peso(a)}`, missedLine: 'No interest, no scolding. Drop it when you can.', dropOld: (c, x) => `Drop ${isa(c, x.n)}, ${peso(x.amount)}`,
+  drops: 'Your drops', count: (done, all) => `${done} of ${s(all, 'drop')}`, each: (a) => `${peso(a)} each`, get board() { return `${laki(1)} to ${laki(100)}` },
+  page: (c, a, b, all) => `${unitOf(c)} ${a} - ${b}${all ? ` of ${all}` : ''}`, loose: (a) => `Extra: ${peso(a)}`,
   cell: (what, done, due) => `${what}, ${done ? 'dropped' : `not yet${due ? `, ${day(due)}` : ''}`}`,
   more: 'Add or fish out', streak: (n) => `${n} in a row!`, rest: (n, d) => `${n} in a row! See you on ${day(d)}.`,
 }
@@ -125,7 +126,7 @@ Your wallet says thank you!`.split('\n').map((x) => ` in! ${x}`)]
 export const dropped = droppedOf(PASOK, (row) => HOME.streak(row))
 
 export const reached = reachedOf(
-  [[100, 'Hey, that’s progress!'], [500, 'This is no joke anymore!'], [1000, 'First thousand unlocked!'], [2000, 'Look at it grow!'], [5000, 'Look at you go!'], [10000, 'Your future self is crying happy tears!']],
+  [[100, 'Hey, that’s progress!'], [500, 'This is no joke anymore!'], [1000, 'First thousand unlocked!', 'Another level unlocked!'], [2000, 'Look at it grow!'], [5000, 'Look at you go!'], [10000, 'Your future self is crying happy tears!']],
   [[25, 'Keep on fighting!'], [50, 'Halfway to your dreams!'], [75, 'Just a little more wiggle!'], [100, 'LEGENDARY SAVINGS ACHIEVED!']],
   (a, line) => `${a} already! ${line}`, (percent, line) => `${percent}% complete! ${line}`,
 )
@@ -142,11 +143,11 @@ export const BADGES = {
   tipid: { name: 'Spend dodger', how: '3 extras from money you didn’t spend', left: (n) => `${s(n, 'more extra', 'more extras')} from money you didn’t spend` },
   bawi: { name: 'Comeback', how: 'Dropped a missed one after all' },
   dosena: { name: 'One dozen', how: '12 drops without a skip', left: drops },
-  libo: { name: 'One thousand', get how() { return `Reached ${peso(1000)}` }, left },
+  libo: { get name() { return ilan(1000, 'One thousand') }, get how() { return `Reached ${laki(1000)}` }, left },
   sandaan: { name: 'One hundred', how: '100 drops, all in all', left: drops },
   kalahati: { name: 'Halfway', how: 'Got to half of a target', left },
   tibay: { name: 'Sealed', how: 'Got halfway with nothing fished out' },
-  sampu: { name: 'Ten thousand', get how() { return `Reached ${peso(10000)}` }, left },
+  sampu: { get name() { return ilan(10000, 'Ten thousand') }, get how() { return `Reached ${laki(10000)}` }, left },
   puno: { name: 'Full to the brim', how: 'Filled an alkansya', left },
   isapa: { name: 'One more', how: 'Dropped into a second alkansya' },
 }
@@ -172,7 +173,7 @@ export const KARD = {
   invite: 'Your turn! Start saving at', url: 'puno-iponchallenge.vercel.app', text: 'Your turn! Start saving with Punô: https://puno-iponchallenge.vercel.app', file: 'puno-ipon-challenge.jpg',
 }
 
-export const COMMON = { cancel: 'Cancel', close: 'Close', save: 'Save', back: 'Back' }
+export const COMMON = { cancel: 'Cancel', close: 'Close', save: 'Save', back: 'Back', dot: '.' }
 export const MONEY = {
   title: 'Add or fish out', what: 'What happened?', extra: 'Add extra', out: 'Fished some out', amount: 'How much?',
   extraHint: 'This is on top of your drops. It goes straight into the total.',
@@ -183,13 +184,13 @@ export const MONEY = {
   tooMuch: (a) => `There is only ${peso(a)} in the alkansya.`, extraDone: (a, note) => `${note ? `${note}: ${peso(a)}` : `${peso(a)} extra`}, in it goes!`, outDone: (a) => `${peso(a)} fished out. We keep on saving.`,
 }
 export const ENTRY = {
-  title: (c, e) => (e.n || e.was ? `${unitOf(c)} ${e.n ?? e.was}` : e.type === 'extra' ? e.note ?? 'Extra' : 'Fished out'), date: 'Which day?', time: 'What time?',
+  title: (c, e) => (e.n || e.was ? isa(c, e.n ?? e.was) : e.type === 'extra' ? e.note ?? 'Extra' : 'Fished out'), date: 'Which day?', time: 'What time?',
   when: (e) => `${day(e.date)}${e.time ? `, ${clock(e.time)}` : ''}`,
   dateError: 'Today or earlier only.', changed: 'Changed.', change: 'Change', delete: 'Delete', deleted: 'Deleted.',
 }
 export const MOVE = {
   title: 'Move the dates', act: 'Move', done: 'Moved. The line goes on.', row: 'For the drops left behind',
-  first: (c, x) => `${unitOf(c)} ${x.n}, ${peso(x.amount)}, moves to`, rest: 'The others follow, like a line at the train station.', last: 'The last drop will be on', goal: (a) => `The target stays the same: ${peso(a)}.`,
+  first: (c, x) => `${isa(c, x.n)}, ${peso(x.amount)}, moves to`, rest: 'The others follow, like a line at the train station.', last: 'The last drop will be on', goal: (a) => `The target stays the same: ${peso(a)}.`,
 }
 export const REMIND = {
   title: 'Reminder', row: (time) => (time ? `Set for ${clock(time)}` : 'None yet. Let’s set one.'), time: 'What time?',

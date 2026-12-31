@@ -1,7 +1,7 @@
-import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { amend, fill, filled, isFull, missed, peak, streak, toISO, total } from './money.js'
-import { APP, BADGES, DONE, ENTRY, HOME, KINDS, LIPAT, LIST, MONEY, MOVE, REMIND, SETTINGS, TABS, TANSAN, TIPS, WARN, WIKA, LANGUAGES, dropped, reached, setWika, wika } from './wika.js'
-import { brief, kay, month, nameOf, now, peso, setMoney } from './format.js'
+import { APP, BADGES, COMMON, DONE, ENTRY, HOME, KINDS, LIPAT, LIST, MONEY, MOVE, REMIND, SETTINGS, TABS, TANSAN, TIPS, WARN, WIKA, LANGUAGES, dropped, handa, kuwit, reached, setWika, wika } from './wika.js'
+import { brief, buwan, kay, nameOf, now, peso, setMoney } from './format.js'
 import { peraOf } from './pera.js'
 import { schedule } from './calendar.js'
 import { BRASO, DALIRI, LOGO, LOLA, SIMULA, TUBO, mayTatak, tansanPic } from './art.js'
@@ -37,6 +37,7 @@ export default function App() {
   const [early, setEarly] = useState(null) // one that was opened before it was full, while they look at what was in it
   const [kept, setKept] = useState(true)
   const [badFile, setBadFile] = useState(null)
+  const [, setHere] = useState(null) // the language that was fetched last, so the screen is drawn again in it
   const view = useHash()
   const today = useToday()
   const { active: c, past, settings } = state
@@ -101,7 +102,12 @@ export default function App() {
   setMoney(setup ? settings : (tab === 'home' && early) || c || settings)
   const page = setup ? view : tab !== 'home' ? tab : (early ?? c)?.kind
   useEffect(() => tahimik(!!settings.tahimik), [settings.tahimik])
-  useEffect(() => { document.documentElement.lang = LANGUAGES[wika()].lang; document.title = LANGUAGES[wika()].title }, [settings.wika])
+  useEffect(() => { // when it cannot be fetched, the words stay as they are, and the next time the app opens it tries again
+    let still = true
+    handa(settings.wika).then(() => still && setHere(settings.wika)).catch(() => {})
+    return () => { still = false }
+  }, [settings.wika])
+  useLayoutEffect(() => { const { lang, dir = 'ltr', title } = LANGUAGES[wika()]; Object.assign(document.documentElement, { lang, dir }); document.title = title }, [wika()])
   useEffect(() => { pahina(page); return tigil }, [view, page, c?.id])
   // What comes up by itself: the reminder, until this alkansya has one, and once, after the first drop has landed, the home screen.
   const quiet = tab === 'home' && !setup && !sheet && !early && c && !isFull(c)
@@ -229,7 +235,7 @@ function Tips({ onClose }) {
       <div className="ip-alert">
         <img className="icon" src="/icon-192.png" alt="" />
         <h2 className="pangalan">{TIPS.title}</h2>
-        <p>{TIPS.text}.</p>
+        <p>{TIPS.text}{COMMON.dot}</p>
         {add ? <Button wide onClick={async () => { await add(); onClose() }}>{TIPS.add}</Button> : <p className="ip-note">{/iPhone|iPad/.test(navigator.userAgent) ? TIPS.iphone : TIPS.android}</p>}
         <Button look="quiet" wide onClick={onClose}>{TIPS.later}</Button>
       </div>
@@ -253,6 +259,9 @@ function pitik(e, got) {
   else cap.animate({ rotate: ['0deg', '-9deg', '8deg', '-6deg', '3deg', '0deg'] }, 380)
 }
 
+// about how wide words are, in letter heights: a Chinese or Japanese letter is as wide as it is high
+const lapad = (text) => [...text].reduce((a, x) => a + (x > '\u2e80' ? 1.02 : .56), 0)
+
 function Caps({ c, today, caps }) {
   const next = c && nextTansan(caps)
   const row = c && c.circles[0].slot !== null ? streak(c, today) : 0
@@ -262,7 +271,7 @@ function Caps({ c, today, caps }) {
       <h1 className="ip-title" tabIndex={-1}>{TANSAN.title}</h1>
       <p>{TANSAN.line}</p>
       {(next || row > 1) && <section className={`banda hugis kulay--${c.kind}`}>
-        {row > 1 && <div><span className="halaga" style={{ '--n': 4.9 }}>{TANSAN.row(row)}</span><p>{TANSAN.rowLine}</p></div>}
+        {row > 1 && <div><span className="halaga salita" style={{ '--n': Math.max(4.9, lapad(TANSAN.row(row))) }}>{TANSAN.row(row)}</span><p>{TANSAN.rowLine}</p></div>}
         {next && <Next t={next} />}
       </section>}
       <section>
@@ -309,7 +318,7 @@ function Stacks({ c }) {
       {months.map(([key, sum]) => (
         <li key={key}>
           <span aria-hidden="true">{Array.from({ length: Math.max(1, Math.round((sum / most) * 8)) }, (_, i) => <i key={i} />)}</span>
-          <b>{brief(sum)}</b><small>{month(key).slice(0, 3)}</small>
+          <b>{brief(sum)}</b><small>{buwan(key)}</small>
         </li>
       ))}
     </ul>
@@ -354,7 +363,7 @@ function Settings({ c, today, settings, onOpen, onSet, onBackUp, onRestore }) {
       <Lila name="sulok" from={2} />
       <h1 className="ip-title" tabIndex={-1}>{SETTINGS.title}</h1>
       {c && <section>
-        <header className={`banda hugis kulay--${c.kind}`}><h2><Pangalan c={c} onOpen={onOpen} /></h2><p>{LIST.of(total(c), c.goal)}. {HOME.count(filled(c).size, c.circles.length)}.</p></header>
+        <header className={`banda hugis kulay--${c.kind}`}><h2><Pangalan c={c} onOpen={onOpen} /></h2><p>{LIST.of(total(c), c.goal)}{COMMON.dot} {HOME.count(filled(c).size, c.circles.length)}{COMMON.dot}</p></header>
         <ul className="grupo">
           <Row icon="bell" title={REMIND.title} sub={REMIND.row(c.paalala)} onClick={() => onOpen({ type: 'reminder' })} />
           {missed(c, today).length > 0 && <Row icon="usog" title={MOVE.title} sub={MOVE.row} onClick={() => onOpen({ type: 'move' })} />}
@@ -363,7 +372,7 @@ function Settings({ c, today, settings, onOpen, onSet, onBackUp, onRestore }) {
         </ul>
       </section>}
       <ul className="grupo">
-        <Row icon="wika" title={`${WIKA.title} / ${WIKA.both}`} sub={`${LANGUAGES[wika()].name}, ${nameOf(peraOf(settings).code)}`} onClick={() => onOpen({ type: 'wika' })} />
+        <Row icon="wika" title={`${WIKA.title} / ${WIKA.both}`} sub={`${LANGUAGES[wika()].name}${kuwit()}${nameOf(peraOf(settings).code)}`} onClick={() => onOpen({ type: 'wika' })} />
         <li>
           <button type="button" className="row" role="switch" aria-checked={!settings.tahimik} aria-label={SETTINGS.sound} data-tunog="" onClick={() => onSet({ tahimik: !settings.tahimik })}>
             <Tile icon="tunog" /><span><b>{SETTINGS.sound}</b><small>{settings.tahimik ? SETTINGS.soundOff : SETTINGS.soundOn}</small></span><i className="switch" />

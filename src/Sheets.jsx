@@ -1,8 +1,9 @@
 import { Fragment, useRef, useState } from 'react'
 import { addMoney, amend, dueOf, endDate, filled, missed, moveDates, total } from './money.js'
-import { fullDay, kay, money, month, nameOf, now, peso, readAmount } from './format.js'
-import { ENTRY, HOME, HOW_OFTEN, LANGUAGES, LIPAT, LIST, MONEY, MOVE, PAANO, REMIND, SETUP, WIKA, wika } from './wika.js'
-import { PERA, peraOf } from './pera.js'
+import { fullDay, ikli, kay, money, month, nameOf, now, peso, readAmount } from './format.js'
+import { COMMON, ENTRY, HOME, HOW_OFTEN, LANGUAGES, LIPAT, LIST, MONEY, MOVE, PAANO, REMIND, SETUP, WIKA, kuwit, wika } from './wika.js'
+import { PERA, numero, peraOf } from './pera.js'
+import { tapos } from './sabi.js'
 import { googleLink, icsFile, schedule } from './calendar.js'
 import { MAX, download } from './store.js'
 import { papel } from './art.js'
@@ -79,7 +80,7 @@ export const Mga = ({ list, now, onPick }) => (
     {list.map((c) => (
       <li key={c.id}>
         <button type="button" className={`banda hugis kulay--${c.kind}`} aria-current={c.id === now || undefined} onClick={() => onPick(c.id)}>
-          <b>{c.name}</b><small>{kay(c, () => LIST.of(total(c), c.goal))}{c.id === now ? `, ${LIPAT.now}` : c.status !== 'active' && `, ${LIST.status[c.status]}`}</small>
+          <b>{c.name}</b><small>{kay(c, () => LIST.of(total(c), c.goal))}{c.id === now ? kuwit() + LIPAT.now : c.status !== 'active' && kuwit() + LIST.status[c.status]}</small>
         </button>
       </li>
     ))}
@@ -101,7 +102,7 @@ export const Paano = ({ c, onClose }) => (
     <ul className="paano">
       {PAANO.steps(c, pagesOf(c).length > 1).map(([icon, title, text]) => <li key={title}><span className="tile"><Icon name={icon} /></span><span><b>{title}</b>{text}</span></li>)}
     </ul>
-    <p className="ip-note"><b>{HOME.count(filled(c).size, c.circles.length)}</b>, {c.kind === 'bill' ? HOME.each(c.amount) : c.kind === 'board' ? HOME.board : HOW_OFTEN[c.freq]}.</p>
+    <p className="ip-note"><b>{HOME.count(filled(c).size, c.circles.length)}</b>{kuwit()}{c.kind === 'bill' ? HOME.each(c.amount) : c.kind === 'board' ? HOME.board : HOW_OFTEN[c.freq]}{COMMON.dot}</p>
   </Sheet>
 )
 
@@ -117,10 +118,11 @@ export const Wika = ({ settings, onSet, onClose }) => (
 export function Move({ c, today, onChange, onClose }) {
   const [oldest] = missed(c, today)
   const moved = moveDates(c, today)
+  const on = (date) => { const text = fullDay(date); return <><b>{text}</b>{tapos(text, COMMON.dot).slice(text.length)}</> }
   return (
     <Sheet title={MOVE.title} done={MOVE.act} onDone={() => onChange(moved, MOVE.done)} onClose={onClose}>
-      <p>{MOVE.first(c, oldest)} <b>{fullDay(dueOf(moved, moved.circles[oldest.n - 1]))}</b>. {MOVE.rest}</p>
-      <p>{MOVE.last} <b>{fullDay(endDate(moved))}</b>. {MOVE.goal(c.goal)}</p>
+      <p>{MOVE.first(c, oldest)} {on(dueOf(moved, moved.circles[oldest.n - 1]))} {MOVE.rest}</p>
+      <p>{MOVE.last} {on(endDate(moved))} {MOVE.goal(c.goal)}</p>
     </Sheet>
   )
 }
@@ -156,7 +158,7 @@ export function Reminder({ c, today, time: usual, must, onSet, onClose }) {
 export function Earlier({ c, busy, onResume, onDelete, onClose }) {
   return (
     <Sheet title={c.name} onClose={onClose}>
-      <div><Amount n={total(c)} c={c} /><p>{kay(c, () => LIST.of(total(c), c.goal))}, {LIST.status[c.status]}</p></div>
+      <div><Amount n={total(c)} c={c} /><p>{kay(c, () => LIST.of(total(c), c.goal))}{kuwit()}{LIST.status[c.status]}</p></div>
       <Entries c={c} />
       {c.status === 'stopped' && (busy ? <p className="ip-note">{LIST.busy}</p> : <Button wide onClick={onResume}>{LIST.resume}</Button>)}
       <Button look="danger" wide onClick={onDelete}>{LIST.delete}</Button>
@@ -216,9 +218,9 @@ export function Entries({ c, onPick, onDelete }) {
         {list.map((e) => (
           <Item key={e.id} {...(onPick && { onLeft: () => onPick(e.id), onRight: () => onDelete(e.id) })}>
             <Row className="row" type={onPick && 'button'} onClick={onPick && (() => onPick(e.id))}>
-              <span className={`barya ${e.type === 'out' ? 'barya--wala' : c.kind === 'bill' ? `barya--papel ${papel(c.amount)}` : ''}`} aria-hidden="true">{e.n ?? e.was ?? (e.type === 'out' ? '−' : '+')}</span>
+              <span className={`barya ${e.type === 'out' ? 'barya--wala' : c.kind === 'bill' ? `barya--papel ${papel(c.amount)}` : ''}`} aria-hidden="true">{e.n || e.was ? ikli(numero(c, e.n ?? e.was)) : e.type === 'out' ? '−' : '+'}</span>
               <span><b>{ENTRY.title(c, e)}</b><small>{ENTRY.when(e)}</small></span>
-              <span className={`tala ${e.type === 'out' ? 'tala--out' : ''}`}>{e.type === 'out' ? '−' : '+'}{peso(e.amount)}</span>
+              <span dir="ltr" className={`tala ${e.type === 'out' ? 'tala--out' : ''}`}>{e.type === 'out' ? '−' : '+'}{peso(e.amount)}</span>
             </Row>
           </Item>
         ))}

@@ -1,8 +1,9 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { barya, BUNTON, lugar, taas } from './barya.js'
 import { dueOf, endDate, filled, isFull, loose, missed, openCount, streak, target, total } from './money.js'
-import { kay, money, onLoose, peso } from './format.js'
-import { BADGES, FULL, HOME, KARD, KINDS, MOVE, PAANO, TANSAN, reached, shake, unitOf } from './wika.js'
+import { ikli, kay, money, onLoose, peso } from './format.js'
+import { numero } from './pera.js'
+import { BADGES, FULL, HOME, KARD, KINDS, MOVE, PAANO, TANSAN, isa, kuwit, pakaliwa, reached, shake } from './wika.js'
 import { HAND, TOP, isPaper, mayTatak, openPic, papel, piso, tansanPic, tulad } from './art.js'
 import { galaw, rinig, uga } from './galaw.js'
 import { kalog, tela, tunog } from './tunog.js'
@@ -29,9 +30,9 @@ export function Alkansya({ kind, amount, waiting, top, className = '', children,
 // Long amounts get smaller type, so they stay on one line: --n is how wide the amount is, in letter heights.
 // c: the alkansya it is in, when that is not the one on the screen
 export const Amount = ({ n, c, className = '' }) => {
-  const [text, sign] = c ? kay(c, () => [peso(n), money().sign]) : [peso(n), money().sign], digits = text.replace(/\D/g, '').length
+  const [text, sign] = c ? kay(c, () => [peso(n), money().sign]) : [peso(n), money().sign], bare = text.replace(/[\u2066-\u2069]/g, ''), digits = text.replace(/\D/g, '').length
   const lead = sign.replace(/\s/, '').length * .67 // a sign can be a few letters long
-  return <span className={`halaga ${className}`} style={{ '--n': lead + digits * .6 + (text.length - sign.trim().length - digits) * .23 }}>{text}</span>
+  return <span className={`halaga ${className}`} style={{ '--n': lead + digits * .6 + (bare.length - sign.trim().length - digits) * .23 }}>{text}</span>
 }
 
 // What to aim for: the next badge and how little is left.
@@ -85,17 +86,17 @@ function Open({ c, today, act, onFill, onOpen, onFinish }) {
   const picks = c.entries.filter((e) => e.type === 'drop' && e.date === today)
   const waiting = isWaiting(c, today)
   const row = next && next.slot !== null && !waiting ? streak(c, today) : 0 // once today's drop is in
-  const cells = pages[at], more = pages.length > 1
+  const cells = pages[at], more = pages.length > 1, number = (n) => ikli(numero(c, n))
   // the line under the name: what just went in or out, or else how it is going
   const line = (!shaken && ((later && act?.then) || (act?.text ?? (row > 2 && HOME.rest(row, dueOf(c, next)))))) || shake(percent, c.kind)
   useKalog(alk, c, false, () => setShaken(true))
 
-  const turnTo = (p, behavior) => { const el = roll.current; if (el.scrollTo) el.scrollTo({ left: p * el.clientWidth, behavior }); else setAt(p) }
+  const turnTo = (p, behavior) => { const el = roll.current; if (el.scrollTo) el.scrollTo({ left: p * el.clientWidth * (pakaliwa() ? -1 : 1), behavior }); else setAt(p) }
   useLayoutEffect(() => { if (home) turnTo(home, 'instant') }, []) // it opens where you are
   useEffect(() => {
     if (!more || shown || act || !roll.current.animate || matchMedia('(prefers-reduced-motion: reduce)').matches) return
     shown = true
-    const to = home === pages.length - 1 ? '36px 0' : '-36px 0'
+    const to = (home === pages.length - 1) !== pakaliwa() ? '36px 0' : '-36px 0'
     for (const page of roll.current.children) page.animate({ translate: ['0 0', to, '0 0'] }, { duration: 1100, delay: 700, easing: 'ease-in-out' })
   }, [])
 
@@ -108,7 +109,7 @@ function Open({ c, today, act, onFill, onOpen, onFinish }) {
     const page = pages.findIndex((list) => list.some((x) => x.n === (fresh[0] ?? open[0])))
     if (more && page >= 0) turnTo(page, 'instant')
     const bunton = alk.current.querySelector('.bunton'), o = alk.current.getBoundingClientRect(), h = bunton.getBoundingClientRect()
-    const number = (n) => ({ el: alk.current.querySelector(`[data-n="${n}"]`) }), here = (p) => ({ el: bunton.children[heap.indexOf(p)] })
+    const tile = (n) => ({ el: alk.current.querySelector(`[data-n="${n}"]`) }), here = (p) => ({ el: bunton.children[heap.indexOf(p)] })
     const wide = h.width / BUNTON
     const box = (p) => { const { x, up } = lugar(p.at); return { x: h.left - o.left + x * wide, y: h.bottom - o.top - (up + 1) * wide, w: wide, h: wide } }
     const there = (p) => { // one that is not on the page now
@@ -123,13 +124,13 @@ function Open({ c, today, act, onFill, onOpen, onFinish }) {
     const small = new Map(change.flatMap(([, list]) => list.map((p) => [p.id, there(had(p) ?? p)])))
     const show = galaw(alk.current, {
       kind: c.kind, bill: c.kind === 'bill' && fresh.length > 0 && tulad(c.amount), resting: isWaiting(act.from, today), again: waiting, papel: c.kind === 'bill' && papel(c.amount), hold: hawak([...rain, ...change.flatMap(([, list]) => list.filter((p) => !had(p)))]),
-      fell: fresh.map(number),
+      fell: fresh.map(tile),
       rain: [...change.flatMap(([, list]) => list.filter((p) => !had(p)).map((p) => small.get(p.id))), ...rain.map(here)],
       change: change.map(([p, list]) => ({ ...here(p), parts: list.map((q) => small.get(q.id)) })),
       slide: heap.filter((p) => had(p) && had(p).at !== p.at).map((p) => ({ ...here(p), box: box(had(p)) })),
       gone: [
         ...old.filter((p) => !used.includes(p.id) && !heap.some((q) => q.id === p.id)).reverse().map(there),
-        ...open.filter((n) => pages[Math.max(page, 0)].some((x) => x.n === n)).map(number),
+        ...open.filter((n) => pages[Math.max(page, 0)].some((x) => x.n === n)).map(tile),
       ].slice(0, 12),
     })
     // when a page is full, the next one comes by itself
@@ -152,8 +153,8 @@ function Open({ c, today, act, onFill, onOpen, onFinish }) {
           <p className="target">{HOME.goal} <b>{peso(c.goal)}</b></p>
           <Button look="pill" onClick={() => onOpen({ type: 'money' })}>{HOME.more}</Button>
           <div className="saan">
-            <p aria-live="polite">{HOME.page(unitOf(c), cells[0].n, cells.at(-1).n, c.circles.length)}</p>
-            {more && <div className="tuldok">{pages.map((list, p) => <button key={p} type="button" aria-label={HOME.page(unitOf(c), list[0].n, list.at(-1).n)} aria-current={p === at || undefined} onClick={() => turnTo(p, 'smooth')} />)}</div>}
+            <p aria-live="polite">{HOME.page(c, number(cells[0].n), number(cells.at(-1).n), number(c.circles.length))}</p>
+            {more && <div className="tuldok">{pages.map((list, p) => <button key={p} type="button" aria-label={HOME.page(c, number(list[0].n), number(list.at(-1).n))} aria-current={p === at || undefined} onClick={() => turnTo(p, 'smooth')} />)}</div>}
           </div>
           <progress className="ip-sr" aria-label={HOME.meter} max="100" value={Math.floor(percent)} />
         </section>
@@ -167,7 +168,7 @@ function Open({ c, today, act, onFill, onOpen, onFinish }) {
         </Note>}
         <Missed c={c} today={today} onFill={onFill} onOpen={onOpen} onFinish={onFinish} />
         <Tracker c={c} today={today} pages={pages} at={at} roll={roll} onFill={onFill} onOpen={onOpen}
-          onTurn={(e) => { const p = Math.round(e.target.scrollLeft / (e.target.clientWidth || 1)); if (pages[p]) setAt(p) }} />
+          onTurn={(e) => { const p = Math.round(Math.abs(e.target.scrollLeft) / (e.target.clientWidth || 1)); if (pages[p]) setAt(p) }} />
         <Loose heap={heap} sum={loose(c)} />
       </Alkansya>
     </main>
@@ -183,7 +184,7 @@ export function Drop({ c, today, onFill }) {
   return (
     <button type="button" className="hulog" onClick={() => onFill(next.n)}>
       {c.kind === 'bill' ? <i className={`papel ${papel(c.amount)}`} /> : <img src={piso()} alt="" />}
-      <span><b>{(due ? HOME.drop : HOME.hide)(next.amount)}</b> <small>{unitOf(c)} {next.n}, {when}</small></span>
+      <span><b>{(due ? HOME.drop : HOME.hide)(next.amount)}</b> <small>{isa(c, next.n)}{kuwit()}{when}</small></span>
     </button>
   )
 }
@@ -219,9 +220,8 @@ function Tracker({ c, today, pages, at, roll, onFill, onOpen, onTurn }) {
   const next = target(c, today)
   const late = new Set(missed(c, today).map((x) => x.n))
   const board = c.kind === 'board'
-  const unit = unitOf(c)
   const lay = rows(pages[0].length)
-  const describe = (x) => HOME.cell(board ? `${unit} ${x.n}` : `${unit} ${x.n}, ${peso(x.amount)}`, done.has(x.n), dueOf(c, x))
+  const describe = (x) => HOME.cell(board ? isa(c, x.n) : isa(c, x.n) + kuwit() + peso(x.amount), done.has(x.n), dueOf(c, x))
   const state = (x) => (done.has(x.n) ? 'is-done' : x.n === next?.n ? 'is-today' : late.has(x.n) ? 'is-missed' : '')
   return (
     <section className="mga-hulog" aria-label={HOME.drops} ref={roll} onScroll={onTurn} style={lay}>
@@ -230,7 +230,7 @@ function Tracker({ c, today, pages, at, roll, onFill, onOpen, onTurn }) {
           {cells.map((x, i) => (
             <li key={x.n} style={board ? undefined : place(lay, i)}>
               <button type="button" data-n={x.n} data-tunog={done.has(x.n) ? 'barya' : undefined} tabIndex={p === at ? undefined : -1} className={`numero ${kind(c)} ${mukha(i)} ${state(x)}`} aria-label={describe(x)}
-                onClick={() => (done.has(x.n) ? onOpen({ type: 'entry', id: c.entries.find((e) => e.type === 'drop' && e.n === x.n).id }) : onFill(x.n))}><b>{x.n}</b></button>
+                onClick={() => (done.has(x.n) ? onOpen({ type: 'entry', id: c.entries.find((e) => e.type === 'drop' && e.n === x.n).id }) : onFill(x.n))}><b>{ikli(numero(c, x.n))}</b></button>
             </li>
           ))}
         </ul>
@@ -240,7 +240,7 @@ function Tracker({ c, today, pages, at, roll, onFill, onOpen, onTurn }) {
 }
 
 // What was added on top of the numbered drops: loose coins and bills at the bottom, worth exactly that much.
-const looks = (p) => (!isPaper(p.v) ? `maluwag mukha-${lugar(p.at).face} ${p.v < 10 ? 'maluwag--maliit' : ''}` : `maluwag maluwag--papel mukha-${lugar(p.at).face} ${papel(p.v)}`)
+const looks = (p) => (!isPaper(p.v) ? `maluwag mukha-${lugar(p.at).face} ${p.v < 10 * money().step ? 'maluwag--maliit' : ''}` : `maluwag maluwag--papel mukha-${lugar(p.at).face} ${papel(p.v)}`)
 const hawak = (list) => { const most = Math.max(0, ...list.map((p) => p.v)); return isPaper(most) && papel(most) } // what the hand brings: the biggest of them
 const Loose = ({ heap, sum }) => {
   const high = taas(heap)

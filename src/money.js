@@ -2,6 +2,7 @@
 // A circle counts as filled when a "drop" entry points at its number, so entries are the only record of money.
 // A drop that was taken out again becomes an "extra" that remembers its number in `was`.
 import { MONEY } from './wika.js'
+import { PERA } from './pera.js'
 
 const DAY = 864e5
 const parts = (s) => s.split('-').map(Number)
@@ -39,7 +40,7 @@ export function makeChallenge({ name, kind, freq, amount, order = 'small', luck,
   if (order === 'mix') steps.sort((a, b) => luck[a - 1] - luck[b - 1])
   const circles = Array.from({ length: count }, (_, i) => ({
     n: i + 1,
-    amount: { same: amount, bill: amount, board: i + 1, growing: sum([amount * steps[i]]) }[kind],
+    amount: { same: amount, bill: amount, board: (i + 1) * PERA[pera].step, growing: sum([amount * steps[i]]) }[kind],
     slot: dated ? i : null,
   }))
   return {

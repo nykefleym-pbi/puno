@@ -1,17 +1,19 @@
 import { act, cleanup, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { afterEach, beforeEach, expect, test, vi } from 'vitest'
+import { afterEach, beforeAll, beforeEach, expect, test, vi } from 'vitest'
 import App from './App.jsx'
 import { barya } from './barya.js'
-import { brief, day, onCoin, onLoose, peso, readAmount, setMoney } from './format.js'
+import { brief, day, fullDay, onBill, onCoin, onLoose, peso, readAmount, setMoney } from './format.js'
 import { addMoney, makeChallenge, total } from './money.js'
-import { PERA } from './pera.js'
+import { PERA, numero } from './pera.js'
 import { parse } from './store.js'
 import { tansan } from './tansan.js'
-import { KINDS, LANGUAGES, SETTINGS, dropped, isUnnamed, setWika } from './wika.js'
+import * as W from './wika.js'
 import * as tl from './words.js'
 import v1 from './v1-record.json?raw'
 
+const { LANGUAGES, handa, isUnnamed, setWika } = W
+const codes = Object.keys(LANGUAGES), files = {}
 const user = userEvent.setup()
 const button = (name) => screen.getByRole('button', { name })
 const go = async (hash) => { await act(async () => { location.hash = hash; window.dispatchEvent(new HashChangeEvent('hashchange')) }) }
@@ -19,6 +21,12 @@ const saved = () => JSON.parse(localStorage.getItem('puno'))
 const open = () => { cleanup(); render(<App />) }
 const pick = async (label, value) => user.selectOptions(screen.getByLabelText(label), value)
 
+beforeAll(async () => {
+  for (const code of codes) {
+    files[code] = LANGUAGES[code].words ?? await LANGUAGES[code].load()
+    await handa(code)
+  }
+})
 beforeEach(() => {
   vi.useFakeTimers({ toFake: ['Date'] })
   vi.setSystemTime(new Date('2027-01-02T08:00:00'))
@@ -30,32 +38,90 @@ afterEach(() => { cleanup(); vi.useRealTimers(); setWika('tl'); setMoney(null) }
 test('every language has every caption, of the same kind', () => {
   const shape = (x, at = '') => (x && typeof x === 'object' ? Object.keys(x).flatMap((k) => shape(x[k], `${at}.${k}`)) : [`${at} ${typeof x}`])
   const captions = (words) => shape(words).sort()
-  for (const { words } of Object.values(LANGUAGES)) expect(captions(words)).toEqual(captions(tl))
+  const shared = ['.KARD.file string', '.KARD.url string'] // the same in every language, so a file in wika/ need not have them
+  const all = captions(tl).filter((x) => !shared.includes(x))
+  for (const code of codes) expect(captions(files[code]).filter((x) => !shared.includes(x)), code).toEqual(all)
+})
+
+// Calls every caption with something for each argument it can have, in the order words.js names them.
+const every = (c, visit) => {
+  const x = c.circles[2], e = { id: 1, type: 'out', amount: 7, date: '2027-01-02', n: 3 }
+  const args = {
+    APP: { movedText: ['puno.app'] }, KARD: { startLine: ['Baguio'], line: [c, x], line2: [c], first: [c], fullLine: ['Baguio'] },
+  }
+  const byName = { a: 1250, b: 14, c, d: '2027-01-02', e, n: 2, x, all: 52, goal: 1378, done: true, due: '2027-01-02', name: 'Baguio', note: '', time: '20:00', url: 'puno.app', file: 'puno.json', list: '5, 6', often: '', what: 'x', title: 'x', paged: true, first: x }
+  const walk = (own, base, at) => {
+    for (const key of Object.keys(base)) {
+      const f = own[key], path = `${at}.${key}`
+      if (typeof f === 'function') {
+        const names = String(base[key]).match(/^\(?([^)=]*)/)[1].split(',').map((n) => n.trim()).filter(Boolean)
+        const given = args[at.slice(1)]?.[key] ?? names.map((n) => { if (!(n in byName)) throw Error(`${path} ${n}`); return byName[n] })
+        visit(path, f(...given))
+      } else if (f && typeof f === 'object') walk(f, base[key], path)
+      else visit(path, f)
+    }
+  }
+  walk(W, Object.fromEntries(Object.entries(tl).filter(([k]) => !['shake', 'dropped', 'reached', 'isa'].includes(k))), '')
+}
+test('every caption can be said, in every language, for every kind', () => {
+  for (const code of codes) {
+    setWika(code)
+    expect(W.wika()).toBe(code)
+    for (const kind of ['same', 'growing', 'board', 'bill']) for (const pera of ['PHP', 'JPY', 'HUF']) {
+      const c = makeChallenge({ name: 'Baguio', kind, freq: kind === 'board' || kind === 'bill' ? undefined : 'weekly', amount: PERA[pera].bills[0], start: '2027-01-02', pera }, 1)
+      setMoney(c)
+      every(c, (path, said) => {
+        const text = JSON.stringify(said) ?? ''
+        expect(text, `${code} ${path}`).not.toMatch(/undefined|NaN|\[object|=>|null/)
+        expect(text, `${code} ${path}`).not.toMatch(/[^.]\.\.(?!\.)|。。|\.。/) // two full stops after a short date
+      })
+    }
+  }
+})
+
+test('the name for an alkansya without one is the same in the list and in the file', () => {
+  for (const code of codes) expect(LANGUAGES[code].noName, code).toBe(files[code].SETUP.noName)
+  expect(new Set(codes.map((x) => LANGUAGES[x].noName)).size).toBe(codes.length)
+})
+
+test('captions on small places stay short', () => {
+  for (const code of codes) {
+    const f = files[code]
+    expect(f.APP.start.length, code).toBeLessThanOrEqual(20)
+    expect(f.APP.restore.length, code).toBeLessThanOrEqual(36)
+    for (const [, name] of f.TABS) expect(name.length, `${code} ${name}`).toBeLessThanOrEqual(13)
+  }
 })
 
 test('an unknown language or none is Tagalog, and what a language leaves out would be too', () => {
   setWika('en')
-  expect(SETTINGS.sound).toBe('Music and sounds')
+  expect(W.SETTINGS.sound).toBe('Music and sounds')
   setWika('xx')
-  expect(SETTINGS.sound).toBe('Musika at tunog')
+  expect(W.SETTINGS.sound).toBe('Musika at tunog')
   setWika()
-  expect(KINDS.board.what).toContain('₱1\u00a0hanggang\u00a0₱100')
+  expect(W.KINDS.board.what).toContain('₱1\u00a0hanggang\u00a0₱100')
   expect(['Basta ipon', 'Just saving', 'Ipon'].map(isUnnamed)).toEqual([true, true, false])
 })
 
 test('no line comes back before the others had their turn', () => {
   for (const code of Object.keys(LANGUAGES)) {
     setWika(code)
-    const lines = Array.from({ length: 43 }, (_, i) => dropped(20, i + 1, 0))
-    expect(new Set(lines).size).toBe(43)
+    const length = LANGUAGES[code].load ? 16 : 43
+    const lines = Array.from({ length }, (_, i) => W.dropped(20, i + 1, 0))
+    expect(new Set(lines).size, code).toBe(length)
   }
 })
 
 test('amounts in every currency can be written and read back', () => {
   for (const pera of Object.keys(PERA)) {
     setMoney({ pera })
-    expect(readAmount(peso(1250.5))).toBe(1250.5)
-    expect([readAmount('0'), readAmount('1000001'), readAmount('$x')]).toEqual([null, null, null])
+    const { whole, most, least, step } = PERA[pera]
+    for (const a of whole ? [1250, 45000] : [1250.5, 1250, 45000]) expect(readAmount(peso(a)), `${pera} ${peso(a)}`).toBe(a)
+    expect([readAmount('0'), readAmount(String(most + 1)), readAmount('$x')]).toEqual([null, null, null])
+    expect(readAmount(String(most))).toBe(most)
+    expect(readAmount(String(least)), pera).toBe(least)
+    expect(numero({ kind: 'board', pera }, 100)).toBe(100 * step)
+    for (const bill of PERA[pera].bills) expect(onBill(bill).length, pera).toBeLessThanOrEqual(8)
     expect(PERA[pera].bills.length).toBeLessThanOrEqual(5)
     expect(PERA[pera].bills).toContain(PERA[pera].first.bill)
   }
@@ -81,6 +147,27 @@ test('loose dollars are worth exactly what went in, and a five is paper', () => 
   for (const a of [.25, .25, .25, .25, 3, 7.5, 20, 1, 1, 1, .1]) c = addMoney(c, 'extra', a, '2027-01-02')
   expect(Math.round(barya(c).reduce((a, p) => a + p.cents, 0))).toBe(Math.round(total(c) * 100))
   expect(barya(c).length).toBeLessThanOrEqual(8)
+})
+
+test('loose money of every currency is worth what went in, in coins and bills there are', () => {
+  for (const pera of Object.keys(PERA)) {
+    const { whole, step, first, none } = PERA[pera]
+    let c = makeChallenge({ name: 'A', kind: 'same', freq: 'weekly', amount: first.same, start: '2027-01-02', pera }, 1)
+    for (const a of [1, 3, 7, 20, 55].map((n) => n * step).concat(whole ? [] : [.5, .25, .25])) c = addMoney(c, 'extra', a, '2027-01-02')
+    const pieces = barya(c)
+    expect(Math.round(pieces.reduce((a, p) => a + p.cents, 0)), pera).toBe(Math.round(total(c) * 100))
+    for (const p of pieces) if (!p.many) expect(none, pera).not.toContain(p.cents / 100)
+  }
+})
+
+test('a yen on the Kahon is ten yen, and the tansan are as hard to get as in pesos', () => {
+  const box = makeChallenge({ name: 'A', kind: 'board', start: '2027-01-02', pera: 'JPY' }, 1)
+  expect(box.goal).toBe(50500)
+  setMoney(box)
+  expect([W.isa(box, 7), W.HOME.board]).toEqual(['Numero 70', '¥10 hanggang ¥1,000'])
+  const got = (amount) => tansan({ active: addMoney(makeChallenge({ name: 'A', kind: 'same', freq: 'weekly', amount: 500, start: '2027-01-02', pera: 'JPY' }, 1), 'extra', amount, '2027-01-02'), past: [] }, '2027-01-02').filter((t) => t.got).map((t) => t.id)
+  expect(got(1000)).not.toContain('libo')
+  expect(got(10000)).toContain('libo')
 })
 
 test('pesos and dollars are not added up for a tansan', () => {
@@ -143,4 +230,34 @@ test('an alkansya in pesos stays in pesos beside one in dollars, in every list',
   expect(sheet.getByText('$7')).toBeTruthy()
   expect(sheet.getByText('+$7')).toBeTruthy()
   expect(saved().active).toEqual(s.active)
+})
+
+test('every page opens in every language with an old record, and nothing in the record changes', async () => {
+  const s = JSON.parse(v1)
+  for (const code of codes) {
+    localStorage.setItem('puno', JSON.stringify({ ...s, settings: { ...s.settings, wika: code } }))
+    location.hash = ''
+    open()
+    await act(async () => {})
+    expect(document.documentElement.lang).toBe(LANGUAGES[code].lang)
+    expect(document.documentElement.dir).toBe(LANGUAGES[code].dir ?? 'ltr')
+    expect(document.title).toBe(LANGUAGES[code].title)
+    for (const page of ['', 'tansan', 'history', 'settings', 'new', 'same', 'growing', 'board', 'bill', '']) {
+      await go(page)
+      expect(document.body.textContent, `${code} ${page}`).not.toMatch(/undefined|NaN|\[object/)
+      expect(document.body.textContent.length, `${code} ${page}`).toBeGreaterThan(40)
+    }
+    expect(document.body.textContent).toContain('₱')
+    expect(saved().active, code).toEqual(s.active)
+    expect(saved().past, code).toEqual(s.past)
+  }
+}, 40000)
+
+test('going to a language read from the right and back', () => {
+  setWika('en')
+  expect(W.pakaliwa()).toBe(false)
+  setWika('ar')
+  expect([W.pakaliwa(), W.kuwit()]).toEqual([true, '، '])
+  setWika('en')
+  expect([W.pakaliwa(), W.kuwit(), fullDay('2027-01-02')]).toEqual([false, ', ', 'Sat, Jan 2, 2027'])
 })

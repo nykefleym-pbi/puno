@@ -2,8 +2,8 @@
 // The other languages have a file each, like words-en.js, and wika.js picks one: a new caption goes in all of them.
 // An amount is written with peso(), which puts the sign of the alkansya's own currency. One in a fixed caption needs a `get`.
 // Money, dates and warnings stay plain; the jokes sit beside them, never in place of them.
-import { MOST, clock, day, fullDay, money, peso } from './format.js'
-import { droppedOf, reachedOf, shakeOf } from './sabi.js'
+import { clock, day, fullDay, money, peso } from './format.js'
+import { droppedOf, ilan, isaOf, laki, reachedOf, shakeOf } from './sabi.js'
 
 export const APP = {
   name: 'Punô, ipon challenge',
@@ -30,7 +30,7 @@ export const PICK = 'Pumili ng alkansya'
 export const KINDS = {
   same: { title: 'Lata', what: 'Pare-pareho ang bawat hulog.', open: 'Buksan ang lata!' },
   growing: { title: 'Kawayan', what: 'Palaki nang palaki, paliit nang paliit, o halo\u2011halo.', open: 'Biyakin ang kawayan!' },
-  board: { title: 'Kahon', get what() { return `Pumili ng numero, iyon ang ihuhulog\u00a0mo. ${peso(1)}\u00a0hanggang\u00a0${peso(100)}, walang\u00a0ulitan.` }, open: 'Buksan ang kahon!' },
+  board: { title: 'Kahon', get what() { return `Pumili ng numero, iyon ang ihuhulog\u00a0mo. ${laki(1)}\u00a0hanggang\u00a0${laki(100)}, walang\u00a0ulitan.` }, open: 'Buksan ang kahon!' },
   bill: { title: 'Porselanang Baboy', get what() { return this.whatOf(money().first.bill) }, whatOf: (a) => `Itago ang bawat ${peso(a)} na dumaan. Siya ang tataba, ikaw ang yayaman.`, open: 'Basagin ang baboy!' },
 }
 
@@ -42,9 +42,9 @@ export const SETUP = {
   daily365: 'Ang 365-day ipon challenge.',
   payday: 'Kailan ang sahod?', semi: '15 at katapusan', every2: 'Kada 2 linggo',
   amount: 'Maghuhulog ako ng halagang...', least: 'Ang pinakamaliit na mahuhulog ko ay...', leastHint: 'Ganito rin ang agwat ng bawat hulog.',
-  quick: 'Mabilisang pili', get amountError() { return `Mula ${peso(money().least)} hanggang ${peso(MOST)} lang.` },
+  quick: 'Mabilisang pili', get amountError() { return `Mula ${peso(money().least)} hanggang ${peso(money().most)} lang.` },
   order: 'Gusto kong maghulog umpisa sa...', small: 'Maliit', big: 'Malaki', mix: 'Halo-halo',
-  ends: (c) => [c.circles[0], c.circles.at(-1)].map((x) => `${unitOf(c)} ${x.n}: ${peso(x.amount)}.`).join(' '),
+  ends: (c) => [c.circles[0], c.circles.at(-1)].map((x) => `${isa(c, x.n)}: ${peso(x.amount)}.`).join(' '),
   mixed: (c) => `Parang bunutan sa tindahan: ${peso(c.amount)} hanggang ${peso(Math.max(...c.circles.map((x) => x.amount)))}, hindi sunod-sunod.`,
   bill: 'Anong papel ang itatago mo?',
   start: 'Uumpisahan kong maghulog sa...', startError: 'Pumili ng petsa mula ngayon.',
@@ -55,7 +55,8 @@ export const SETUP = {
 }
 export const HOW_OFTEN = { daily: 'araw-araw', weekly: 'linggo-linggo', biweekly: 'kada 2 linggo', semi: 'tuwing 15 at katapusan', monthly: 'buwan-buwan' }
 const UNIT = { daily: 'Day', weekly: 'Week', biweekly: 'Sahod', semi: 'Sahod', monthly: 'Month' }
-export const unitOf = (c) => ({ board: 'Numero', bill: 'Tago' }[c.kind] ?? UNIT[c.freq])
+const unitOf = (c) => ({ board: 'Numero', bill: 'Tago' }[c.kind] ?? UNIT[c.freq])
+export const isa = isaOf((c, n) => `${unitOf(c)} ${n}`)
 
 // ---------- the alkansya ----------
 const piso = () => (money().code === 'PHP' ? 'piso' : 'halaga')
@@ -66,9 +67,9 @@ export const HOME = {
   finishWith: (a) => `Tapusin na sa ${peso(a)}`,
   allIn: 'Kumpleto na ang hulog', allInLine: 'May nasungkit lang, kaya hindi pa punô. Dagdagan, o tapusin na rito.',
   pick: 'Pumili ng numero', get pickLine() { return `Ihulog ang ganoong ${piso()}, tapos i‑tap ito.` }, picked: (list) => `Naihulog ngayon: ${list}`, pickedLine: 'Puwede pang humirit ng isa.',
-  missed: (n, a) => `${n} hulog ang naiwan: ${peso(a)}`, missedLine: 'Walang tubo. Ihulog kung kailan kaya.', dropOld: (c, x) => `Ihulog ang ${unitOf(c)} ${x.n}, ${peso(x.amount)}`,
-  drops: 'Mga hulog mo', count: (done, all) => `${done} sa ${all} hulog`, each: (a) => `${peso(a)} bawat isa`, get board() { return `${peso(1)} hanggang ${peso(100)}` },
-  page: (unit, a, b, all) => `${unit} ${a} - ${b}${b - a + 1 < all ? ` of ${all}` : ''}`, loose: (a) => `Dagdag: ${peso(a)}`,
+  missed: (n, a) => `${n} hulog ang naiwan: ${peso(a)}`, missedLine: 'Walang tubo. Ihulog kung kailan kaya.', dropOld: (c, x) => `Ihulog ang ${isa(c, x.n)}, ${peso(x.amount)}`,
+  drops: 'Mga hulog mo', count: (done, all) => `${done} sa ${all} hulog`, each: (a) => `${peso(a)} bawat isa`, get board() { return `${laki(1)} hanggang ${laki(100)}` },
+  page: (c, a, b, all) => `${unitOf(c)} ${a} - ${b}${all ? ` of ${all}` : ''}`, loose: (a) => `Dagdag: ${peso(a)}`,
   cell: (what, done, due) => `${what}, ${done ? 'naihulog na' : `hindi pa${due ? `, ${day(due)}` : ''}`}`,
   more: 'Dagdag o sungkit', streak: (n) => `${n} sunod na!`, rest: (n, d) => `${n} sunod na! Kita‑kits ulit sa ${day(d)}.`,
 }
@@ -133,7 +134,7 @@ Ang wallet mo ay nagpapasalamat!`.split('\n').map((x) => ` pasok! ${x}`)]
 export const dropped = droppedOf(PASOK, (row) => HOME.streak(row))
 
 // Said once, when the money in the alkansya gets there: an amount, a part of the target, or both, one after the other.
-const HALAGA = [[100, 'Uy, may progress!'], [500, 'Hindi na biro ’to!'], [1000, 'First thousand unlocked!'], [2000, 'Unti-unti nang lumalaki!'], [5000, 'Angas mo naman!'], [10000, 'Future self mo, umiiyak sa tuwa!']]
+const HALAGA = [[100, 'Uy, may progress!'], [500, 'Hindi na biro ’to!'], [1000, 'First thousand unlocked!', 'Another level unlocked!'], [2000, 'Unti-unti nang lumalaki!'], [5000, 'Angas mo naman!'], [10000, 'Future self mo, umiiyak sa tuwa!']]
 const BAHAGI = [[25, 'Tuloy ang laban!'], [50, 'Halfway to your dreams!'], [75, 'Konting kembot na lang!'], [100, 'LEGENDARY IPON ACHIEVED!']]
 export const reached = reachedOf(HALAGA, BAHAGI, (a, line) => `${a} na! ${line}`, (percent, line) => `${percent}% complete! ${line}`)
 
@@ -150,11 +151,11 @@ export const BADGES = {
   tipid: { name: 'Iwas-gastos', how: '3 dagdag mula sa tinipid', left: (n) => `${n} dagdag na lang mula sa tinipid` },
   bawi: { name: 'Bumawi', how: 'Inihulog pa rin ang naiwan' },
   dosena: { name: 'Isang dosena', how: '12 hulog na walang laktaw', left: drops },
-  libo: { name: 'Isang libo', get how() { return `Umabot ng ${peso(1000)}` }, left: pesos },
+  libo: { get name() { return ilan(1000, 'Isang libo') }, get how() { return `Umabot ng ${laki(1000)}` }, left: pesos },
   sandaan: { name: 'Sandaan', how: '100 hulog, lahat-lahat', left: drops },
   kalahati: { name: 'Kalahati', how: 'Nangalahati sa target', left: pesos },
   tibay: { name: 'Selyado', how: 'Nangalahati nang walang sinungkit' },
-  sampu: { name: 'Sampung libo', get how() { return `Umabot ng ${peso(10000)}` }, left: pesos },
+  sampu: { get name() { return ilan(10000, 'Sampung libo') }, get how() { return `Umabot ng ${laki(10000)}` }, left: pesos },
   puno: { name: 'Punong-punô', how: 'Napuno ang alkansya', left: pesos },
   isapa: { name: 'Isa pa', how: 'Naghulog sa pangalawang alkansya' },
 }
@@ -182,7 +183,7 @@ export const KARD = {
 }
 
 // ---------- sheets ----------
-export const COMMON = { cancel: 'Cancel', close: 'Isara', save: 'I-save', back: 'Bumalik' }
+export const COMMON = { cancel: 'Cancel', close: 'Isara', save: 'I-save', back: 'Bumalik', dot: '.' }
 export const MONEY = {
   title: 'Dagdag o sungkit', what: 'Ano ang nangyari?', extra: 'Dagdag hulog', out: 'May sinungkit', amount: 'Magkano?',
   extraHint: 'Bukod ito sa mga hulog mo. Dagdag agad sa total.',
@@ -193,13 +194,13 @@ export const MONEY = {
   tooMuch: (a) => `${peso(a)} lang ang laman ng alkansya.`, extraDone: (a, note) => `${note ? `${note}: ${peso(a)}` : `${peso(a)} na dagdag`}, pasok!`, outDone: (a) => `${peso(a)} ang nasungkit. Tuloy pa rin ang ipon.`,
 }
 export const ENTRY = {
-  title: (c, e) => (e.n || e.was ? `${unitOf(c)} ${e.n ?? e.was}` : e.type === 'extra' ? e.note ?? 'Dagdag' : 'Nasungkit'), date: 'Kailan?', time: 'Anong oras?',
+  title: (c, e) => (e.n || e.was ? isa(c, e.n ?? e.was) : e.type === 'extra' ? e.note ?? 'Dagdag' : 'Nasungkit'), date: 'Kailan?', time: 'Anong oras?',
   when: (e) => `${day(e.date)}${e.time ? `, ${clock(e.time)}` : ''}`,
   dateError: 'Ngayon o mas maaga lang.', changed: 'Nabago na.', change: 'Baguhin', delete: 'Burahin', deleted: 'Nabura na.',
 }
 export const MOVE = {
   title: 'Iusog ang mga petsa', act: 'Iusog', done: 'Naiusog na. Tuloy ang pila.', row: 'Para sa mga naiwang hulog',
-  first: (c, x) => `Ang ${unitOf(c)} ${x.n}, ${peso(x.amount)}, ay lilipat sa`, rest: 'Susunod ang iba, parang pila sa MRT.', last: 'Ang huling hulog ay magiging', goal: (a) => `Walang bawas sa target: ${peso(a)} pa rin.`,
+  first: (c, x) => `Ang ${isa(c, x.n)}, ${peso(x.amount)}, ay lilipat sa`, rest: 'Susunod ang iba, parang pila sa MRT.', last: 'Ang huling hulog ay magiging', goal: (a) => `Walang bawas sa target: ${peso(a)} pa rin.`,
 }
 export const REMIND = {
   title: 'Paalala', row: (time) => (time ? `Naka-set, ${clock(time)}` : 'Wala pa. I-set na natin.'), time: 'Anong oras?',
