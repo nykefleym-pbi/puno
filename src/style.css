@@ -222,7 +222,7 @@ small { font-size: .9375rem; }
 .pader .bunton { margin-top: 10px; }
 /* The bottle, whole and clear: the far wall, the coins, the near wall with its label and the light on it. --b is how wide its picture is; on a short screen it is smaller, so all of it shows. */
 .bote { --b: max(270px, min(var(--wide) * .9, (100svh - var(--tabs) - var(--button) - 108px) * .6964)); --x: 50%; --y: 35.6%; }
-.bahay .bote { flex: none; display: block; width: var(--b); margin: auto calc(var(--b) * -.068) 0 auto; }
+.bahay .bote { flex: none; display: block; width: var(--b); margin: auto calc(var(--b) * -.085) 0 auto; }
 .bote__likod, .mga-barya { position: absolute; left: 0; top: 0; width: 100%; aspect-ratio: 780 / 1120; }
 .mga-barya > div { position: absolute; inset: 0; }
 .mga-barya > :first-child { filter: brightness(.6) saturate(.9); }
