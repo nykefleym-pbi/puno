@@ -80,7 +80,7 @@ export const Mukha = memo(function Mukha({ ym, today, late = '', mine }) {
                 <Sulat malaki s="49" x={d < 10 ? 34 : 36} y="48.5" w={d < 10 ? undefined : 43} fill={color}>{d}</Sulat>
                 {[...tsino].map((a, i) => <text key={i} x="7.6" y={13 + i * 9} textAnchor="middle" fontSize="8" fontFamily="sans-serif" fill={now ? PUTI : PULA}>{a}</text>)}
               </>}
-            {holiday && !half && K.pista[holiday].map((line, i, list) => <Sulat key={i} s="8.4" x="33" y={34 + (i - (list.length - 1) / 2) * 8.4} fill={PULA} stroke={PUTI} strokeWidth="2.6" paintOrder="stroke" strokeLinejoin="round">{line}</Sulat>)}
+            {holiday && !half && [2.6, 0].map((edge) => K.pista[holiday].map((line, i, list) => <Sulat key={`${edge} ${i}`} s="8.4" x="33" y={34 + (i - (list.length - 1) / 2) * 8.4} fill={PULA} stroke={edge ? PUTI : undefined} strokeWidth={edge} strokeLinejoin="round">{line}</Sulat>))}
           </g>
         )
       })}
