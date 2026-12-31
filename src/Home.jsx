@@ -1,9 +1,9 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { barya, BUNTON, lugar, taas } from './barya.js'
 import { dueOf, endDate, filled, isFull, loose, missed, openCount, streak, target, total } from './money.js'
-import { peso } from './format.js'
-import { BADGES, FULL, HOME, KARD, KINDS, MOVE, PAANO, TANSAN, reached, shake, unitOf } from './words.js'
-import { HAND, PISO, TOP, openPic, papel, tansanPic } from './art.js'
+import { kay, money, onLoose, peso } from './format.js'
+import { BADGES, FULL, HOME, KARD, KINDS, MOVE, PAANO, TANSAN, reached, shake, unitOf } from './wika.js'
+import { HAND, TOP, isPaper, mayTatak, openPic, papel, piso, tansanPic, tulad } from './art.js'
 import { galaw, rinig, uga } from './galaw.js'
 import { kalog, tela, tunog } from './tunog.js'
 import { Button, Icon, Lila, Note } from './ui.jsx'
@@ -13,7 +13,7 @@ import { Bukas, Papelitos, Saya, kaya } from './Bukas.jsx'
 // top: what stands in for the still picture; amount: which bill the hand holds. The hand rests at the slot while a drop is waiting.
 export function Alkansya({ kind, amount, waiting, top, className = '', children, ref }) {
   return (
-    <div className={`alk alk--${kind} ${className}`} ref={ref}>
+    <div className={`alk alk--${kind} ${mayTatak() ? '' : 'walang-tatak'} ${className}`} ref={ref}>
       <div className="alk__top">
         {top || <img src={TOP[kind]} alt="" />}
         <div className="alk__slot" aria-hidden="true">
@@ -27,9 +27,11 @@ export function Alkansya({ kind, amount, waiting, top, className = '', children,
 }
 
 // Long amounts get smaller type, so they stay on one line: --n is how wide the amount is, in letter heights.
-export const Amount = ({ n, className = '' }) => {
-  const text = peso(n), digits = text.replace(/\D/g, '').length
-  return <span className={`halaga ${className}`} style={{ '--n': .67 + digits * .6 + (text.length - 1 - digits) * .23 }}>{text}</span>
+// c: the alkansya it is in, when that is not the one on the screen
+export const Amount = ({ n, c, className = '' }) => {
+  const [text, sign] = c ? kay(c, () => [peso(n), money().sign]) : [peso(n), money().sign], digits = text.replace(/\D/g, '').length
+  const lead = sign.replace(/\s/, '').length * .67 // a sign can be a few letters long
+  return <span className={`halaga ${className}`} style={{ '--n': lead + digits * .6 + (text.length - sign.trim().length - digits) * .23 }}>{text}</span>
 }
 
 // What to aim for: the next badge and how little is left.
@@ -63,7 +65,7 @@ function useKalog(alk, c, open, then) {
   useEffect(() => kalog(() => {
     if (document.querySelector('dialog[open]')) return
     const has = total(c) > 0, bills = has && c.kind === 'bill'
-    uga(alk.current, { kind: c.kind, percent: open ? 50 : (total(c) / c.goal) * 100, bills, coins: has && (!bills || barya(c).some((p) => p.v < 20)) })
+    uga(alk.current, { kind: c.kind, percent: open ? 50 : (total(c) / c.goal) * 100, bills, coins: has && (!bills || barya(c).some((p) => !isPaper(p.v))) })
     then?.()
   }), [c, open])
 }
@@ -111,7 +113,7 @@ function Open({ c, today, act, onFill, onOpen, onFinish }) {
     const box = (p) => { const { x, up } = lugar(p.at); return { x: h.left - o.left + x * wide, y: h.bottom - o.top - (up + 1) * wide, w: wide, h: wide } }
     const there = (p) => { // one that is not on the page now
       const el = document.createElement('li')
-      el.className = looks(p); el.innerHTML = `<b>${pera(p.v)}</b>`; el.style.setProperty('--ikot', `${lugar(p.at).turn}deg`)
+      el.className = looks(p); el.innerHTML = `<b>${onLoose(p.v)}</b>`; el.style.setProperty('--ikot', `${lugar(p.at).turn}deg`)
       return { el, box: box(p) }
     }
     const had = (p) => old.find((q) => q.id === p.id)
@@ -120,7 +122,7 @@ function Open({ c, today, act, onFill, onOpen, onFinish }) {
     const used = change.flatMap(([, list]) => list.map((p) => p.id)), rain = heap.filter((p) => !had(p) && !p.from)
     const small = new Map(change.flatMap(([, list]) => list.map((p) => [p.id, there(had(p) ?? p)])))
     const show = galaw(alk.current, {
-      kind: c.kind, bill: c.kind === 'bill' && fresh.length > 0 && c.amount, resting: isWaiting(act.from, today), again: waiting, papel: c.kind === 'bill' && papel(c.amount), hold: hawak([...rain, ...change.flatMap(([, list]) => list.filter((p) => !had(p)))]),
+      kind: c.kind, bill: c.kind === 'bill' && fresh.length > 0 && tulad(c.amount), resting: isWaiting(act.from, today), again: waiting, papel: c.kind === 'bill' && papel(c.amount), hold: hawak([...rain, ...change.flatMap(([, list]) => list.filter((p) => !had(p)))]),
       fell: fresh.map(number),
       rain: [...change.flatMap(([, list]) => list.filter((p) => !had(p)).map((p) => small.get(p.id))), ...rain.map(here)],
       change: change.map(([p, list]) => ({ ...here(p), parts: list.map((q) => small.get(q.id)) })),
@@ -180,7 +182,7 @@ export function Drop({ c, today, onFill }) {
   const when = !due ? HOME.bill : due === today ? HOME.today : HOME.on(due)
   return (
     <button type="button" className="hulog" onClick={() => onFill(next.n)}>
-      {c.kind === 'bill' ? <i className={`papel ${papel(c.amount)}`} /> : <img src={PISO} alt="" />}
+      {c.kind === 'bill' ? <i className={`papel ${papel(c.amount)}`} /> : <img src={piso()} alt="" />}
       <span><b>{(due ? HOME.drop : HOME.hide)(next.amount)}</b> <small>{unitOf(c)} {next.n}, {when}</small></span>
     </button>
   )
@@ -238,16 +240,15 @@ function Tracker({ c, today, pages, at, roll, onFill, onOpen, onTurn }) {
 }
 
 // What was added on top of the numbered drops: loose coins and bills at the bottom, worth exactly that much.
-const pera = (v) => (v < 1 ? `${Math.round(v * 100)}¢` : v < 1000 ? `₱${v}` : v < 1e6 ? `₱${v / 1000}K` : '₱1M')
-const looks = (p) => (p.v < 20 ? `maluwag mukha-${lugar(p.at).face} ${p.v < 10 ? 'maluwag--maliit' : ''}` : `maluwag maluwag--papel mukha-${lugar(p.at).face} ${papel(p.v)}`)
-const hawak = (list) => { const most = Math.max(0, ...list.map((p) => p.v)); return most >= 20 && papel(most) } // what the hand brings: the biggest of them
+const looks = (p) => (!isPaper(p.v) ? `maluwag mukha-${lugar(p.at).face} ${p.v < 10 ? 'maluwag--maliit' : ''}` : `maluwag maluwag--papel mukha-${lugar(p.at).face} ${papel(p.v)}`)
+const hawak = (list) => { const most = Math.max(0, ...list.map((p) => p.v)); return isPaper(most) && papel(most) } // what the hand brings: the biggest of them
 const Loose = ({ heap, sum }) => {
   const high = taas(heap)
   return (
     <ul className="bunton" role="img" aria-label={high ? HOME.loose(sum) : undefined} aria-hidden={!high || undefined} style={{ '--heap': high }}>
       {heap.map((p) => {
         const { x, up, turn } = lugar(p.at)
-        return <li key={p.id} className={looks(p)} style={{ left: `${(x / BUNTON) * 100}%`, bottom: `${(up / high) * 100}%`, zIndex: p.at, '--ikot': `${turn}deg` }}><b>{pera(p.v)}</b></li>
+        return <li key={p.id} className={looks(p)} style={{ left: `${(x / BUNTON) * 100}%`, bottom: `${(up / high) * 100}%`, zIndex: p.at, '--ikot': `${turn}deg` }}><b>{onLoose(p.v)}</b></li>
       })}
     </ul>
   )
@@ -267,7 +268,7 @@ export function Full({ c, act, early, onFinish, onOpen }) {
   }, [opened])
   useEffect(() => {
     const more = act ? total(c) - total(act.from) : 0
-    rinig(c.kind, { out: more < 0, paper, into: more > 0, bill: paper && more > 0 && c.amount })
+    rinig(c.kind, { out: more < 0, paper, into: more > 0, bill: paper && more > 0 && tulad(c.amount) })
     if (more > 0) tunog(paper ? 'papel' : 'barya-dami', 300)
   }, [act])
   const all = paper ? 25 : 30, lay = rows(all), inside = early ? filled(c).size : all, low = early && total(c) < c.goal / 2

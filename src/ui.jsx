@@ -2,8 +2,8 @@ import { useEffect, useId, useRef } from 'react'
 import PATHS from './icons.js'
 import { LILA } from './lila.js'
 import { LILAC, papel } from './art.js'
-import { peso } from './format.js'
-import { COMMON } from './words.js'
+import { money, onCoin, peso } from './format.js'
+import { COMMON } from './wika.js'
 
 export function Icon({ name }) {
   const [front, shade] = PATHS[name]
@@ -21,16 +21,16 @@ export const Button = ({ look, wide, small, className = '', ...rest }) => (
 )
 
 // With options it is a dropdown: each one is a value, or a value and its text. `end` is a button inside the box.
-export function Field({ label, hint, error, peso, options, end, children, ...input }) {
+export function Field({ label, hint, error, peso: amount, options, end, children, ...input }) {
   const id = useId()
   const note = error || hint
   const Box = options ? 'select' : 'input'
   return (
-    <div className={['ip-field', peso && 'ip-field--amount', error && 'is-error'].filter(Boolean).join(' ')}>
+    <div className={['ip-field', amount && 'ip-field--amount', error && 'is-error'].filter(Boolean).join(' ')}>
       <label className="ip-label" htmlFor={id}>{label}</label>
       <div className="ip-field__box">
-        {peso && <span className="ip-peso" aria-hidden="true">₱</span>}
-        <Box id={id} autoComplete="off" inputMode={peso ? 'decimal' : undefined} aria-invalid={!!error} aria-describedby={note ? id + 'n' : undefined} {...input}>
+        {amount && <span className="ip-peso" aria-hidden="true">{money().sign}</span>}
+        <Box id={id} autoComplete="off" inputMode={amount ? 'decimal' : undefined} aria-invalid={!!error} aria-describedby={note ? id + 'n' : undefined} {...input}>
           {options?.map((o) => { const [v, text = v] = [o].flat(); return <option key={v} value={v}>{text}</option> })}
         </Box>
         {options && <Icon name="next" />}
@@ -64,7 +64,7 @@ export function Lila({ name, from = 0 }) {
 // Quick amounts, as a row of coins. The chosen one keeps turning.
 export const Coins = ({ label, options, value, onPick }) => (
   <div className="coins" role="group" aria-label={label}>
-    {options.map(([v, text]) => <button key={v} type="button" className="coin-pick" data-tunog="barya" aria-pressed={v === value} onClick={() => onPick(v)}><b>{text}</b></button>)}
+    {options.map((v) => <button key={v} type="button" className="coin-pick" data-tunog="barya" aria-label={peso(v)} aria-pressed={v === value} onClick={() => onPick(v)}><b>{onCoin(v)}</b></button>)}
   </div>
 )
 

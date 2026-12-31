@@ -1,7 +1,7 @@
 // The money rules. No screens here: every function takes a challenge and returns a new one.
 // A circle counts as filled when a "drop" entry points at its number, so entries are the only record of money.
 // A drop that was taken out again becomes an "extra" that remembers its number in `was`.
-import { MONEY } from './words.js'
+import { MONEY } from './wika.js'
 
 const DAY = 864e5
 const parts = (s) => s.split('-').map(Number)
@@ -31,7 +31,8 @@ export function dateAt(freq, start, k) {
 const sum = (amounts) => Math.round(amounts.reduce((a, b) => a + b * 100, 0)) / 100
 
 // order: small first, big first, or mix. A mix deals every step out once, in the order of the luck numbers.
-export function makeChallenge({ name, kind, freq, amount, order = 'small', luck, start }, id = Date.now()) {
+// pera: the code of its currency, kept only when it is not the peso, so a record in pesos stays the way it always was.
+export function makeChallenge({ name, kind, freq, amount, order = 'small', luck, start, pera = 'PHP' }, id = Date.now()) {
   const dated = kind === 'same' || kind === 'growing'
   const count = dated ? COUNT[freq] : 100
   const steps = Array.from({ length: count }, (_, i) => (order === 'big' ? count - i : i + 1))
@@ -43,7 +44,7 @@ export function makeChallenge({ name, kind, freq, amount, order = 'small', luck,
   }))
   return {
     id, name, kind, freq, amount: kind === 'board' ? null : amount, order, start,
-    goal: sum(circles.map((c) => c.amount)), status: 'active', circles, entries: [],
+    goal: sum(circles.map((c) => c.amount)), status: 'active', circles, entries: [], ...(pera !== 'PHP' && { pera }),
   }
 }
 

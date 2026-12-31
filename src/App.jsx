@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { amend, fill, filled, isFull, missed, peak, streak, toISO, total } from './money.js'
-import { APP, BADGES, DONE, ENTRY, HOME, KINDS, LIPAT, LIST, MONEY, MOVE, REMIND, SETTINGS, TABS, TANSAN, TIPS, WARN, dropped, reached } from './words.js'
-import { brief, month, now, peso } from './format.js'
+import { APP, BADGES, DONE, ENTRY, HOME, KINDS, LIPAT, LIST, MONEY, MOVE, REMIND, SETTINGS, TABS, TANSAN, TIPS, WARN, WIKA, LANGUAGES, dropped, reached, setWika, wika } from './wika.js'
+import { brief, kay, month, nameOf, now, peso, setMoney } from './format.js'
+import { peraOf } from './pera.js'
 import { schedule } from './calendar.js'
-import { BRASO, DALIRI, LOGO, LOLA, SIMULA, TUBO, tansanPic } from './art.js'
+import { BRASO, DALIRI, LOGO, LOLA, SIMULA, TUBO, mayTatak, tansanPic } from './art.js'
 import { MAX, forget, keep, load, parse, resume, running, save, shelve, start } from './store.js'
 import { nextTansan, tansan } from './tansan.js'
 import { pahina, payag, tahimik, tigil, tunog } from './tunog.js'
@@ -11,7 +12,7 @@ import { Alert, Button, Dialog, Icon, Lila, Note, Sheet } from './ui.jsx'
 import { Kard } from './Kard.jsx'
 import { Pick, Setup } from './Setup.jsx'
 import { Amount, Drop, Full, Home, Next, Pangalan } from './Home.jsx'
-import { Earlier, Entries, Entry, Lipat, Mga, Money, Move, Paano, Reminder, byMonth } from './Sheets.jsx'
+import { Earlier, Entries, Entry, Lipat, Mga, Money, Move, Paano, Reminder, Wika, byMonth } from './Sheets.jsx'
 
 const listen = (event, target = window) => (run) => { target.addEventListener(event, run); return () => target.removeEventListener(event, run) }
 const onHash = listen('hashchange')
@@ -40,6 +41,7 @@ export default function App() {
   const today = useToday()
   const { active: c, past, settings } = state
   const mine = running(state)
+  setWika(settings.wika) // before anything below is drawn, since all of it reads its words and its money sign from there
 
   useEffect(() => setKept(save(state)), [state])
   useEffect(() => listen('storage')((e) => { if (e.key === 'puno') setState(load()) }), [])
@@ -96,8 +98,10 @@ export default function App() {
   const setup = mine.length < MAX && (view === 'pick' ? <Pick /> : KINDS[view] ? <Setup key={view} kind={view} today={today} onStart={begin} /> : null)
   const tab = ['tansan', 'history', 'settings'].includes(view) && (c || past.length) ? view : 'home'
   const caps = tansan(state, today)
+  setMoney(setup ? settings : (tab === 'home' && early) || c || settings)
   const page = setup ? view : tab !== 'home' ? tab : (early ?? c)?.kind
   useEffect(() => tahimik(!!settings.tahimik), [settings.tahimik])
+  useEffect(() => { document.documentElement.lang = LANGUAGES[wika()].lang; document.title = LANGUAGES[wika()].title }, [settings.wika])
   useEffect(() => { pahina(page); return tigil }, [view, page, c?.id])
   // What comes up by itself: the reminder, until this alkansya has one, and once, after the first drop has landed, the home screen.
   const quiet = tab === 'home' && !setup && !sheet && !early && c && !isFull(c)
@@ -120,7 +124,7 @@ export default function App() {
       <div className="top-notes">{problems}</div>
       {tab === 'home' && (early ? <Full c={early} early onOpen={setSheet} onFinish={() => setEarly(null)} /> : c
         ? <Home c={c} today={today} act={act} onFill={onFill} onOpen={setSheet} onFinish={() => (isFull(c) ? finish() : setSheet({ type: 'finish' }))} />
-        : past.length > 0 ? <Again paused={stopped.length > 0} onOpen={setSheet} /> : <Welcome onRestore={restore} />)}
+        : past.length > 0 ? <Again paused={stopped.length > 0} onOpen={setSheet} /> : <Welcome onOpen={setSheet} onRestore={restore} />)}
       {tab === 'tansan' && <Caps c={c} today={today} caps={caps} />}
       {tab === 'history' && <History c={c} past={past} onOpen={setSheet} onDelete={onDelete} />}
       {tab === 'settings' && <Settings c={c} today={today} settings={settings} onOpen={setSheet} onSet={set} onBackUp={backUp} onRestore={restore} />}
@@ -136,6 +140,7 @@ export default function App() {
       {sheet?.type === 'paano' && <Paano c={c} onClose={close} />}
       {sheet?.type === 'lipat' && <Lipat list={mine} now={c?.id} onPick={(id) => { setAct(null); change(resume(state, id)) }} onOld={stopped.length > 0 && (() => setSheet({ type: 'ituloy' }))} onClose={close} />}
       {sheet?.type === 'ituloy' && <Sheet title={LIPAT.old} onClose={close}><Mga list={stopped} onPick={(id) => go(resume(state, id), DONE.resumed)} /></Sheet>}
+      {sheet?.type === 'wika' && <Wika settings={settings} onSet={set} onClose={close} />}
       {sheet?.type === 'tips' && <Tips onClose={() => { set({ tipsDone: true }); close() }} />}
       {sheet?.type === 'backup' && <Alert good title={WARN.backup} text={WARN.backupText(sheet.name)} keep={WARN.backupKeep} act={WARN.backupAct} onClose={close} onAct={backedUp} />}
       {sheet?.type === 'stop' && <Alert title={WARN.stop(c.name)} text={WARN.stopText} keep={WARN.stopKeep} act={WARN.stopAct} onClose={close} onAct={() => go(shelve(state, 'stopped'), DONE.stopped(c.name))} />}
@@ -151,7 +156,7 @@ export default function App() {
         onResume={() => go(resume(state, sheet.id), DONE.resumed)} onDelete={() => setSheet({ type: 'delete', id: sheet.id })} />}
       {sheet?.type === 'delete' && <Alert title={WARN.delete(past.find((x) => x.id === sheet.id).name)} text={WARN.deleteText}
         keep={WARN.deleteKeep} act={WARN.deleteAct} onClose={close} onAct={() => change(forget(state, sheet.id))} />}
-      {sheet?.type === 'restore' && <Alert title={WARN.replace} text={WARN.replaceText(sheet.next.active, sheet.next.active && total(sheet.next.active))}
+      {sheet?.type === 'restore' && <Alert title={WARN.replace} text={kay(sheet.next.active, () => WARN.replaceText(sheet.next.active, sheet.next.active && total(sheet.next.active)))}
         keep={WARN.replaceKeep} act={WARN.replaceAct} onClose={close} onAct={() => change(sheet.next)} />}
     </>
   )
@@ -174,12 +179,14 @@ const FilePick = ({ className, onFile, children }) => (
   </label>
 )
 
-const Welcome = ({ onRestore }) => (
+// The language and the currency are here too, since there is no Settings before the first alkansya.
+const Welcome = ({ onOpen, onRestore }) => (
   <main className="simula">
+    <button type="button" className="simula__wika" aria-label={`${WIKA.title} / ${WIKA.both}`} aria-haspopup="dialog" onClick={() => onOpen({ type: 'wika' })}><Icon name="wika" />{wika().toUpperCase()}</button>
     <img className="simula__logo" src={LOGO} alt={APP.name} />
     <div className="simula__pic" role="img" aria-label={APP.heroAlt}>
       {/* she, the fingers behind the coin, the coin, then her hand: the last three move as one arm */}
-      <div className="eksena">
+      <div className={`eksena ${mayTatak() ? '' : 'walang-tatak'}`}>
         <Lila name="babae" />
         <img src={SIMULA} alt="" />
         <img className="braso" src={DALIRI} alt="" />
@@ -214,7 +221,6 @@ function useAddToHome() {
   if (installed()) return null
   return prompt ? async () => { prompt.prompt(); await prompt.userChoice; setInstall(null) } : undefined
 }
-const BY_HAND = /iPhone|iPad/.test(navigator.userAgent) ? TIPS.iphone : TIPS.android
 
 function Tips({ onClose }) {
   const add = useAddToHome()
@@ -224,7 +230,7 @@ function Tips({ onClose }) {
         <img className="icon" src="/icon-192.png" alt="" />
         <h2 className="pangalan">{TIPS.title}</h2>
         <p>{TIPS.text}.</p>
-        {add ? <Button wide onClick={async () => { await add(); onClose() }}>{TIPS.add}</Button> : <p className="ip-note">{BY_HAND}</p>}
+        {add ? <Button wide onClick={async () => { await add(); onClose() }}>{TIPS.add}</Button> : <p className="ip-note">{/iPhone|iPad/.test(navigator.userAgent) ? TIPS.iphone : TIPS.android}</p>}
         <Button look="quiet" wide onClick={onClose}>{TIPS.later}</Button>
       </div>
     </Dialog>
@@ -357,6 +363,7 @@ function Settings({ c, today, settings, onOpen, onSet, onBackUp, onRestore }) {
         </ul>
       </section>}
       <ul className="grupo">
+        <Row icon="wika" title={`${WIKA.title} / ${WIKA.both}`} sub={`${LANGUAGES[wika()].name}, ${nameOf(peraOf(settings).code)}`} onClick={() => onOpen({ type: 'wika' })} />
         <li>
           <button type="button" className="row" role="switch" aria-checked={!settings.tahimik} aria-label={SETTINGS.sound} data-tunog="" onClick={() => onSet({ tahimik: !settings.tahimik })}>
             <Tile icon="tunog" /><span><b>{SETTINGS.sound}</b><small>{settings.tahimik ? SETTINGS.soundOff : SETTINGS.soundOn}</small></span><i className="switch" />

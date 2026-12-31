@@ -1,7 +1,7 @@
 // Draws the card to share, on the phone itself. Nothing is sent or kept: it is gone when the sheet is closed.
-import { HAND, KARD_BUNTON, LILAC, LIWANAG, LOGO, SAYA, TOP, HAWAK, BILLS, barya } from './art.js'
+import { HAND, KARD_BUNTON, LILAC, LIWANAG, LOGO, SAYA, TOP, HAWAK, BILLS, barya, mayTatak, tulad } from './art.js'
 import { LILA } from './lila.js'
-import { KARD } from './words.js'
+import { KARD, SETUP, isUnnamed } from './wika.js'
 
 export const LAPAD = 1080, TAAS = 1440
 const BABA = 1268 // where the strip with the logo begins
@@ -26,8 +26,8 @@ function hati(x, text, wide) { // into lines that fit
 // c: the alkansya; start: it was just begun; early: opened before it was full; selfie: a picture, or none
 export async function pintahan(canvas, { c, start, early, selfie }) {
   const css = getComputedStyle(canvas), v = (n) => css.getPropertyValue(n).trim(), part = (n) => parseFloat(v(n)) / 100
-  const paper = c.kind === 'bill', bill = BILLS.includes(c.amount) ? BILLS.indexOf(c.amount) : c.amount > 1000 ? 4 : 0
-  const need = [LOGO, LILAC, ...LIWANAG, ...(start ? [TOP[c.kind], HAND[c.kind], HAWAK[paper ? 1 : 0]] : [paper ? KARD_BUNTON.papel : KARD_BUNTON.barya, ...SAYA, ...[1, 2, 3, 4].map(barya)])]
+  const paper = c.kind === 'bill', bill = BILLS.indexOf(tulad(c.amount)), name = isUnnamed(c.name) ? SETUP.noName : c.name
+  const need = [LOGO, LILAC, ...LIWANAG, ...(start ? [TOP[c.kind], HAND[c.kind], HAWAK[paper ? 1 : mayTatak() ? 0 : 2]] : [paper ? KARD_BUNTON.papel : KARD_BUNTON.barya, ...SAYA, ...[1, 2, 3, 4].map(barya)])]
   const [logo, lilac, lit, deep, ...own] = await Promise.all(need.map(kuha))
   await Promise.all(['400 100px Bitter', '500 44px "Alegreya Sans"', '700 44px "Alegreya Sans"'].map((f) => document.fonts?.load(f)))
   const x = canvas.getContext('2d'), W = LAPAD, H = TAAS
@@ -101,7 +101,7 @@ export async function pintahan(canvas, { c, start, early, selfie }) {
   let size = 104; do x.font = `400 ${size -= 4}px Bitter`; while (Math.max(...title.map((t) => x.measureText(t).width)) > W - 150)
   for (const t of title) { x.fillText(t, 84, y); y += size * .98 }
   x.font = '500 46px "Alegreya Sans"'; y -= size * .98 - 72
-  for (const t of hati(x, start ? KARD.startLine(c.name) : KARD.fullLine(c.name), W - 170).slice(0, 2)) { x.fillText(t, 86, y); y += 52 }
+  for (const t of hati(x, start ? KARD.startLine(name) : KARD.fullLine(name), W - 170).slice(0, 2)) { x.fillText(t, 86, y); y += 52 }
 
   // where others can start too
   x.fillStyle = v('--papel'); x.fillRect(0, BABA, W, H - BABA)

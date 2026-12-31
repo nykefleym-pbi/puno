@@ -3,8 +3,8 @@ import AT from './eksena.js'
 import { barya } from './barya.js'
 import { peso } from './format.js'
 import { total } from './money.js'
-import { BUKAS } from './words.js'
-import { LAMAN, SAYA, eksena, papel } from './art.js'
+import { BUKAS } from './wika.js'
+import { LAMAN, SAYA, eksena, isPaper, papel } from './art.js'
 import { hina, tela, tunog } from './tunog.js'
 import { Button, Lila } from './ui.jsx'
 
@@ -50,7 +50,7 @@ export function Bukas({ c, early, onOpen, onEnd }) {
   const el = useRef(null), k = EKSENA[c.kind], level = Math.min(1, total(c) / c.goal), done = useRef({ onOpen, onEnd })
   done.current = { onOpen, onEnd }
   useLayoutEffect(() => palabas(el.current, { c, k, level, early, onOpen: () => done.current.onOpen(), onEnd: () => done.current.onEnd() }), [])
-  const paper = c.kind === 'bill', mixed = barya(c).filter((p) => p.v >= 20)
+  const paper = c.kind === 'bill', mixed = barya(c).filter((p) => isPaper(p.v))
   const piece = (i) => (paper ? i % 6 !== 5 : mixed.length > 0 && i % 5 === 4) ? `lilipad--papel ${papel(paper ? c.amount : mixed[i % mixed.length].v)}` : `mukha-${(i % 4) + 1}`
   const [dx, dy] = k.dulo, [ax, ay, aw] = AT[k.gamit]
   return (

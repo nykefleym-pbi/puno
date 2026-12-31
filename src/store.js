@@ -1,6 +1,7 @@
 // The record lives in this browser only. Anything read back, from storage or a backup file, is checked first.
 import { settle, total } from './money.js'
-import { WARN } from './words.js'
+import { WARN, isWika } from './wika.js'
+import { isPera } from './pera.js'
 
 const KEY = 'puno'
 export const EMPTY = { app: 'puno', v: 1, active: null, past: [], settings: { time: '20:00', lastBackup: null, tipsDone: false } }
@@ -14,6 +15,7 @@ function isChallenge(c) {
   if (!c || typeof c.name !== 'string' || !FREQS[c.kind]?.includes(c.freq) || !isDate(c.start) || !isMoney(c.goal)) return false
   if (!Number.isFinite(c.id) || !['active', 'stopped', 'finished'].includes(c.status)) return false
   if (!Array.isArray(c.circles) || !c.circles.length || !Array.isArray(c.entries) || !isTime(c.paalala)) return false
+  if (c.pera !== undefined && !isPera(c.pera)) return false
   const dated = c.kind === 'same' || c.kind === 'growing'
   const slotOk = (s) => (dated ? Number.isInteger(s) && s >= 0 && s < 5000 : s === null)
   const numbers = new Set(c.circles.map((x) => x?.n))
@@ -28,6 +30,9 @@ function isChallenge(c) {
   )
 }
 
+// The language (wika) and the currency for new alkansyas (pera) are there once they are picked. Without them it is Tagalog and the peso.
+const known = ({ wika, pera, ...rest }) => ({ ...rest, ...(isWika(wika) && { wika }), ...(isPera(pera) && { pera }) })
+
 export function parse(text) {
   let s
   try { s = JSON.parse(text) } catch { s = null }
@@ -35,7 +40,7 @@ export function parse(text) {
     (s.active === null || isChallenge(s.active))
   if (!ok) throw new Error(WARN.badFileText)
   // records from before Dec 28, 2026 kept every number filled after money was taken out
-  return front({ ...EMPTY, active: s.active && settle(s.active), past: s.past.map(settle), settings: { ...EMPTY.settings, ...s.settings } })
+  return front({ ...EMPTY, active: s.active && settle(s.active), past: s.past.map(settle), settings: known({ ...EMPTY.settings, ...s.settings }) })
 }
 
 export function load() {

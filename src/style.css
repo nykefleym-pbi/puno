@@ -105,6 +105,8 @@ small { font-size: .9375rem; }
 .kamay img { width: 100%; }
 .hawak { position: absolute; left: 17.4%; top: 76.5%; width: 21%; height: 23.5%; background: url("pics/hawak.webp") var(--ika) 0 / 500% 100%; } /* the money, between the fingers */
 .hawak--piso { left: 16.4%; top: 79.5%; width: 23.2%; height: 19.5%; background: url("pics/hawak-piso.webp") var(--balat, 0%) 0 / 400% 100%; }
+.walang-tatak .hawak--piso { background-image: url("pics/hawak-wala.webp"); } /* the coin without a ₱, for other money */
+.walang-tatak :is(.is-in--piso, .kusing) { background-image: url("pics/hulog-wala.webp"); }
 .alk--growing { --balat: 33.333%; }
 .alk--board { --balat: 66.667%; }
 .alk--bill { --balat: 100%; }
@@ -304,12 +306,13 @@ small { font-size: .9375rem; }
 .kard__acts > :only-child { grid-column: 1 / -1; }
 
 /* ---------- the starting page ---------- */
-.simula { --lila: #4b2579; min-height: 100dvh; display: flex; flex-direction: column; align-items: center; text-align: center; padding: calc(16px + env(safe-area-inset-top)) 20px 0; }
+.simula { position: relative; --lila: #4b2579; min-height: 100dvh; display: flex; flex-direction: column; align-items: center; text-align: center; padding: calc(16px + env(safe-area-inset-top)) 20px 0; }
 html:has(.simula) { background: #fef7f5; }
 .ip-btn--lila { width: 100%; max-width: 400px; min-height: 60px; gap: 18px; font-size: 1.375rem; color: #fff; background: var(--lila); border-radius: 99px; box-shadow: 0 6px 14px rgba(75, 37, 121, .22); }
 .ip-btn--lila:active { background: #381a5e; }
 .ip-btn--lila .ip-ic { width: 22px; height: 22px; }
 .simula__logo { width: min(46%, 210px); }
+.simula__wika { position: absolute; z-index: 1; top: calc(8px + env(safe-area-inset-top)); right: 8px; min-width: 48px; min-height: 48px; padding: 8px 12px; display: flex; align-items: center; gap: 6px; font: 700 1.0625rem/1 var(--text); color: #2a1548; background: none; border: 0; cursor: pointer; }
 .simula__pic { flex: 1 1 0; min-height: 120px; max-height: 350px; width: 100%; margin: 10px 0 4px; display: grid; place-items: center; container-type: size; }
 .eksena { position: relative; width: min(100cqw, 100cqh * 760 / 541); aspect-ratio: 760 / 541; }
 .eksena > *, .eksena .braso { position: absolute; inset: 0; width: 100%; height: 100%; }

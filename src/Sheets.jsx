@@ -1,7 +1,8 @@
 import { Fragment, useRef, useState } from 'react'
 import { addMoney, amend, dueOf, endDate, filled, missed, moveDates, total } from './money.js'
-import { fullDay, month, now, peso, readAmount } from './format.js'
-import { ENTRY, HOME, HOW_OFTEN, LIPAT, LIST, MONEY, MOVE, PAANO, REMIND, SETUP } from './words.js'
+import { fullDay, kay, money, month, nameOf, now, peso, readAmount } from './format.js'
+import { ENTRY, HOME, HOW_OFTEN, LANGUAGES, LIPAT, LIST, MONEY, MOVE, PAANO, REMIND, SETUP, WIKA, wika } from './wika.js'
+import { PERA, peraOf } from './pera.js'
 import { googleLink, icsFile, schedule } from './calendar.js'
 import { MAX, download } from './store.js'
 import { papel } from './art.js'
@@ -36,7 +37,7 @@ export function Money({ c, today, onChange, onClose }) {
     <Sheet title={MONEY.title} onDone={save} onClose={onClose}>
       <Choice quiet label={MONEY.what} value={type} onPick={pick(setType)} options={[['extra', MONEY.extra], ['out', MONEY.out]]} />
       <Field peso label={MONEY.amount} value={text} onChange={(e) => pick(setText)(e.target.value)} error={error} hint={type === 'extra' ? MONEY.extraHint : MONEY.outHint}>
-        <Coins label={SETUP.quick} value={amount} onPick={(v) => pick(setText)(String(v))} options={[20, 50, 100, 500].map((v) => [v, peso(v)])} />
+        <Coins label={SETUP.quick} value={amount} onPick={(v) => pick(setText)(String(v))} options={money().quick.same} />
       </Field>
       {type === 'extra' && <Galing value={note} onPick={setNote} />}
     </Sheet>
@@ -78,7 +79,7 @@ export const Mga = ({ list, now, onPick }) => (
     {list.map((c) => (
       <li key={c.id}>
         <button type="button" className={`banda hugis kulay--${c.kind}`} aria-current={c.id === now || undefined} onClick={() => onPick(c.id)}>
-          <b>{c.name}</b><small>{LIST.of(total(c), c.goal)}{c.id === now ? `, ${LIPAT.now}` : c.status !== 'active' && `, ${LIST.status[c.status]}`}</small>
+          <b>{c.name}</b><small>{kay(c, () => LIST.of(total(c), c.goal))}{c.id === now ? `, ${LIPAT.now}` : c.status !== 'active' && `, ${LIST.status[c.status]}`}</small>
         </button>
       </li>
     ))}
@@ -101,6 +102,15 @@ export const Paano = ({ c, onClose }) => (
       {PAANO.steps(c, pagesOf(c).length > 1).map(([icon, title, text]) => <li key={title}><span className="tile"><Icon name={icon} /></span><span><b>{title}</b>{text}</span></li>)}
     </ul>
     <p className="ip-note"><b>{HOME.count(filled(c).size, c.circles.length)}</b>, {c.kind === 'bill' ? HOME.each(c.amount) : c.kind === 'board' ? HOME.board : HOW_OFTEN[c.freq]}.</p>
+  </Sheet>
+)
+
+// Both show at once, behind the sheet. The currency is only for alkansyas that are still to come, and the note says so.
+export const Wika = ({ settings, onSet, onClose }) => (
+  <Sheet title={WIKA.title} onClose={onClose}>
+    <Field label={WIKA.wika} value={wika()} onChange={(e) => onSet({ wika: e.target.value })} options={Object.entries(LANGUAGES).map(([code, { name }]) => [code, name])} />
+    <Field label={WIKA.pera} value={peraOf(settings).code} onChange={(e) => onSet({ pera: e.target.value })} hint={WIKA.note}
+      options={Object.values(PERA).map(({ code, sign }) => [code, `${sign.trim() === code ? code : `${sign} ${code}`}, ${nameOf(code)}`])} />
   </Sheet>
 )
 
@@ -146,7 +156,7 @@ export function Reminder({ c, today, time: usual, must, onSet, onClose }) {
 export function Earlier({ c, busy, onResume, onDelete, onClose }) {
   return (
     <Sheet title={c.name} onClose={onClose}>
-      <div><Amount n={total(c)} /><p>{LIST.of(total(c), c.goal)}, {LIST.status[c.status]}</p></div>
+      <div><Amount n={total(c)} c={c} /><p>{kay(c, () => LIST.of(total(c), c.goal))}, {LIST.status[c.status]}</p></div>
       <Entries c={c} />
       {c.status === 'stopped' && (busy ? <p className="ip-note">{LIST.busy}</p> : <Button wide onClick={onResume}>{LIST.resume}</Button>)}
       <Button look="danger" wide onClick={onDelete}>{LIST.delete}</Button>
@@ -199,7 +209,7 @@ function Hila({ onLeft, onRight, children }) {
 export function Entries({ c, onPick, onDelete }) {
   const Row = onPick ? 'button' : 'div', Item = onPick ? Hila : 'li'
   if (!c.entries.length) return <p className="wala">{LIST.empty}</p>
-  return byMonth(c).map(([key, list]) => (
+  return kay(c, () => byMonth(c).map(([key, list]) => (
     <Fragment key={key}>
       <h3 className="buwan">{month(key)}</h3>
       <ul className="listahan">
@@ -214,5 +224,5 @@ export function Entries({ c, onPick, onDelete }) {
         ))}
       </ul>
     </Fragment>
-  ))
+  )))
 }

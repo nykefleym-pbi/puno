@@ -1,9 +1,10 @@
 // The loose money: what every dagdag looks like at the bottom of the alkansya, always worth exactly what is there.
 import { signed } from './money.js'
+import { peraOf } from './pera.js'
 
-// Coins up to ₱10, bills from ₱20. Past ₱1,000 a bill stands for a bundle.
+// Coins up to ₱10, bills from ₱20, or from the smallest bill of another currency. Past ₱1,000 a bill stands for a bundle.
 const WORTH = [1e6, 5e5, 1e5, 5e4, 1e4, 5000, 1000, 500, 100, 50, 20, 10, 5, 1].map((v) => v * 100) // in centavos
-const UP = [...WORTH.filter((v) => v >= 2000).reverse(), 1000, 500] // small ones become a bill if they can, or else a bigger coin
+const up = (paper) => [...WORTH.filter((v) => v >= paper).reverse(), ...WORTH.filter((v) => v < paper && (v > 100 || paper < 2000))] // small ones become a bill if they can, or else a bigger coin
 export const BUNTON = 8 // how many lie side by side; with more than that, small ones are changed
 
 // The same id always breaks an amount the same way, so the heap looks the same every time the app opens.
@@ -37,7 +38,7 @@ function group(heap, sum) {
   }
   return best.get(sum)
 }
-const swap = (heap) => { for (const to of UP) { const from = group(heap, to); if (from) return { to, from } } }
+const swap = (heap, sizes) => { for (const to of sizes) { const from = group(heap, to); if (from) return { to, from } } }
 
 // Taking out: the pieces that fit, the biggest first, and only then is one broken and its change put back.
 const take = (heap, owed) => {
@@ -49,6 +50,7 @@ const take = (heap, owed) => {
 // Each piece: what it is worth, `at`, its place in the heap, and `from`, the small ones it was changed for.
 export function barya(c) {
   let heap = []
+  const sizes = up(peraOf(c).bills[0] * 100)
   for (const e of c.entries) {
     if (e.type === 'drop') continue
     let owed = -Math.round(signed(e) * 100), k = 0
@@ -61,7 +63,7 @@ export function barya(c) {
     }
     if (owed < 0) for (const v of e.type === 'out' ? fewest(-owed) : handful(-owed, e.id)) put(v, free())
     while (heap.length > BUNTON) {
-      const found = swap(heap)
+      const found = swap(heap, sizes)
       if (!found) break
       heap = heap.filter((p) => !found.from.includes(p))
       put(found.to, Math.min(...found.from.map((p) => p.at)), found.from)
