@@ -128,6 +128,7 @@ small { font-size: .9375rem; }
 .panungkit--patpat > b { background-image: url("pics/patpat.webp"); left: -22px; width: 44px; height: 55px; }
 .ikid { position: absolute; left: 16.4%; top: 82.5%; width: 23.4%; aspect-ratio: 264 / 152; rotate: 11deg; background: url("pics/ikid.webp") 0 0 / 100% 100%; } /* what the string hangs from */
 .ikid--bola { left: 18.4%; top: 80%; width: 18.6%; aspect-ratio: 1; rotate: none; background-image: url("pics/bola.webp"); }
+.kamay--haba .ikid { left: 6.95%; top: 88.33%; width: 9.92%; } .kamay--haba .ikid--bola { left: 7.8%; top: 86.67%; width: 7.88%; }
 .papel { display: block; aspect-ratio: 1; background: url("pics/papel.webp") var(--ika) 0 / 500% 100%; }
 .is-in--piso { aspect-ratio: 1; background: url("pics/hulog.webp") 100% 0 / 1200% 100%; } /* twelve turns of the same coin, side by side */
 
@@ -232,7 +233,8 @@ small { font-size: .9375rem; }
 /* The bottle, whole and clear: the far wall, the coins, the near wall with its label and the light on it. --b is how wide its picture is: the bottle in it takes the whole width of the app, and its neck stands beside the words. */
 .bote { --b: calc(var(--wide) * 1.17); --x: 50%; --y: 35.6%; }
 .bahay .bote { flex: none; display: block; width: var(--b); margin: 20px calc(var(--wide) * -.085) 0; }
-.bote .kamay { width: 40%; left: calc(var(--x) - 11.2%); }
+.bote .kamay { width: 94.4%; left: calc(var(--x) - 11.2%); transform-origin: 12% 98.7%; } /* its sleeve goes on past the edge of the screen */
+.bote .hawak--piso { left: 6.95%; top: 86.33%; width: 9.83%; height: 13%; }
 .bote__likod, .mga-barya { position: absolute; left: 0; top: 0; width: 100%; aspect-ratio: 780 / 1120; }
 .mga-barya > div { position: absolute; inset: 0; }
 .mga-barya > :first-child { filter: brightness(.6) saturate(.9); }

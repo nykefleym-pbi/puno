@@ -25,7 +25,7 @@ export function Alkansya({ kind, amount, waiting, top, coins, className = '', ch
       <div className="alk__top">
         {whole ? <img className="bote__harap" src={BOTE[1]} alt="" /> : top || <img src={TOP[kind]} alt="" />}
         <div className="alk__slot" aria-hidden="true">
-          <span className={`kamay ${waiting ? 'is-waiting' : 'is-wala'}`}><img src={kind === 'dates' ? ABOT : HAND[kind]} alt="" /><i className={`hawak ${mayPapel({ kind }) ? papel(amount) : 'hawak--piso'}`} /></span>
+          <span className={`kamay ${waiting ? 'is-waiting' : 'is-wala'}`}><img src={ABOT[kind] ?? HAND[kind]} alt="" /><i className={`hawak ${mayPapel({ kind }) ? papel(amount) : 'hawak--piso'}`} /></span>
         </div>
       </div>
       <div className="alk__loob" aria-hidden="true" />

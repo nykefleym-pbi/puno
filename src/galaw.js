@@ -194,8 +194,8 @@ export function galaw(alk, { kind, bill, resting, again, papel, hold, fell, rain
       tool.innerHTML = '<i></i><b></b>'
       if (parent === slot) { // its reel or knob held by the same fingers that put the money in
         const h = hand.cloneNode(true), w = o.width * .58
-        h.className = 'kamay'; h.lastChild.className = `ikid ${paper ? 'ikid--bola' : ''}`; h.prepend(h.lastChild); tool.append(h)
-        Object.assign(h.style, { width: `${w}px`, left: `${w * -.28}px`, bottom: `${long - w * .13}px` })
+        h.className = `kamay ${kind === 'bottle' ? 'kamay--haba' : ''}`; h.lastChild.className = `ikid ${paper ? 'ikid--bola' : ''}`; h.prepend(h.lastChild); tool.append(h)
+        Object.assign(h.style, { width: `${w * (kind === 'bottle' ? 2.36 : 1)}px`, left: `${w * -.28}px`, bottom: `${long - w * .13}px` })
       }
       run(tool, rig, { duration: end })
       gone.forEach((g, i) => {

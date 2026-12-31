@@ -15,7 +15,7 @@ import { Button, Lila } from './ui.jsx'
 // Everything is drawn on a sheet of 200 by 270; --u in style.css is one unit of it. y starts 70 above the drawings.
 const row3 = (xs, ys, dip = 0) => ys.flatMap((y) => xs.map((x, i) => [x, y - Math.abs(i - 2) * dip]))
 // The calendar shows every month that has money, one page under the other; on each lie its bills, on the dates that are in. K: a unit of its drawing.
-const K = 112 / 440, SENTRO = [100, 135], LAPIT_KAL = 1.5, ABOT_W = 215 // the middle of its page, how close it comes to be emptied, and the hand
+const K = 112 / 440, SENTRO = [100, 135], ABOT_W = 215 // the middle of its page, and how wide the hand is
 const pahinaNg = (c) => {
   const pages = pagesOf(c), done = filled(c)
   return pages.map((cells) => {
@@ -98,7 +98,7 @@ export function Bukas({ c, early, onOpen, onEnd }) {
         {Array.from({ length: BUHOS }, (_, i) => <i key={i} data-buhos="" className={`lilipad is-tago ${piece(i)}`} style={{ left: u(k.butas[0]), top: u(k.butas[1] + 70) }} />)}
         <div className="gamit" data-p="gamit">
           <div data-p="palo" style={{ transformOrigin: xy((178 - dx) * LAKI, (58 - dy) * LAKI) }}>
-            {dates ? <>{[1, 2, 3].map((n) => <i key={n} data-p={`bungkos-${n}`} className={`lilipad lilipad--papel is-tago ${papel(c.amount)} mukha-${n}`} style={{ rotate: `${n * 24 - 50}deg`, left: u(n * 2 - 3), top: u(5 - n) }} />)}<img src={ABOT} alt="" style={{ left: u(-.1254 * ABOT_W), top: u(-.928 * ABOT_W * (675 / 885)), width: u(ABOT_W) }} /></> : <img src={eksena(k.gamit)} alt="" style={{ left: u((ax * 2 - dx) * LAKI), top: u((ay * 2.7 - dy) * LAKI), width: u(aw * 2 * LAKI) }} />}
+            {dates ? <>{[1, 2, 3].map((n) => <i key={n} data-p={`bungkos-${n}`} className={`lilipad lilipad--papel is-tago ${papel(c.amount)} mukha-${n}`} style={{ rotate: `${n * 24 - 50}deg`, left: u(n * 2 - 3), top: u(5 - n) }} />)}<img src={ABOT.dates} alt="" style={{ left: u(-.1254 * ABOT_W), top: u(-.928 * ABOT_W * (675 / 885)), width: u(ABOT_W) }} /></> : <img src={eksena(k.gamit)} alt="" style={{ left: u((ax * 2 - dx) * LAKI), top: u((ay * 2.7 - dy) * LAKI), width: u(aw * 2 * LAKI) }} />}
             {bottle && ['talim-1', 'talim-2'].map((n) => { const [bx, by, bw] = AT[n]; return <img key={n} src={eksena(n)} data-p={n} alt="" style={{ left: u((bx * 2 - dx) * LAKI), top: u((by * 2.7 - dy) * LAKI), width: u(bw * 2 * LAKI), transformOrigin: xy((83.5 - bx * 2) * LAKI, (59 - by * 2.7) * LAKI), zIndex: -1 }} /> })}
             {c.kind === 'same' && <img src={eksena('susi')} data-p="susi" alt="" style={{ left: u((13 - dx) * LAKI), top: u((60 - dy) * LAKI), width: u(38 * LAKI) }} />}
           </div>
@@ -170,9 +170,13 @@ function palabas(el, { c, k, level, early, onOpen, onEnd }) {
   } else if (kind === 'dates') {
     // the hand sweeps the bills off a page, the page turns up, and there is the next one; with more pages it goes faster
     const n = k.mga.length, per = n === 1 ? 1900 : n < 4 ? 1250 : Math.max(430, 1100 - n * 60), sweep = per * .68, start = GAMIT + 250, isaIsa = n < 4
-    const near = (x, y) => { const [a, b] = sheet(x, y); return [SENTRO[0] + (a - SENTRO[0]) * LAPIT_KAL, 90 + (b - SENTRO[1]) * LAPIT_KAL] } // where that is once it is close
+    // It comes close to be emptied, but all of it, from its nail down, stays between the words at the top and the button.
+    const all0 = el.getBoundingClientRect(), one = all0.width / 200 || 2, above = p('sabi').getBoundingClientRect().bottom - all0.top + 6, below = el.querySelector('.bukasan__laktaw').getBoundingClientRect().top - all0.top - 10
+    const TAAS_K = -15, BABA_K = 189, room = all0.width ? (below - above) / one : 306, lapit = Math.max(.8, Math.min(1.5, room / (BABA_K - TAAS_K)))
+    const gitna = (all0.width ? (above - all0.height / 2) / one + 65 : -86) + Math.max(0, room - lapit * (BABA_K - TAAS_K)) / 2 + (SENTRO[1] - TAAS_K) * lapit
+    const near = (x, y) => { const [a, b] = sheet(x, y); return [SENTRO[0] + (a - SENTRO[0]) * lapit, gitna + (b - SENTRO[1]) * lapit] } // where that is once it is close
     const zoom = (z, up) => ({ transform: `translate(0, ${u(up)}) scale(${z})` })
-    track(p('sabit'), [[LAYO + 200, zoom(1, 0), smooth], [GAMIT + 100, zoom(LAPIT_KAL, 90 - SENTRO[1])]])
+    track(p('sabit'), [[LAYO + 200, zoom(1, 0), smooth], [GAMIT + 100, zoom(lapit, gitna - SENTRO[1])]])
     const daan = [[0, 385, 105], [.3, 45, 110], [.4, 40, 220], [.67, 380, 222], [.76, 385, 312], [1, 45, 315]] // its way over a page: when, and where
     const keys = k.mga.flatMap((_, i) => daan.map(([f, x, y]) => [start + i * per + f * sweep, ...near(x, y)]))
     const saan = (t) => { const i = keys.findIndex(([ms]) => ms >= t); if (i < 0) return keys.at(-1).slice(1); if (!i) return keys[0].slice(1); const [a, b] = [keys[i - 1], keys[i]], f = (t - a[0]) / (b[0] - a[0]); return [a[1] + (b[1] - a[1]) * f, a[2] + (b[2] - a[2]) * f] }
@@ -186,7 +190,7 @@ function palabas(el, { c, k, level, early, onOpen, onEnd }) {
         const [f0, x0] = daan[h * 2], [f1, x1] = daan[h * 2 + 1], row = p(`hanay-${i}-${h}`), a = t0 + f0 * sweep, b = t0 + f1 * sweep
         if (!isaIsa) return track(row, [[a + 30, { opacity: 1, transform: 'none' }, 'ease-in'], [b, { opacity: 1, transform: `translateX(${x1 < x0 ? -42 : 42}%)` }], [b + 50, { opacity: 0, transform: `translateX(${x1 < x0 ? -46 : 46}%)` }]])
         for (const x of row.children) { // each one goes when the fingers are there
-          const { x: bx, y: by } = x.dataset, t = a + ((bx - x0) / (x1 - x0)) * (b - a), [hx, hy] = saan(t + 150), [px, py] = near(+bx, +by), go = `translate(${u((hx - px) / LAPIT_KAL)}, ${u((hy - py) / LAPIT_KAL)})`
+          const { x: bx, y: by } = x.dataset, t = a + ((bx - x0) / (x1 - x0)) * (b - a), [hx, hy] = saan(t + 150), [px, py] = near(+bx, +by), go = `translate(${u((hx - px) / lapit)}, ${u((hy - py) / lapit)})`
           track(x, [[t, { opacity: 1, transform: 'none' }, 'ease-in'], [t + 150, { opacity: 1, transform: `${go} rotate(20deg)` }], [t + 151, { opacity: 0, transform: `${go} rotate(20deg)` }]])
         }
         sound('dikit', a + 40, .6); sound('papel', a + 110, .7); if (isaIsa) { sound('dikit', (a + b) / 2, .5); sound('papel', b - 60, .5) }
