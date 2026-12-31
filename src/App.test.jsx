@@ -8,7 +8,7 @@ import { dala, parse, resume, running, salubong, shelve, start } from './store.j
 import v1 from './v1-record.json?raw'
 
 const user = userEvent.setup()
-const drop = () => user.click(screen.getByRole('button', { name: /^(Ihulog|Itago) ang ₱/ })) // the main button
+const drop = () => user.click(screen.getByRole('button', { name: /^(Ihulog|Itago|Idikit) ang ₱/ })) // the main button
 const button = (name) => screen.getByRole('button', { name })
 const tap = (name) => user.click(button(name))
 const go = async (hash) => { await act(async () => { location.hash = hash; window.dispatchEvent(new HashChangeEvent('hashchange')) }) }
@@ -234,8 +234,34 @@ test('the calendar: a bill on each date, today first, any date with a tap, and a
   expect(jar().getByText('₱50')).toBeTruthy()
   await tap(/Jan 10, ₱50, hindi pa/)
   expect(jar().getByText('₱100')).toBeTruthy()
+  const page = (name) => screen.getByLabelText(new RegExp(name)).closest('.buwanan')
   await open('2027-02-01')
   expect(button(/Feb 1, ₱50, hindi pa/)).toBeTruthy()
+  expect([page('Jan 10,'), page('Feb 1,'), page('Mar 1,')].map((x) => x.style.visibility)).toEqual(['hidden', 'visible', 'hidden'])
+  const at = (y) => ({ touches: [{ clientX: 100, clientY: y }], cancelable: true }), swipe = (from, to) => { const x = page('Feb 1,').parentElement; fireEvent.touchStart(x, at(from)); fireEvent.touchMove(x, at((from + to) / 2)); fireEvent.touchMove(x, at(to)); fireEvent.touchEnd(x) }
+  swipe(500, 100) // up: the next month is under it
+  expect(button(/Mar 1, ₱50, hindi pa/)).toBeTruthy()
+  swipe(100, 500) // and down lays it back
+  expect(button(/Feb 1, ₱50, hindi pa/)).toBeTruthy()
+  // where things move: the hand goes to a date and sticks the bill, and peels one off again; every step is one that a browser takes
+  const hand = []
+  Element.prototype.animate = function (frames, options) {
+    const at = (Array.isArray(frames) ? frames : []).map((f) => f.offset).filter((x) => x !== undefined)
+    if (!(options.duration > 0) || at.some((x, i) => !(x >= 0 && x <= 1) || x < at[i - 1]) || /NaN|undefined|Infinity/.test(JSON.stringify([frames, options]))) throw new Error(`bad frames: ${JSON.stringify([frames, options])}`)
+    if (this.className.startsWith?.('kamay')) hand.push(frames.length)
+    return { cancel() {}, pause() {}, play() {}, currentTime: 0 }
+  }
+  try {
+    await drop()
+    expect(hand.at(-1)).toBeGreaterThan(5)
+    const before = hand.length
+    await tap('Dagdag o sungkit')
+    await user.click(screen.getByLabelText('May sinungkit'))
+    await user.type(screen.getByLabelText('Magkano?'), '100')
+    await tap('I-save')
+    expect(hand.length).toBeGreaterThan(before)
+    expect(jar().getByText('₱50')).toBeTruthy()
+  } finally { delete Element.prototype.animate }
   await go('history')
   expect(button(/Jan 10/)).toBeTruthy()
 })

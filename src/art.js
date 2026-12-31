@@ -21,7 +21,7 @@ export const tansanPic = (id) => pic(`tansan-${id}`)
 // the opening: the parts of each scene (their places are in eksena.js), the money inside, and the girl with her two arms
 export const eksena = (n) => pic(`e-${n}`)
 export const LAMAN = { barya: pic('laman-barya'), papel: pic('laman-papel'), halo: pic('laman-halo') }
-export const BOTE = [pic('bote-likod'), pic('bote-harap')], ITAAS = pic('kalendaryo-itaas') // the whole bottle, behind its coins and in front of them; the calendar's tin strip on its string
+export const BOTE = [pic('bote-likod'), pic('bote-harap')], ITAAS = pic('kalendaryo-itaas'), ABOT = pic('abot') // the whole bottle, behind its coins and in front of them; the calendar's tin strip on its string, and the hand that reaches all its dates
 export const SAYA = [pic('saya'), pic('saya-1'), pic('saya-2')]
 export const barya = (n) => pic(`barya-${n}`)
 

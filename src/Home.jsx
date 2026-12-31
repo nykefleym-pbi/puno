@@ -3,17 +3,19 @@ import { barya, BUNTON, lugar, taas } from './barya.js'
 import { dueOf, endDate, filled, hulogCount, isFull, loose, missed, openCount, streak, target, total } from './money.js'
 import { month, peso } from './format.js'
 import { BADGES, FULL, HOME, KARD, KINDS, MOVE, PAANO, TANSAN, isa, reached, shake, unitOf } from './words.js'
-import { BOTE, HAND, ITAAS, PISO, TOP, mayPapel, openPic, papel, tansanPic } from './art.js'
+import { ABOT, BOTE, HAND, ITAAS, PISO, TOP, mayPapel, openPic, papel, tansanPic } from './art.js'
 import { galaw, rinig, uga } from './galaw.js'
 import { bukasNg, kalog, tunog } from './tunog.js'
 import { Mukha, TAAS, kahon, lugarNg } from './Kalendaryo.jsx'
 import { Barya, DAMI } from './Bote.jsx'
 import { longestOf, pagesOf } from './pahina.js'
+import { pilas } from './pilas.js'
 import { Button, Icon, Lila, Note } from './ui.jsx'
 import { Bukas, Papelitos, Saya, kaya } from './Bukas.jsx'
 
 // The alkansya itself: a top with its slot, over a body that is as tall as what is printed on it.
 // top: what stands in for the still picture; amount: which bill the hand holds. The hand rests at the slot while a drop is waiting.
+// The hand of the calendar holds a bill with tape on its back, and has the sleeve to reach every date.
 // coins: the bottle is shown whole, with this many coins in it, and what is printed on it is its label.
 export function Alkansya({ kind, amount, waiting, top, coins, className = '', children, ref }) {
   const whole = coins !== undefined
@@ -23,7 +25,7 @@ export function Alkansya({ kind, amount, waiting, top, coins, className = '', ch
       <div className="alk__top">
         {whole ? <img className="bote__harap" src={BOTE[1]} alt="" /> : top || <img src={TOP[kind]} alt="" />}
         <div className="alk__slot" aria-hidden="true">
-          <span className={`kamay ${waiting ? 'is-waiting' : 'is-wala'}`}><img src={HAND[kind]} alt="" /><i className={`hawak ${mayPapel({ kind }) ? papel(amount) : 'hawak--piso'}`} /></span>
+          <span className={`kamay ${waiting ? 'is-waiting' : 'is-wala'}`}><img src={kind === 'dates' ? ABOT : HAND[kind]} alt="" /><i className={`hawak ${mayPapel({ kind }) ? papel(amount) : 'hawak--piso'}`} /></span>
         </div>
       </div>
       <div className="alk__loob" aria-hidden="true" />
@@ -83,7 +85,7 @@ function Open({ c, today, act, onFill, onOpen, onFinish }) {
   const home = Math.max(0, pages.findIndex((cells) => cells.some((x) => x.n === next?.n)))
   const [at, setAt] = useState(home)
   const [shaken, setShaken] = useState(false), [later, setLater] = useState(false)
-  const alk = useRef(null), roll = useRef(null)
+  const alk = useRef(null), roll = useRef(null), stack = useRef(null)
   const heap = useMemo(() => maluwag(c), [c])
   const saved = total(c)
   const percent = Math.min(100, (saved / c.goal) * 100)
@@ -96,11 +98,16 @@ function Open({ c, today, act, onFill, onOpen, onFinish }) {
   const line = (!shaken && ((later && act?.then) || (act?.text ?? (row > 2 && HOME.rest(row, dueOf(c, next)))))) || shake(percent, c.kind)
   useKalog(alk, c, false, () => setShaken(true))
 
-  const turnTo = (p, behavior) => { const el = roll.current; if (el.scrollTo) el.scrollTo({ left: p * el.clientWidth, behavior }); else setAt(p) }
-  useLayoutEffect(() => { if (home) turnTo(home, 'instant') }, []) // it opens where you are
+  const dates = c.kind === 'dates'
+  const turnTo = (p, behavior) => { if (stack.current) return stack.current.go(p, behavior === 'instant' ? 0 : undefined); const el = roll.current; if (el.scrollTo) el.scrollTo({ left: p * el.clientWidth, behavior }); else setAt(p) }
+  useLayoutEffect(() => { // it opens where you are
+    if (dates && more) { stack.current = pilas(roll.current, home, setAt); return () => { stack.current.off(); stack.current = null } }
+    if (home) turnTo(home, 'instant')
+  }, [])
   useEffect(() => {
     if (!more || shown || act || !roll.current.animate || matchMedia('(prefers-reduced-motion: reduce)').matches) return
     shown = true
+    if (dates) return void stack.current.silip()
     const to = home === pages.length - 1 ? '36px 0' : '-36px 0'
     for (const page of roll.current.children) page.animate({ translate: ['0 0', to, '0 0'] }, { duration: 1100, delay: 700, easing: 'ease-in-out' })
   }, [])
@@ -174,7 +181,7 @@ function Open({ c, today, act, onFill, onOpen, onFinish }) {
         </Note>}
         <Missed c={c} today={today} onFill={onFill} onOpen={onOpen} onFinish={onFinish} />
         {!bottle && <Tracker c={c} today={today} pages={pages} at={at} roll={roll} onFill={onFill} onOpen={onOpen}
-          onTurn={(e) => { const p = Math.round(e.target.scrollLeft / (e.target.clientWidth || 1)); if (pages[p]) setAt(p) }} />}
+          onTurn={dates ? undefined : (e) => { const p = Math.round(e.target.scrollLeft / (e.target.clientWidth || 1)); if (pages[p]) setAt(p) }} />}
         <Loose heap={heap} sum={loose(c)} />
       </Alkansya>
     </main>
@@ -195,7 +202,7 @@ export function Drop({ c, today, onFill, onOpen }) {
   return (
     <button type="button" className="hulog" onClick={() => onFill(next.n)}>
       {mayPapel(c) ? <i className={`papel ${papel(c.amount)}`} /> : <img src={PISO} alt="" />}
-      <span><b>{(mayPapel(c) ? HOME.hide : HOME.drop)(next.amount)}</b> <small>{isa(c, next.n)}{(c.kind !== 'dates' || due === today) && `, ${when}`}</small></span>
+      <span><b>{(c.kind === 'dates' ? HOME.stick : mayPapel(c) ? HOME.hide : HOME.drop)(next.amount)}</b> <small>{isa(c, next.n)}{(c.kind !== 'dates' || due === today) && `, ${when}`}</small></span>
     </button>
   )
 }
@@ -323,7 +330,7 @@ export function Full({ c, act, early, onFinish, onOpen }) {
           </div>
           : <Button wide data-tunog="" onClick={() => (kaya() ? setScene(true) : setOpened(true))}>{KINDS[c.kind].open}</Button>}
         {c.kind === 'bottle' ? null : c.kind === 'dates' ? <div className="mga-hulog kalendaryo" aria-hidden="true">
-          <Buwan c={c} cells={longestOf(pagesOf(c))}>{(x, d) => <span className={`numero petsa ${kind(c)} ${mukha(x.n)} ${!early || done.has(x.n) ? 'is-done' : ''}`}><b>{d}</b></span>}</Buwan>
+          <Buwan c={c} cells={longestOf(pagesOf(c))}>{(x, d) => <span className={`numero petsa ${kind(c)} ${mukha(x.n)} ${!opened && (!early || done.has(x.n)) ? 'is-done' : ''}`}><b>{d}</b></span>}</Buwan>
         </div> : <div className="mga-hulog" style={lay} aria-hidden="true">
           <ul className="tumpok">{Array.from({ length: all }, (_, i) => <li key={i} style={place(lay, i)}><span className={`numero ${kind(c)} ${mukha(i)} ${i < inside ? 'is-done' : ''}`} /></li>)}</ul>
         </div>}

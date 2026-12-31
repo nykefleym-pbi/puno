@@ -1,7 +1,7 @@
 import { memo } from 'react'
 import { addDays, dateAt } from './money.js'
 import { KALENDARYO as K } from './words.js'
-import { araw, buwanSaLangit, pista } from './kalendaryo.js'
+import { ESPESYAL, MAY_PASOK, REGULAR, araw, buwanSaLangit, pista } from './kalendaryo.js'
 
 // One page of the wall calendar that hangs in every Filipino kitchen. It is all one drawing, so it looks the same on every phone.
 // A page is 420 wide: seven days of 60. The 29th to the 31st share a box with the week before when the month needs a sixth row.
@@ -57,7 +57,7 @@ const Maliit = ({ ym, x }) => {
 // today, late: the days of the month the app points at. mine: the days that have a hulog; the others are printed lighter.
 export const Mukha = memo(function Mukha({ ym, today, late = '', mine }) {
   const { blank, days, all } = lugarNg(ym), [y, m] = ym.split('-').map(Number), name = K.buwan[m - 1]
-  const near = (n) => new Date(Date.UTC(y, m - 1 + n, 1)).toISOString().slice(0, 7), holidays = pista(y), here = new Map(holidays.filter(([date]) => date.startsWith(ym)).map(([date, id]) => [Number(date.slice(8)), id]))
+  const near = (n) => new Date(Date.UTC(y, m - 1 + n, 1)).toISOString().slice(0, 7), holidays = pista(y), here = new Map(holidays.filter(([date]) => date.startsWith(ym)).map(([date, id, uri]) => [Number(date.slice(8)), { id, uri }]))
   const free = [...Array.from({ length: blank }, (_, i) => i), ...Array.from({ length: Math.max(0, 35 - blank - days) }, (_, i) => blank + days + i)] // the empty boxes: there are always four
   const naiwan = String(late).split(',').map(Number), sarili = mine?.split(',').map(Number)
   return (
@@ -68,7 +68,7 @@ export const Mukha = memo(function Mukha({ ym, today, late = '', mine }) {
       {K.araw.map((a, i) => <Sulat key={a} malaki s="16" x={30 + i * 60} y="46" letterSpacing=".4" fill={i ? ASUL : PULA}>{a}</Sulat>)}
       {buwanSaLangit(ym).map(([phase, list], i) => <Buwan key={phase} phase={phase} days={list} name={name} x={(free[i] % 7) * 60} y={ULO + Math.floor(free[i] / 7) * LALIM} />)}
       {all.map(({ d, x, y: top, linggo, half }) => {
-        const holiday = here.get(d), red = linggo || holiday, now = d === today, missed = naiwan.includes(d), color = now ? PUTI : red ? PULA : ASUL
+        const holiday = here.get(d), red = linggo || (holiday && holiday.uri !== MAY_PASOK), now = d === today, missed = naiwan.includes(d), color = now ? PUTI : red ? PULA : ASUL
         const tsino = araw(`${ym}-${dalawa(d)}`)
         return (
           <g key={d} transform={`translate(${x} ${top})`} opacity={sarili && !sarili.includes(d) ? .3 : 1}>
@@ -80,7 +80,7 @@ export const Mukha = memo(function Mukha({ ym, today, late = '', mine }) {
                 <Sulat malaki s="49" x={d < 10 ? 34 : 36} y="48.5" w={d < 10 ? undefined : 43} fill={color}>{d}</Sulat>
                 {[...tsino].map((a, i) => <text key={i} x="7.6" y={13 + i * 9} textAnchor="middle" fontSize="8" fontFamily="sans-serif" fill={now ? PUTI : PULA}>{a}</text>)}
               </>}
-            {holiday && !half && [2.6, 0].map((edge) => K.pista[holiday].map((line, i, list) => <Sulat key={`${edge} ${i}`} s="8.4" x="33" y={34 + (i - (list.length - 1) / 2) * 8.4} fill={PULA} stroke={edge ? PUTI : undefined} strokeWidth={edge} strokeLinejoin="round">{line}</Sulat>))}
+            {holiday && !half && [2.6, 0].map((edge) => K.pista[holiday.id].map((line, i, list) => <Sulat key={`${edge} ${i}`} s="8.4" x="33" y={34 + (i - (list.length - 1) / 2) * 8.4} fill={red ? PULA : ASUL} stroke={edge ? PUTI : undefined} strokeWidth={edge} strokeLinejoin="round">{line}</Sulat>))}
           </g>
         )
       })}
@@ -90,17 +90,19 @@ export const Mukha = memo(function Mukha({ ym, today, late = '', mine }) {
         {all.filter((p) => p.half === 2).map((p) => <path key={p.d} d={`M${p.x + 60} ${p.y}L${p.x} ${p.y + LALIM}`} />)}
       </g>
       <Maliit ym={near(-1)} x="0" /><Maliit ym={near(1)} x="338" />
-      <g transform="translate(88 346)">
-        <rect width="112" height="70" fill={PUTI} stroke={ASUL} strokeWidth="1" /><rect x="22" y="3" width="68" height="9.5" fill={PULA} />
-        <Sulat malaki s="7.4" x="56" y="10.6" letterSpacing=".3" fill={PUTI}>{K.pistaNg}</Sulat>
-        {holidays.map(([date, id], i) => <g key={id} transform={`translate(0 ${18.6 + i * 5.35})`}>
-          <Sulat s="5.6" x="6" textAnchor="start" fill={PULA}>{K.buwan[date.slice(5, 7) - 1].slice(0, 3)}</Sulat><Sulat s="5.6" x="26" textAnchor="end" fill={PULA}>{Number(date.slice(8))}</Sulat><Sulat s="5.6" x="31" textAnchor="start">{K.pista[id].join(' ')}</Sulat>
+      <g transform="translate(86 346)">
+        <rect width="172" height="70" fill={PUTI} stroke={ASUL} strokeWidth="1" />
+        {[REGULAR, ESPESYAL].map((uri, side) => <g key={uri} transform={`translate(${side * 86} 0)`}>
+          <rect x="9" y="2.5" width="68" height="9" fill={PULA} /><Sulat malaki s="7" x="43" y="9.8" letterSpacing=".3" fill={PUTI}>{side ? K.espesyal : K.pistaNg}</Sulat>
+          {holidays.filter(([, , u]) => (side ? u !== REGULAR : u === REGULAR)).map(([date, id, u], i, list) => { const y = 17.4 + i * Math.min(5.3, 55 / list.length), color = u === MAY_PASOK ? ASUL : PULA; return <g key={id}>
+            <Sulat s="5.5" x="4" y={y} textAnchor="start" fill={color}>{K.buwan[date.slice(5, 7) - 1].slice(0, 3)}</Sulat><Sulat s="5.5" x="21.5" y={y} textAnchor="end" fill={color}>{Number(date.slice(8))}</Sulat><Sulat s="5.5" x="25" y={y} textAnchor="start">{K.pista[id].join(' ')}</Sulat>
+          </g> })}
         </g>)}
       </g>
-      <g transform="translate(206 346)">
-        <rect width="126" height="70" fill={PUTI} stroke={ASUL} strokeWidth="1" /><rect x="26" y="3" width="74" height="9.5" fill={ASUL} />
-        <Sulat malaki s="7.4" x="63" y="10.6" letterSpacing="1" fill={PUTI}>{K.tala}</Sulat>
-        {[0, 1, 2, 3, 4].map((i) => <path key={i} d={`M7 ${24 + i * 10}H119`} stroke={LINYA} strokeWidth=".7" />)}
+      <g transform="translate(262 346)">
+        <rect width="72" height="70" fill={PUTI} stroke={ASUL} strokeWidth="1" /><rect x="6" y="2.5" width="60" height="9" fill={ASUL} />
+        <Sulat malaki s="7" x="36" y="9.8" letterSpacing=".8" fill={PUTI}>{K.tala}</Sulat>
+        {[0, 1, 2, 3, 4].map((i) => <path key={i} d={`M5 ${23 + i * 10}H67`} stroke={LINYA} strokeWidth=".7" />)}
       </g>
     </>
   )
@@ -121,11 +123,10 @@ export const Gilid = ({ x, y, w, h }) => {
   )
 }
 
-// The whole calendar, as it comes off the wall: the picture's empty place on top, with a tin strip that has the slot. 440 by 630.
-export const Buo = ({ ym, mine }) => (
+// The calendar on its nail, without its months: the picture's empty place on top, under a strip of tin. 440 by 630. A month lies on it at 10, 200.
+export const Likod = () => (
   <svg viewBox="0 0 440 630" aria-hidden="true">
     <rect width="440" height="630" fill={PUTI} /><Gilid x={10} y={10} w={420} h={610} />
-    <path d="M0 0H440V22H0Z" fill="#5a6488" /><path d="M0 0H440V6H0Z" fill="#c5cbe0" /><path d="M0 19H440V22H0Z" fill="#2c3350" /><rect x="170" y="9" width="100" height="7" rx="1.5" fill="#1d191b" />
-    <g transform="translate(10 200)"><Mukha ym={ym} mine={mine} /></g>
+    <path d="M0 0H440V22H0Z" fill="#5a6488" /><path d="M0 0H440V6H0Z" fill="#c5cbe0" /><path d="M0 19H440V22H0Z" fill="#2c3350" />
   </svg>
 )

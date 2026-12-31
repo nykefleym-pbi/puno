@@ -30,8 +30,8 @@ export const KINDS = {
   growing: { title: 'Kawayan', what: 'Palaki nang palaki, paliit nang paliit, o halo\u2011halo.', open: 'Biyakin ang kawayan!' },
   board: { title: 'Kahon', what: 'Pumili ng numero, iyon ang ihuhulog\u00a0mo. ₱1\u00a0hanggang\u00a0₱100, walang\u00a0ulitan.', open: 'Buksan ang kahon!' },
   bill: { title: 'Porselanang Baboy', what: 'Itago ang bawat ₱50 na dumaan. Siya ang tataba, ikaw ang yayaman.', whatOf: (a) => `Itago ang bawat ${peso(a)} na dumaan. Siya ang tataba, ikaw ang yayaman.`, open: 'Basagin ang baboy!' },
-  dates: { title: 'Lumang Kalendaryo', what: 'Isang nakatuping papel sa bawat petsa, hanggang matakpan ang buwan.', whatOf: (a) => `Isang nakatuping ${peso(a)} sa bawat petsa, hanggang matakpan ang buwan.`, open: 'Gupitin ang tali!' },
-  bottle: { title: 'Plastic na Bote', what: 'Kahit anong barya, kahit kailan. Punuin hanggang leeg.', open: 'Hiwain ang bote!' },
+  dates: { title: 'Lumang Kalendaryo', what: 'Isang nakatuping papel sa bawat petsa, hanggang matakpan ang buwan.', whatOf: (a) => `Isang nakatuping ${peso(a)} sa bawat petsa, hanggang matakpan ang buwan.`, open: 'Kolektahin lahat!' },
+  bottle: { title: 'Plastic na Bote', what: 'Kahit anong barya, kahit kailan. Punuin hanggang leeg.', open: 'Gupitin ang bote!' },
 }
 
 // ---------- setting one up ----------
@@ -64,7 +64,7 @@ export const isa = (c, n) => (c.kind === 'dates' ? day(dueOf(c, c.circles.find((
 // ---------- the alkansya ----------
 export const HOME = {
   region: 'Ang alkansya mo', goal: 'Target', meter: 'Naipon na',
-  drop: (a) => `Ihulog ang ${peso(a)}`, hide: (a) => `Itago ang ${peso(a)}`,
+  drop: (a) => `Ihulog ang ${peso(a)}`, hide: (a) => `Itago ang ${peso(a)}`, stick: (a) => `Idikit ang ${peso(a)}`,
   today: 'ngayon', on: (d) => day(d), bill: 'basta may dumaan', coins: 'Maghulog ng barya', coinsLine: 'kahit magkano, kahit kailan',
   finishWith: (a) => `Tapusin na sa ${peso(a)}`,
   allIn: 'Kumpleto na ang hulog', allInLine: 'May nasungkit lang, kaya hindi pa punô. Dagdagan, o tapusin na rito.',
@@ -79,8 +79,9 @@ export const HOME = {
 export const KALENDARYO = {
   araw: ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'],
   buwan: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'],
-  langit: ['NEW MOON', 'FIRST QUARTER', 'FULL MOON', 'LAST QUARTER'], pistaNg: 'LEGAL HOLIDAYS', tala: 'MEMORANDUM',
-  pista: { bago: ['New Year’s', 'Day'], huwebes: ['Maundy', 'Thursday'], biyernes: ['Good', 'Friday'], kagitingan: ['Araw ng', 'Kagitingan'], manggagawa: ['Labor', 'Day'], kalayaan: ['Independence', 'Day'], bayani: ['National', 'Heroes Day'], bonifacio: ['Bonifacio', 'Day'], pasko: ['Christmas', 'Day'], rizal: ['Rizal', 'Day'] },
+  langit: ['NEW MOON', 'FIRST QUARTER', 'FULL MOON', 'LAST QUARTER'], pistaNg: 'LEGAL HOLIDAYS', espesyal: 'SPECIAL DAYS', tala: 'MEMORANDUM',
+  pista: { bago: ['New Year’s', 'Day'], huwebes: ['Maundy', 'Thursday'], biyernes: ['Good', 'Friday'], kagitingan: ['Araw ng', 'Kagitingan'], manggagawa: ['Labor', 'Day'], kalayaan: ['Independence', 'Day'], bayani: ['National', 'Heroes Day'], bonifacio: ['Bonifacio', 'Day'], pasko: ['Christmas', 'Day'], rizal: ['Rizal', 'Day'], fitr: ['Eid’l', 'Fitr'], adha: ['Eid’l', 'Adha'],
+    intsik: ['Chinese', 'New Year'], edsa: ['EDSA People', 'Power'], sabado: ['Black', 'Saturday'], ninoy: ['Ninoy', 'Aquino Day'], undas: ['All Saints’', 'Day'], kaluluwa: ['All Souls’', 'Day'], imakulada: ['Immaculate', 'Conception'], bisperas: ['Christmas', 'Eve'], huli: ['Last Day of', 'the Year'] },
 }
 // Behind the i: how the page works, so the alkansya itself stays clean.
 export const PAANO = {
@@ -88,10 +89,10 @@ export const PAANO = {
   steps: (c, paged) => [
     ['alkansya', 'Maghulog', {
       board: 'I‑tap ang numero kapag naihulog mo na ang ganoong piso.',
-      dates: 'I‑tap ang dilaw na button kapag naitago mo na ang pera. Puwede ring i‑tap ang mismong petsa.',
+      dates: 'I‑tap ang dilaw na button kapag naitago mo na ang pera, at ididikit ang papel sa petsa. Puwede ring i‑tap ang mismong petsa.',
       bottle: 'Bilangin ang barya, i‑tap ang dilaw na button, at ilagay kung ilan ang bawat isa. Tataas ang laman ng bote.',
     }[c.kind] ?? 'I‑tap ang dilaw na button kapag naihulog mo na ang pera. Puwede ring i‑tap ang mismong numero.'],
-    paged && ['swipe', 'Mag-swipe', `Pakaliwa o pakanan, para makita ang ibang ${c.kind === 'dates' ? 'buwan' : unitOf(c)}.`],
+    paged && (c.kind === 'dates' ? ['buklat', 'Buklatin', 'Pataas para sa susunod na buwan, pababa para bumalik.'] : ['swipe', 'Mag-swipe', `Pakaliwa o pakanan, para makita ang ibang ${unitOf(c)}.`]),
     ['dagdag', 'Dagdag', { dates: 'May sobrang barya? Babagsak ito sa ilalim ng mga petsa.', bottle: 'May papel, o may natipid? Dito ilagay, at sasama rin sa laman ng bote.' }[c.kind] ?? 'May sobrang barya? Babagsak ito sa ilalim ng mga numero.'],
     ['listahan', 'Iba pang alkansya', 'I‑tap ang pangalan sa itaas para lumipat o magdagdag, hanggang tatlo.'],
     ['magnet', 'Sungkit', { dates: 'Kapag may kinuha ka, uunahin ang mga dagdag. Kapag kulang, isusunod ang mga huling hulog, at magbubukas ulit ang petsa nila.', bottle: 'Kapag may kinuha ka, bababa ang laman ng bote.' }[c.kind] ?? 'Kapag may kinuha ka, uunahin ang mga dagdag. Kapag kulang, isusunod ang mga huling hulog, at magbubukas ulit ang numero nila.'],
@@ -189,7 +190,7 @@ export const FULL = {
 // ---------- the moment it is opened, and the cards to share ----------
 export const BUKAS = {
   silip: 'Silipin muna natin ang loob…', laktaw: 'Laktawan', saya: 'Babaeng nakataas ang dalawang kamay sa tuwa',
-  gamit: { same: 'Abrelata, please!', growing: 'Itak time! Atras muna.', board: 'Martilyo! Sa gilid lang ang palo.', bill: 'Sorry, baboy. Para sa pangarap ’to.', dates: 'Gunting! Sa tali lang ang gupit.', bottle: 'Itak time ulit! Sa balikat ang hiwa.' },
+  gamit: { same: 'Abrelata, please!', growing: 'Itak time! Atras muna.', board: 'Martilyo! Sa gilid lang ang palo.', bill: 'Sorry, baboy. Para sa pangarap ’to.', dates: 'Kolekta time! Bawat pahina, walang iiwan.', bottle: 'Gunting! Hati sa gitna.' },
 }
 const para = (name) => (name === SETUP.noName ? '' : ` para sa “${name}”`)
 export const KARD = {

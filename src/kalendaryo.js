@@ -34,14 +34,21 @@ export function buwanSaLangit(ym) {
   return [...found]
 }
 
-// The regular holidays that fall on a known day. Eid'l Fitr and Eid'l Adha are proclaimed each year, so they can't be printed ahead.
+// The holidays of the Philippines, as Malacañang proclaims them for each year: [date, id, what kind]. The rules here give the lists of 2026 (Proclamation 1006) and 2027 (Proclamation 1427).
+// Eid'l Fitr and Eid'l Adha follow the moon that is seen, and are proclaimed only when they are near: add them to EID then.
+export const REGULAR = 0, ESPESYAL = 1, MAY_PASOK = 2 // a day off for all, a special day off, and a special day with work
+const EID = { 2026: [['2026-03-20', 'fitr'], ['2026-05-27', 'adha']] }
 export function pista(y) {
   const a = y % 19, b = Math.floor(y / 100), c = y % 100, d = b >> 2, e = b % 4, g = Math.floor((8 * b + 13) / 25), h = (19 * a + b - d - g + 15) % 30
   const l = (32 + 2 * e + 2 * (c >> 2) - h - (c % 4)) % 7, n = Math.floor((a + 11 * h + 22 * l) / 451), x = h + l - 7 * n + 114
   const easter = Math.floor(x / 31), sunday = (x % 31) + 1
   const august = 31 - ((new Date(Date.UTC(y, 7, 31)).getUTCDay() + 6) % 7) // its last Monday
-  return [[iso(y, 1, 1), 'bago'], [iso(y, easter, sunday - 3), 'huwebes'], [iso(y, easter, sunday - 2), 'biyernes'], [iso(y, 4, 9), 'kagitingan'], [iso(y, 5, 1), 'manggagawa'], [iso(y, 6, 12), 'kalayaan'],
-    [iso(y, 8, august), 'bayani'], [iso(y, 11, 30), 'bonifacio'], [iso(y, 12, 25), 'pasko'], [iso(y, 12, 30), 'rizal']]
+  let intsik = iso(y, 1, 21) // the first day of the first Chinese month
+  while (araw(intsik) !== '初一') intsik = new Date(Date.parse(intsik) + DAY).toISOString().slice(0, 10)
+  const list = [[iso(y, 1, 1), 'bago'], [iso(y, easter, sunday - 3), 'huwebes'], [iso(y, easter, sunday - 2), 'biyernes'], [iso(y, 4, 9), 'kagitingan'], [iso(y, 5, 1), 'manggagawa'], [iso(y, 6, 12), 'kalayaan'],
+    [iso(y, 8, august), 'bayani'], [iso(y, 11, 30), 'bonifacio'], [iso(y, 12, 25), 'pasko'], [iso(y, 12, 30), 'rizal'], ...(EID[y] ?? [])].map((x) => [...x, REGULAR])
+  const special = [[intsik, 'intsik'], [iso(y, easter, sunday - 1), 'sabado'], [iso(y, 8, 21), 'ninoy'], [iso(y, 11, 1), 'undas'], [iso(y, 11, 2), 'kaluluwa'], [iso(y, 12, 8), 'imakulada'], [iso(y, 12, 24), 'bisperas'], [iso(y, 12, 31), 'huli']].map((x) => [...x, ESPESYAL])
+  return [...list, ...special, [iso(y, 2, 25), 'edsa', MAY_PASOK]].sort()
 }
 
 // The day of the Chinese month, as the old calendars write it: 初一 to 三十. The month starts on the day of the new moon, by the clock China and the Philippines share.

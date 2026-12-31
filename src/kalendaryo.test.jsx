@@ -3,7 +3,7 @@ import { afterEach, expect, test } from 'vitest'
 import COINS from './bote.js'
 import { Bukas } from './Bukas.jsx'
 import { Barya, DAMI } from './Bote.jsx'
-import { araw, buwanSaLangit, pista } from './kalendaryo.js'
+import { araw, buwanSaLangit, ESPESYAL, MAY_PASOK, pista, REGULAR } from './kalendaryo.js'
 import { Mukha, lugarNg } from './Kalendaryo.jsx'
 import { addMoney, fill, makeChallenge } from './money.js'
 import { pagesOf } from './pahina.js'
@@ -12,14 +12,19 @@ afterEach(cleanup)
 
 // The phases of 2027 from Griffith Observatory, on Philippine dates.
 test('the moon on the calendar is the one in the sky', () => {
-  expect(Object.fromEntries(buwanSaLangit('2027-01'))).toEqual({ 0: [8], 1: [16], 2: [22], 3: [29] })
-  expect(Object.fromEntries(buwanSaLangit('2027-06'))).toEqual({ 0: [5], 1: [11], 2: [19], 3: [27] })
+  const year = { 1: '8 16 22 29', 2: '6 14 21 28', 3: '8 16 22 30', 4: '7 14 21 29', 5: '6 13 20 28', 6: '5 11 19 27', 7: '4 11 18 27', 8: '2 9 17 25', 9: '1,30 8 16 23', 10: '29 7 15 23', 11: '28 6 14 21', 12: '28 6 14 20' }
+  for (const [m, days] of Object.entries(year)) { const sky = Object.fromEntries(buwanSaLangit(`2027-${m.padStart(2, '0')}`)); expect([0, 1, 2, 3].map((x) => sky[x].join()).join(' ')).toBe(days) }
   for (let y = 2025; y < 2040; y++) for (let m = 1; m <= 12; m++) expect(buwanSaLangit(`${y}-${String(m).padStart(2, '0')}`).flatMap(([, d]) => d).length).toBeGreaterThanOrEqual(3)
 })
 
 test('the holidays and the Chinese days are true', () => {
-  expect(pista(2027).map(([d]) => d.slice(5))).toEqual(['01-01', '03-25', '03-26', '04-09', '05-01', '06-12', '08-30', '11-30', '12-25', '12-30'])
-  expect(pista(2026).slice(1, 3).map(([d]) => d)).toEqual(['2026-04-02', '2026-04-03'])
+  const of = (y, uri) => pista(y).filter((x) => x[2] === uri).map(([d]) => d.slice(5)).join(' ')
+  // Proclamation 1427 for 2027, without the two Eids, which are proclaimed when they are near; Proclamation 1006 for 2026, with them
+  expect(of(2027, REGULAR)).toBe('01-01 03-25 03-26 04-09 05-01 06-12 08-30 11-30 12-25 12-30')
+  expect(of(2027, ESPESYAL)).toBe('02-06 03-27 08-21 11-01 11-02 12-08 12-24 12-31')
+  expect(of(2026, REGULAR)).toBe('01-01 03-20 04-02 04-03 04-09 05-01 05-27 06-12 08-31 11-30 12-25 12-30')
+  expect(of(2026, ESPESYAL)).toBe('02-17 04-04 08-21 11-01 11-02 12-08 12-24 12-31')
+  expect([of(2026, MAY_PASOK), of(2027, MAY_PASOK)]).toEqual(['02-25', '02-25'])
   expect(araw('2027-01-01')).toBe('廿四')
   for (const newYear of ['2025-01-29', '2026-02-17', '2027-02-06', '2028-01-26']) expect(araw(newYear)).toBe('初一')
 })
@@ -56,8 +61,8 @@ test('both open: the calendar with a bill on each date that is in, the bottle wi
     expect(pagesOf(c).map((p) => p.length)).toEqual([12, 28, 31, 19])
     for (let i = 1; i <= 90; i++) c = fill(c, i, '2027-01-20')
     let { container, unmount } = render(<Bukas c={c} onOpen={() => {}} onEnd={() => {}} />)
-    expect(container.querySelector('[data-p="buo"]').textContent).toContain('MARCH') // the month with the most of it
-    expect(container.querySelector('[data-p="buo"]').querySelectorAll('[data-lugar]')).toHaveLength(31)
+    expect(container.querySelector('[data-p="buo"]').textContent).toMatch(/JANUARY[^]*FEBRUARY[^]*MARCH[^]*APRIL/) // every page is emptied
+    expect(container.querySelector('[data-p="buo"]').querySelectorAll('[data-lugar]')).toHaveLength(90)
     unmount()
     const b = addMoney(makeChallenge({ name: 'B', kind: 'bottle', freq: 'weekly', amount: null, start: '2027-01-02', goal: 100 }, 1), 'extra', 100, '2027-01-02')
     container = render(<Bukas c={b} onOpen={() => {}} onEnd={() => {}} />).container

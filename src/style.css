@@ -110,6 +110,11 @@ small { font-size: .9375rem; }
 .kamay img { width: 100%; }
 .hawak { position: absolute; left: 17.4%; top: 76.5%; width: 21%; height: 23.5%; background: url("pics/hawak.webp") var(--ika) 0 / 500% 100%; } /* the money, between the fingers */
 .hawak--piso { left: 16.4%; top: 79.5%; width: 23.2%; height: 19.5%; background: url("pics/hawak-piso.webp") var(--balat, 0%) 0 / 400% 100%; }
+.alk--dates .alk__slot { clip-path: none; } /* nothing goes in: the hand works on the page itself */
+.alk--dates .kamay { width: 136.88%; left: calc(var(--x) - 10.5%); bottom: calc(100% - var(--y) - 22%); transform-origin: 12% 97%; }
+.alk--dates .hawak { left: 7.37%; top: 84.33%; width: 8.9%; height: 15.67%; }
+.alk--dates .hawak::after, .petsa.is-done::after { content: ""; position: absolute; left: 36%; width: 28%; background: rgba(255, 236, 178, .82); box-shadow: 0 0 0 .5px rgba(150, 110, 50, .35); } /* the tape at its back */
+.alk--dates .hawak::after { top: 96%; height: 10%; }
 .alk--growing { --balat: 33.333%; }
 .alk--board { --balat: 66.667%; }
 .alk--bill, .alk--bottle { --balat: 100%; }
@@ -202,9 +207,11 @@ small { font-size: .9375rem; }
 .pader .tuldok button::before { background: var(--body); }
 .pader .laman { column-gap: 6px; padding: 0 4px 8px 5px; }
 .pader .note { background: #f7ead2; margin-inline: 8px; }
-.kalendaryo { flex: none; min-height: 0; max-height: none; margin: 0; padding: 0; }
+/* the months lie on each other, and turn over the top: pilas.js */
+.kalendaryo { flex: none; min-height: 0; max-height: none; margin: 0; padding: 0; display: grid; overflow: visible; isolation: isolate; -webkit-user-select: none; user-select: none; }
+.kalendaryo > * { grid-area: 1 / 1; }
 .bukas .kalendaryo { margin: 0 13px 13px; }
-.buwanan { position: relative; }
+.buwanan { position: relative; transform-origin: 50% 0; -webkit-backface-visibility: hidden; backface-visibility: hidden; background: #fffdf6; box-shadow: 0 1px 2px rgba(60, 20, 10, .3); }
 .buwanan svg { display: block; width: 100%; }
 .buwanan ul { position: absolute; inset: 0; }
 .buwanan li { position: absolute; }
@@ -216,13 +223,16 @@ small { font-size: .9375rem; }
 .buwanan .numero.is-done, .alk__loob .petsa { place-content: center; }
 .petsa.is-done::before, .petsa.is-done:is(.mukha-1, .mukha-2, .mukha-3, .mukha-4)::before { inset: auto; left: 50%; top: 50%; width: 118%; aspect-ratio: 1; translate: -50% -50%; }
 .pader .saan p { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } /* the page says its month itself */
+.buwanan .petsa.is-done { z-index: 1; }
+.buwanan .petsa.is-done::after { content: ""; z-index: -1; inset: auto; left: 33%; width: 34%; top: 1%; height: 30%; }
 .hati .petsa.is-done::before { width: 76%; }
 .hati--1 .petsa.is-done { left: -14%; } .hati--2 .petsa.is-done { left: 14%; }
 .hati .petsa b { font-size: .875rem; }
 .pader .bunton { margin-top: 10px; }
-/* The bottle, whole and clear: the far wall, the coins, the near wall with its label and the light on it. --b is how wide its picture is; on a short screen it is smaller, so all of it shows. */
-.bote { --b: max(270px, min(var(--wide) * .9, (100svh - var(--tabs) - var(--button) - 108px) * .6964)); --x: 50%; --y: 35.6%; }
-.bahay .bote { flex: none; display: block; width: var(--b); margin: auto calc(var(--b) * -.085) 0 auto; }
+/* The bottle, whole and clear: the far wall, the coins, the near wall with its label and the light on it. --b is how wide its picture is: the bottle in it takes the whole width of the app, and its neck stands beside the words. */
+.bote { --b: calc(var(--wide) * 1.17); --x: 50%; --y: 35.6%; }
+.bahay .bote { flex: none; display: block; width: var(--b); margin: 20px calc(var(--wide) * -.085) 0; }
+.bote .kamay { width: 40%; left: calc(var(--x) - 11.2%); }
 .bote__likod, .mga-barya { position: absolute; left: 0; top: 0; width: 100%; aspect-ratio: 780 / 1120; }
 .mga-barya > div { position: absolute; inset: 0; }
 .mga-barya > :first-child { filter: brightness(.6) saturate(.9); }
@@ -234,15 +244,17 @@ small { font-size: .9375rem; }
 .numero--bote.is-done { visibility: visible; }
 .numero--bote.is-done::before { inset: -30%; background: url("pics/barya-bote.webp") var(--larawan) / 800% auto; }
 .numero--bote::after { content: none; }
-.bote .laman { position: absolute; left: 13%; right: 12.4%; top: calc(var(--b) * .538); height: calc(var(--b) * .368); padding: 0; grid-template: auto auto auto / max-content 1fr; white-space: nowrap; align-content: center; column-gap: 8px; }
-.bahay .bote .laman .halaga { grid-area: 1 / 1 / 2 / 3; margin: 0 0 5px; text-align: center; font-size: min(3.5rem, calc(var(--b) * .155), calc(var(--b) * .74 / var(--n))); }
+.bote .laman { position: absolute; left: 14%; right: 14%; top: calc(var(--b) * .538); height: calc(var(--b) * .368); padding: 0; grid-template: auto auto auto / max-content 1fr; white-space: nowrap; align-content: center; column-gap: 8px; }
+.bahay .bote .laman .halaga { grid-area: 1 / 1 / 2 / 3; margin: 0 0 5px; text-align: center; font-size: min(4.25rem, calc(var(--b) * .155), calc(var(--b) * .7 / var(--n))); }
 .bote .laman .target { grid-area: 2 / 1; justify-self: start; margin: 0; }
 .bote .laman .ip-btn { grid-area: 2 / 2 / 4 / 3; align-self: center; justify-self: end; min-height: 40px; padding: 5px 12px; font-size: 1rem; line-height: 1.1; white-space: normal; }
 .bote .saan { grid-area: 3 / 1; margin: 2px 0 0; padding: 0; }
-.kulay--bottle .itaas > :is(p, .pangalan) { max-width: calc(var(--wide) * .44); }
+.kulay--bottle .itaas > .pangalan { max-width: calc(var(--wide) * .43); }
+.kulay--bottle:not(.puno) .itaas > .pangalan { font-size: 1.3125rem; } /* beside the hand */
+.kulay--bottle:not(.puno) .itaas { padding-bottom: 0; }
+.kulay--bottle:not(.puno) .itaas > p { position: relative; z-index: 4; height: 0; min-height: 0; max-width: calc(var(--wide) * .28); font-size: .9375rem; line-height: 1.22; } /* left of the neck */
 .puno.kulay--bottle .itaas > p { max-width: 14rem; }
-.puno .bote { --b: min(var(--wide) * .86, max(270px, (100svh - var(--tabs) - 300px) * .6964)); margin-inline: auto; }
-.puno .bote .hugis > .ip-btn { margin-top: 14px; }
+.puno .bote .hugis > .ip-btn { position: sticky; z-index: 5; bottom: calc(var(--tabs) + 12px); width: calc(100% - var(--wide) * .17 - 32px); margin: 14px calc(var(--wide) * .085 + 16px) 0; } /* always under the thumb */
 .puno .bote .paa { text-align: center; }
 .puno .bote .ip-btn--pill { box-shadow: inset 0 0 0 2px rgba(29, 25, 27, .4); color: var(--ink); }
 .numero:focus-visible { z-index: 3; outline-offset: -2px; }
@@ -348,9 +360,11 @@ small { font-size: .9375rem; }
 .lilipad--nakalagay.lilipad--papel { width: calc(var(--u) * 19); height: calc(var(--u) * 19); margin: calc(var(--u) * -9.5); }
 .lilipad--papel.mukha-2 { background-position-y: 50%; }
 .lilipad--papel.mukha-3 { background-position-y: 100%; }
-.sabit { position: absolute; inset: 0; } /* the calendar on its nail, and under that by its corner */
-.piyesa[data-p=tali-1] { transform-origin: calc(var(--u) * 50.25) calc(var(--u) * 1.75); }
-.piyesa[data-p=tali-2] { transform-origin: calc(var(--u) * 1.75) calc(var(--u) * 1.75); }
+.sabit { position: absolute; inset: 0; } /* the calendar on its nail */
+.bukasan.kulay--bottle .entablado { scale: 1.35; transform-origin: 50% 57%; } /* as big as at home */
+.dahon { position: absolute; left: 2.273%; top: 31.746%; width: 95.455%; transform-origin: 50% 0; background: #fffdf6; }
+.dahon > div { position: absolute; inset: 0; }
+.dahon .lilipad.lilipad--papel { width: calc(var(--u) * 17.5); height: calc(var(--u) * 17.5); margin: calc(var(--u) * -8.75); }
 .buong-kalendaryo { position: absolute; left: calc(var(--u) * 44); top: calc(var(--u) * 101); width: calc(var(--u) * 112); filter: drop-shadow(0 calc(var(--u) * 1) calc(var(--u) * 1) rgba(60, 20, 10, .35)); }
 .buong-kalendaryo svg { display: block; width: 100%; }
 .buong-bote { position: absolute; left: calc(var(--u) * 35.82); top: calc(var(--u) * 65.3); width: calc(var(--u) * 128.35); aspect-ratio: 780 / 1120; }
