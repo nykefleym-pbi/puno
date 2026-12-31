@@ -363,7 +363,7 @@ function Settings({ c, today, settings, onOpen, onSet, onBackUp, onRestore }) {
       <Lila name="sulok" from={2} />
       <h1 className="ip-title" tabIndex={-1}>{SETTINGS.title}</h1>
       {c && <section>
-        <header className={`banda hugis kulay--${c.kind}`}><h2><Pangalan c={c} onOpen={onOpen} /></h2><p>{LIST.of(total(c), c.goal)}{COMMON.dot} {HOME.count(filled(c).size, c.circles.length)}{COMMON.dot}</p></header>
+        <header className={`banda hugis kulay--${c.kind}`}><h2><Pangalan c={c} onOpen={onOpen} /></h2><p>{LIST.of(total(c), c.goal)}{COMMON.dot || ' ·'} {HOME.count(filled(c).size, c.circles.length)}{COMMON.dot}</p></header>
         <ul className="grupo">
           <Row icon="bell" title={REMIND.title} sub={REMIND.row(c.paalala)} onClick={() => onOpen({ type: 'reminder' })} />
           {missed(c, today).length > 0 && <Row icon="usog" title={MOVE.title} sub={MOVE.row} onClick={() => onOpen({ type: 'move' })} />}

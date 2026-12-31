@@ -261,3 +261,19 @@ test('going to a language read from the right and back', () => {
   setWika('en')
   expect([W.pakaliwa(), W.kuwit(), fullDay('2027-01-02')]).toEqual([false, ', ', 'Sat, Jan 2, 2027'])
 })
+
+test('an alkansya of every kind in every currency opens again', () => {
+  for (const pera of Object.keys(PERA)) for (const kind of ['same', 'growing', 'board', 'bill']) {
+    const c = makeChallenge({ name: 'A', kind, freq: 'weekly', amount: PERA[pera].first[kind], order: 'small', start: '2027-01-02', pera }, 1)
+    const back = parse(JSON.stringify({ app: 'puno', v: 1, active: addMoney(c, 'extra', 5 * PERA[pera].step, '2027-01-02'), past: [], settings: {} }))
+    expect(back.active.circles, `${pera} ${kind}`).toEqual(c.circles)
+  }
+})
+
+test('in Thai, which ends a sentence without a dot, two amounts in Settings do not run together', async () => {
+  const s = JSON.parse(v1)
+  localStorage.setItem('puno', JSON.stringify({ ...s, settings: { ...s.settings, wika: 'th' } }))
+  open()
+  await go('settings')
+  expect(document.querySelector('.banda p').textContent).toMatch(/ · \d/)
+})
