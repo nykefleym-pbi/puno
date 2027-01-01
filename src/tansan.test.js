@@ -34,6 +34,14 @@ test('badges come from the record, and stay after a gap or money out', () => {
   expect(got(state(on(make('same', 'monthly', 500, 2), upTo(12)), [before]))).toEqual(['buena', 'pito', 'dosena', 'libo', 'kalahati', 'tibay', 'puno', 'isapa'])
 })
 
+test('the calendar and the bottle earn them too', () => {
+  const c = makeChallenge({ name: 'Test', kind: 'dates', freq: 'daily', amount: 100, start: '2027-01-02', months: 1 }, 1)
+  expect(got(state(on(c, upTo(7))), '2027-01-08')).toEqual(expect.arrayContaining(['buena', 'pito']))
+  const b = makeChallenge({ name: 'Test', kind: 'bottle', freq: 'weekly', amount: null, start: '2027-01-02', goal: 100 }, 1)
+  expect(got(state(b))).toEqual([])
+  expect(got(state(addMoney(b, 'extra', 60, '2027-01-02')))).toEqual(expect.arrayContaining(['buena', 'kalahati']))
+})
+
 test('three savings from skipped spending, and the next badge to aim for', () => {
   let c = on(make('growing', 'daily', 1), [1])
   expect(nextTansan(tansan(state(c), '2027-01-02'))).toMatchObject({ id: 'pito', left: 6 })

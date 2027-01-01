@@ -1,4 +1,4 @@
-// What is sold. The app shows the same price (src/words.js, UNLIMITED.price)
+// What is sold. The app shows the same price (PRICE in src/unlimited.js)
 // and a test keeps the two equal. The amount charged is always this one: the
 // app never sends a price.
 export const PRODUCT = {

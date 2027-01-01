@@ -3,8 +3,9 @@ import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import App from './App.jsx'
 import { fill, makeChallenge } from './money.js'
-import { forgetAnswer, leave } from './unlimited.js'
+import { PRICE, forgetAnswer, leave } from './unlimited.js'
 import { CODE, UNLIMITED } from './words.js'
+import { LANGUAGES, handa, setWika } from './wika.js'
 import { PRODUCT } from '../supabase/functions/_shared/product.ts'
 import { makeCode, readCode } from '../supabase/functions/_shared/code.ts'
 
@@ -164,6 +165,47 @@ test('a recovery code is shown once and never kept by the app, and brings Unlimi
   expect(answer().owned).toBe(true)
 })
 
+// One of each kind that is new, in dollars, on a phone in any language.
+const mixed = (wika) => {
+  const c = (id, kind, more) => ({ ...makeChallenge({ name: kind, kind, freq: 'daily', order: 'small', start: today, pera: 'USD', ...more }, id), status: 'active' })
+  return { ...record(1), active: c(1, 'dates', { amount: 5, months: 1 }), past: [c(2, 'bottle', { freq: 'weekly', goal: 100 }), c(3, 'board', {})], settings: { ...record(1).settings, wika, pera: 'USD' } }
+}
+test('in every language, beside a calendar and a bottle in dollars, the price is in pesos and Salò is on the list', async () => {
+  for (const code of Object.keys(LANGUAGES)) {
+    await handa(code)
+    localStorage.clear(); Object.assign(auth, { session: null, rows: {} })
+    localStorage.setItem('puno', JSON.stringify(mixed(code)))
+    forgetAnswer(); const { unmount } = render(<App />); await settled()
+    const before = localStorage.getItem('puno')
+    setWika(code); const words = (await import('./wika.js')).UNLIMITED
+    await alkansyas(); await userEvent.click(screen.getByRole('button', { name: words.add }))
+    const sheet = screen.getByRole('dialog', { name: words.title }), text = sheet.textContent
+    expect(text.match(/₱149/g), code).toHaveLength(2) // on the price and on the button
+    expect(text, code).not.toContain('$')
+    for (const [, title, line] of words.why) { expect(text, code).toContain(title); expect(text, code).toContain(line) }
+    expect(words.why.map(([icon]) => icon), code).toEqual(UNLIMITED.why.map(([icon]) => icon))
+    expect(localStorage.getItem('puno'), code).toBe(before)
+    unmount()
+    auth.rows = OWNED; localStorage.setItem('puno', before)
+    forgetAnswer(); render(<App />); await waitFor(() => expect(answer().owned).toBe(true))
+    await alkansyas()
+    expect(screen.getByRole('link', { name: words.add }), code).toBeTruthy()
+    cleanup()
+  }
+  setWika('tl')
+}, 40000)
+
+test('a calendar and a bottle can be the fourth and the fifth', async () => {
+  auth.rows = OWNED
+  open(3); await waitFor(() => expect(answer()?.owned).toBe(true))
+  for (const [kind, n] of [['dates', 4], ['bottle', 5]]) {
+    location.hash = '#' + kind
+    await userEvent.click(await screen.findByRole('button', { name: 'Simulan na!' }))
+    await waitFor(() => expect([kept().active, ...kept().past]).toHaveLength(n))
+    expect(kept().active.kind).toBe(kind)
+  }
+})
+
 test('inside the Android app there is no price and no checkout, unless it is turned on', async () => {
   sessionStorage.setItem('puno-android', '1')
   history.replaceState(null, '', '/?bayad=ok#settings')
@@ -177,7 +219,7 @@ test('inside the Android app there is no price and no checkout, unless it is tur
 })
 
 test('the price shown is the price charged', () => {
-  expect(PRODUCT).toMatchObject({ id: 'unlimited_alkansya', amount: UNLIMITED.price * 100, currency: 'PHP' })
+  expect(PRODUCT).toMatchObject({ id: 'unlimited_alkansya', amount: PRICE * 100, currency: 'PHP' })
 })
 
 test('a recovery code can be typed the way hands type it, and nothing else passes', () => {

@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest'
 import {
-  addMoney, amend, dateAt, dueOf, endDate, everFilled, fill, filled, isFull, loose, makeChallenge, missed, moveDates,
+  addMoney, amend, dateAt, dueOf, endDate, everFilled, fill, filled, hulogCount, isFull, longest, loose, makeChallenge, missed, moveDates,
   openCount, settle, target, total,
 } from './money.js'
 import { barya } from './barya.js'
@@ -23,10 +23,35 @@ test.each([
   ['same', 'monthly', 1000, 12, 12000],
   ['board', 'daily', null, 100, 5050],
   ['bill', 'weekly', 50, 100, 5000],
-])('plan total: %s %s %s', (kind, freq, amount, count, goal) => {
-  const c = make(kind, freq, amount)
+  ['dates', 'daily', 100, 30, 3000, { start: '2027-04-01', months: 1 }],
+  ['dates', 'daily', 50, 365, 18250, { months: 12 }],
+])('plan total: %s %s %s', (kind, freq, amount, count, goal, extra) => {
+  const c = make(kind, freq, amount, extra)
   expect(c.circles).toHaveLength(count)
   expect(c.goal).toBe(goal)
+})
+
+test('the calendar: one bill for each date, up to the day before the same date comes round', () => {
+  const ends = (start, months) => endDate(make('dates', 'daily', 100, { start, months }))
+  expect([ends('2027-01-15', 1), ends('2027-01-01', 3), ends('2027-01-01', 12), ends('2027-01-31', 1)]).toEqual(['2027-02-14', '2027-03-31', '2027-12-31', '2027-02-27'])
+  let c = make('dates', 'daily', 100, { start: '2027-01-01', months: 1 })
+  c = fill(fill(c, 1, '2027-01-01'), 5, '2027-01-02') // ahead of time
+  expect(target(c, '2027-01-04').n).toBe(4) // today's date comes before the ones that were left
+  expect(missed(c, '2027-01-04').map((x) => x.n)).toEqual([2, 3])
+  const moved = moveDates(c, '2027-01-04')
+  const dates = moved.circles.map((x) => dueOf(moved, x))
+  expect(new Set(dates).size).toBe(31)
+  expect(dates[4]).toBe('2027-01-05')
+  expect(missed(moved, '2027-01-04')).toEqual([])
+})
+
+test('the bottle: any coins on any day, full at its target, and never late', () => {
+  let c = make('bottle', 'weekly', null, { goal: 500 })
+  expect([c.circles, c.goal, endDate(c), openCount(c)]).toEqual([[], 500, null, 0])
+  c = addMoney(addMoney(c, 'extra', 37, '2027-01-02'), 'extra', 463, '2027-06-30')
+  expect([total(c), isFull(c), hulogCount(c), longest(c)]).toEqual([500, true, 2, 2])
+  expect(missed(c, '2028-01-01')).toEqual([])
+  expect(total(addMoney(make('bottle', 'weekly', null, { goal: 500 }), 'extra', 20, '2027-01-02'))).toBe(20)
 })
 
 test('due dates', () => {

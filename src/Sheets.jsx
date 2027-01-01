@@ -1,13 +1,16 @@
 import { Fragment, useRef, useState } from 'react'
-import { addMoney, amend, dueOf, endDate, filled, missed, moveDates, total } from './money.js'
-import { fullDay, month, now, peso, readAmount } from './format.js'
-import { ENTRY, HOME, HOW_OFTEN, LIPAT, LIST, MONEY, MOVE, PAANO, REMIND, SETUP, UNLIMITED } from './words.js'
+import { addMoney, amend, dueOf, endDate, missed, moveDates, nahulog, total } from './money.js'
+import { fullDay, ikli, kay, money, month, nameOf, now, onLoose, peso, readAmount } from './format.js'
+import { COMMON, ENTRY, HOME, HOW_OFTEN, LANGUAGES, LIPAT, LIST, MONEY, MOVE, PAANO, REMIND, SETUP, UNLIMITED, WIKA, kuwit, wika } from './wika.js'
+import { PERA, numero, peraOf } from './pera.js'
+import { tapos } from './sabi.js'
 import { googleLink, icsFile, schedule } from './calendar.js'
 import { download } from './store.js'
-import { papel } from './art.js'
+import { mayPapel, papel } from './art.js'
 import { tunog } from './tunog.js'
 import { Button, Choice, Coins, Field, Icon, Sheet } from './ui.jsx'
-import { Amount, pagesOf } from './Home.jsx'
+import { Amount } from './Home.jsx'
+import { pagesOf } from './pahina.js'
 
 // What the extra money was meant for: a list, and its last line turns it into a field to write in.
 function Galing({ value, onPick }) {
@@ -36,9 +39,34 @@ export function Money({ c, today, onChange, onClose }) {
     <Sheet title={MONEY.title} onDone={save} onClose={onClose}>
       <Choice quiet label={MONEY.what} value={type} onPick={pick(setType)} options={[['extra', MONEY.extra], ['out', MONEY.out]]} />
       <Field peso label={MONEY.amount} value={text} onChange={(e) => pick(setText)(e.target.value)} error={error} hint={type === 'extra' ? MONEY.extraHint : MONEY.outHint}>
-        <Coins label={SETUP.quick} value={amount} onPick={(v) => pick(setText)(String(v))} options={[20, 50, 100, 500].map((v) => [v, peso(v)])} />
+        <Coins label={SETUP.quick} value={amount} onPick={(v) => pick(setText)(String(v))} options={money().quick.same} />
       </Field>
       {type === 'extra' && <Galing value={note} onPick={setNote} />}
+    </Sheet>
+  )
+}
+
+// For the bottle: how many of each coin goes in. A tap on a coin adds one, and many can be written at once.
+const MANY = 999
+export function Barya({ onDrop, onClose }) {
+  const [ilan, setIlan] = useState({})
+  const [error, setError] = useState(null)
+  const { coins } = money()
+  const sum = coins.reduce((a, v) => a + Math.round(v * 100) * (ilan[v] ?? 0), 0) / 100
+  const set = (v, n) => { setIlan({ ...ilan, [v]: Math.min(MANY, Math.max(0, n)) }); setError(null) }
+  return (
+    <Sheet title={MONEY.coins} done={sum ? HOME.drop(sum) : MONEY.drop} onDone={() => (sum ? onDrop(sum) : setError(MONEY.noCoins))} onClose={onClose}>
+      <p>{MONEY.coinsLine}</p>
+      <ul className="bilangan">
+        {coins.map((v, i) => (
+          <li key={v}>
+            <button type="button" className={`coin-pick mukha-${(i % 4) + 1}`} data-tunog="barya" aria-label={MONEY.coin(v)} onClick={() => set(v, (ilan[v] ?? 0) + 1)}><b>{onLoose(v)}</b></button>
+            <input type="text" inputMode="numeric" autoComplete="off" aria-label={MONEY.many(v)} placeholder="0" value={ilan[v] || ''} onChange={(e) => set(v, Number(e.target.value.replace(/\D/g, '')))} />
+            <Button look="quiet" className="ip-btn--icon" disabled={!ilan[v]} aria-label={MONEY.less(v)} onClick={() => set(v, ilan[v] - 1)}>−</Button>
+          </li>
+        ))}
+      </ul>
+      {error && <p className="mali" role="alert">{error}</p>}
     </Sheet>
   )
 }
@@ -78,7 +106,7 @@ export const Mga = ({ list, now, onPick }) => (
     {list.map((c) => (
       <li key={c.id}>
         <button type="button" className={`banda hugis kulay--${c.kind}`} aria-current={c.id === now || undefined} onClick={() => onPick(c.id)}>
-          <b>{c.name}</b><small>{LIST.of(total(c), c.goal)}{c.id === now ? `, ${LIPAT.now}` : c.status !== 'active' && `, ${LIST.status[c.status]}`}</small>
+          <b>{c.name}</b><small>{kay(c, () => LIST.of(total(c), c.goal))}{c.id === now ? kuwit() + LIPAT.now : c.status !== 'active' && kuwit() + LIST.status[c.status]}</small>
         </button>
       </li>
     ))}
@@ -101,17 +129,27 @@ export const Paano = ({ c, many, onClose }) => (
     <ul className="paano">
       {PAANO.steps(c, pagesOf(c).length > 1, many).map(([icon, title, text]) => <li key={title}><span className="tile"><Icon name={icon} /></span><span><b>{title}</b>{text}</span></li>)}
     </ul>
-    <p className="ip-note"><b>{HOME.count(filled(c).size, c.circles.length)}</b>, {c.kind === 'bill' ? HOME.each(c.amount) : c.kind === 'board' ? HOME.board : HOW_OFTEN[c.freq]}.</p>
+    <p className="ip-note"><b>{HOME.count(nahulog(c), c.circles.length)}</b>{kuwit()}{mayPapel(c) ? HOME.each(c.amount) : { board: HOME.board, bottle: HOME.bottle }[c.kind] ?? HOW_OFTEN[c.freq]}{COMMON.dot}</p>
+  </Sheet>
+)
+
+// Both show at once, behind the sheet. The currency is only for alkansyas that are still to come, and the note says so.
+export const Wika = ({ settings, onSet, onClose }) => (
+  <Sheet title={WIKA.title} onClose={onClose}>
+    <Field label={WIKA.wika} value={wika()} onChange={(e) => onSet({ wika: e.target.value })} options={Object.entries(LANGUAGES).map(([code, { name }]) => [code, name])} />
+    <Field label={WIKA.pera} value={peraOf(settings).code} onChange={(e) => onSet({ pera: e.target.value })} hint={WIKA.note}
+      options={Object.values(PERA).map(({ code, sign }) => [code, `${sign.trim() === code ? code : `${sign} ${code}`}, ${nameOf(code)}`])} />
   </Sheet>
 )
 
 export function Move({ c, today, onChange, onClose }) {
   const [oldest] = missed(c, today)
   const moved = moveDates(c, today)
+  const on = (date) => { const text = fullDay(date); return <><b>{text}</b>{tapos(text, COMMON.dot).slice(text.length)}</> }
   return (
     <Sheet title={MOVE.title} done={MOVE.act} onDone={() => onChange(moved, MOVE.done)} onClose={onClose}>
-      <p>{MOVE.first(c, oldest)} <b>{fullDay(dueOf(moved, moved.circles[oldest.n - 1]))}</b>. {MOVE.rest}</p>
-      <p>{MOVE.last} <b>{fullDay(endDate(moved))}</b>. {MOVE.goal(c.goal)}</p>
+      <p>{MOVE.first(c, oldest)} {on(dueOf(moved, moved.circles[oldest.n - 1]))} {MOVE.rest}</p>
+      <p>{MOVE.last} {on(endDate(moved))} {MOVE.goal(c.goal)}</p>
     </Sheet>
   )
 }
@@ -147,7 +185,7 @@ export function Reminder({ c, today, time: usual, must, onSet, onClose }) {
 export function Earlier({ c, busy, onUnlimited, onResume, onDelete, onClose }) {
   return (
     <Sheet title={c.name} onClose={onClose}>
-      <div><Amount n={total(c)} /><p>{LIST.of(total(c), c.goal)}, {LIST.status[c.status]}</p></div>
+      <div><Amount n={total(c)} c={c} /><p>{kay(c, () => LIST.of(total(c), c.goal))}{kuwit()}{LIST.status[c.status]}</p></div>
       <Entries c={c} />
       {c.status === 'stopped' && (busy ? <><p className="ip-note">{LIST.busy}</p>{onUnlimited && <Button wide onClick={onUnlimited}>{UNLIMITED.title}</Button>}</> : <Button wide onClick={onResume}>{LIST.resume}</Button>)}
       <Button look="danger" wide onClick={onDelete}>{LIST.delete}</Button>
@@ -197,23 +235,24 @@ function Hila({ onLeft, onRight, children }) {
   )
 }
 
+const mukha = (c, n) => (c.kind === 'dates' ? Number(dueOf(c, c.circles.find((x) => x.n === n)).slice(8)) : ikli(numero(c, n))) // what is written on its coin or bill
 export function Entries({ c, onPick, onDelete }) {
   const Row = onPick ? 'button' : 'div', Item = onPick ? Hila : 'li'
   if (!c.entries.length) return <p className="wala">{LIST.empty}</p>
-  return byMonth(c).map(([key, list]) => (
+  return kay(c, () => byMonth(c).map(([key, list]) => (
     <Fragment key={key}>
       <h3 className="buwan">{month(key)}</h3>
       <ul className="listahan">
         {list.map((e) => (
           <Item key={e.id} {...(onPick && { onLeft: () => onPick(e.id), onRight: () => onDelete(e.id) })}>
             <Row className="row" type={onPick && 'button'} onClick={onPick && (() => onPick(e.id))}>
-              <span className={`barya ${e.type === 'out' ? 'barya--wala' : c.kind === 'bill' ? `barya--papel ${papel(c.amount)}` : ''}`} aria-hidden="true">{e.n ?? e.was ?? (e.type === 'out' ? '−' : '+')}</span>
+              <span className={`barya ${e.type === 'out' ? 'barya--wala' : mayPapel(c) ? `barya--papel ${papel(c.amount)}` : ''}`} aria-hidden="true">{e.n || e.was ? mukha(c, e.n ?? e.was) : e.type === 'out' ? '−' : '+'}</span>
               <span><b>{ENTRY.title(c, e)}</b><small>{ENTRY.when(e)}</small></span>
-              <span className={`tala ${e.type === 'out' ? 'tala--out' : ''}`}>{e.type === 'out' ? '−' : '+'}{peso(e.amount)}</span>
+              <span dir="ltr" className={`tala ${e.type === 'out' ? 'tala--out' : ''}`}>{e.type === 'out' ? '−' : '+'}{peso(e.amount)}</span>
             </Row>
           </Item>
         ))}
       </ul>
     </Fragment>
-  ))
+  )))
 }

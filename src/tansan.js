@@ -1,6 +1,7 @@
 // Tansan are the badges. None of them is stored: each is worked out from the record, so an old record has its own right away.
-import { dueOf, everFilled, longest, peak, streak } from './money.js'
-import { BADGES } from './words.js'
+import { dueOf, hulogCount, longest, peak, streak } from './money.js'
+import { BADGES } from './wika.js'
+import { peraOf } from './pera.js'
 
 const everyone = (s) => [s.active, ...s.past].filter(Boolean)
 const untouched = (c) => { // the most it held before anything was taken out
@@ -13,8 +14,13 @@ const cameBack = (c) => c.entries.some((e) => (e.n || e.was) && dueOf(c, c.circl
 export function tansan(state, today) {
   const all = everyone(state)
   const now = state.active
-  const drops = all.reduce((a, c) => a + everFilled(c).size, 0)
-  const money = all.reduce((a, c) => a + peak(c), 0)
+  const drops = all.reduce((a, c) => a + hulogCount(c), 0)
+  const sums = new Map() // pesos and dollars do not add up, so each currency has its own
+  for (const c of all) sums.set(peraOf(c), (sums.get(peraOf(c)) ?? 0) + peak(c))
+  const money = (n) => { // a thousand pesos, and as much more in money with bigger numbers
+    const need = n * peraOf(now).step
+    return [[...sums].some(([p, sum]) => sum >= n * p.step) ? need : sums.get(peraOf(now)) ?? 0, need]
+  }
   const skipped = all.flatMap((c) => c.entries).filter((e) => e.note).length
   const best = Math.max(0, ...all.map(longest))
   const row = (need) => [best >= need ? need : now ? streak(now, today) : 0, need]
@@ -24,8 +30,8 @@ export function tansan(state, today) {
   }
   const at = {
     buena: [drops, 1], pito: row(7), tipid: [skipped, 3], bawi: [all.some(cameBack) ? 1 : 0, 1],
-    dosena: row(12), libo: [money, 1000], sandaan: [drops, 100], kalahati: part(.5),
-    tibay: part(.5, untouched), sampu: [money, 10000], puno: part(1), isapa: [all.filter((c) => everFilled(c).size).length, 2],
+    dosena: row(12), libo: money(1000), sandaan: [drops, 100], kalahati: part(.5),
+    tibay: part(.5, untouched), sampu: money(10000), puno: part(1), isapa: [all.filter((c) => hulogCount(c)).length, 2],
   }
   return Object.keys(BADGES).map((id) => ({ id, got: at[id][0] >= at[id][1], left: at[id][1] - at[id][0], share: at[id][0] / at[id][1] }))
 }

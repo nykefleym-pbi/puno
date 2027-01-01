@@ -1,7 +1,8 @@
 Copyright 2011 The Bitter Project Authors (https://github.com/solmatas/BitterPro)
 Copyright 2013 The Alegreya Sans Project Authors (https://github.com/huertatipografica/Alegreya-Sans)
+Copyright 2020 The Anton Project Authors (https://github.com/googlefonts/AntonFont.git)
 
-Both are changed here: only the letters this app needs are kept, numbers stand on the line by default,
+All are changed here: only the letters this app needs are kept. In the first two, numbers stand on the line by default,
 and Alegreya Sans is drawn 9% larger with a taller peso sign.
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.

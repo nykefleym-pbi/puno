@@ -1,9 +1,14 @@
 import { useEffect, useState } from 'react'
-import { CODE, UNLIMITED } from './words.js'
+import { CODE, UNLIMITED } from './wika.js'
+import { kay } from './format.js'
 import { download } from './store.js'
-import { buy, cancel, check, makeCode, redeem } from './unlimited.js'
+import { PRICE, buy, cancel, check, makeCode, redeem } from './unlimited.js'
 import { Button, Field, Icon, Note, Sheet } from './ui.jsx'
 import { Amount } from './Home.jsx'
+
+// The price is in Philippine pesos, whatever the alkansya on the screen saves in.
+const PISO = { pera: 'PHP' }
+export const inPiso = (words) => kay(PISO, words)
 
 const said = (error) => UNLIMITED.problem[error.kind] ?? UNLIMITED.problem.other
 
@@ -22,6 +27,12 @@ function useAct() {
 
 const EVERY = 5000
 const Problem = ({ text }) => text && <p className="ip-field__msg mali" role="alert"><Icon name="warning" /><span>{text}</span></p>
+
+const Why = ({ list }) => (
+  <ul className="paano">
+    {list.map(([icon, title, text]) => <li key={title}><span className="tile"><Icon name={icon} /></span><span><b>{title}</b>{text}</span></li>)}
+  </ul>
+)
 
 // s: what is known (unlimited.js). back: how they came back from the gateway's page, if they did. full: three are running already.
 export function Unlimited({ s, back, full, onOpen, onClose }) {
@@ -44,6 +55,7 @@ export function Unlimited({ s, back, full, onOpen, onClose }) {
   if (s.owned) return (
     <Sheet title={UNLIMITED.done} onClose={onClose}>
       <p>{UNLIMITED.doneText}</p>
+      <Why list={UNLIMITED.why.filter(([icon]) => icon === 'salo')} />
       {!s.code && <Note title={CODE.make}><p>{CODE.why}</p><Button wide onClick={() => onOpen({ type: 'code' })}>{CODE.act}</Button></Note>}
       <a className={`ip-btn ip-btn--wide ${s.code ? '' : 'ip-btn--second'}`} href="#pick" onClick={onClose}>{UNLIMITED.add}</a>
     </Sheet>
@@ -69,12 +81,10 @@ export function Unlimited({ s, back, full, onOpen, onClose }) {
         <p>{UNLIMITED[`${note}Text`]}</p>
         {note === 'stale' && <Button look="second" small disabled={busy} onClick={() => act(check)}>{UNLIMITED.retry}</Button>}
       </Note> : full && <p>{UNLIMITED.full}</p>}
-      <div className="banda hugis kulay--unlimited"><h3>{UNLIMITED.what}</h3><Amount n={UNLIMITED.price} /><p>{UNLIMITED.once}</p></div>
-      <ul className="paano">
-        {UNLIMITED.why.map(([icon, title, text]) => <li key={title}><span className="tile"><Icon name={icon} /></span><span><b>{title}</b>{text}</span></li>)}
-      </ul>
+      <div className="banda hugis kulay--unlimited"><h3>{UNLIMITED.what}</h3><Amount n={PRICE} c={PISO} /><p>{UNLIMITED.once}</p></div>
+      <Why list={UNLIMITED.why} />
       <div className="mga-btn">
-        <Button wide disabled={busy} onClick={pay}>{busy ? UNLIMITED.opening : s.bill ? UNLIMITED.again : UNLIMITED.buy(UNLIMITED.price)}</Button>
+        <Button wide disabled={busy} onClick={pay}>{busy ? UNLIMITED.opening : s.bill ? UNLIMITED.again : inPiso(() => UNLIMITED.buy(PRICE))}</Button>
         <Problem text={problem} />
         {s.bill && <Button look="quiet" wide disabled={busy} onClick={() => act(cancel)}>{UNLIMITED.cancel}</Button>}
         <Button look="quiet" wide onClick={() => onOpen({ type: 'recover' })}>{UNLIMITED.have}</Button>
@@ -101,11 +111,11 @@ export function Code({ again, onClose }) {
   )
   return (
     <Sheet title={CODE.title} must onClose={onClose}>
-      <p className="susi">{code}</p>
+      <p className="susi" dir="ltr">{code}</p>
       <p>{CODE.once}</p>
       <div className="mga-btn">
         <Button wide onClick={copy}>{copied ? CODE.copied : CODE.copy}</Button>
-        <Button look="second" wide onClick={() => download(CODE.file, 'text/plain', CODE.fileText(code))}>{CODE.save}</Button>
+        <Button look="second" wide onClick={() => download('puno-recovery-code.txt', 'text/plain', CODE.fileText(code))}>{CODE.save}</Button>
         <Button look="quiet" wide onClick={onClose}>{CODE.kept}</Button>
       </div>
     </Sheet>
@@ -128,7 +138,7 @@ export function Recover({ onDone, onClose }) {
   }
   return (
     <Sheet title={CODE.enter} done={busy ? CODE.restoring : CODE.restore} onDone={go} onClose={onClose}>
-      <Field label={CODE.label} value={text} placeholder="PUNO-" maxLength={60} autoCapitalize="characters" autoCorrect="off" spellCheck={false}
+      <Field label={CODE.label} value={text} placeholder="PUNO-" dir="ltr" maxLength={60} autoCapitalize="characters" autoCorrect="off" spellCheck={false}
         onChange={(e) => { setText(e.target.value); setWrong(null) }} error={wrong} hint={CODE.hint} />
       <p className="ip-note">{CODE.notRecord}</p>
     </Sheet>

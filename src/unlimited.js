@@ -9,6 +9,9 @@ const KEY = 'puno-unlimited', AUTH = 'puno-auth'
 const GRACE = 30 * 24 * 60 * 60 * 1000 // how long the last answer counts with no signal
 const env = import.meta.env
 
+// What it costs, once, in Philippine pesos. This is only what is shown: what is charged is in supabase/functions/_shared/product.ts, and a test keeps the two equal.
+export const PRICE = 149
+
 // Without a Supabase project the app is exactly what it was before this file.
 const server = () => ({ url: env.VITE_SUPABASE_URL, key: env.VITE_SUPABASE_PUBLISHABLE_KEY })
 export const configured = () => !!(server().url && server().key)
