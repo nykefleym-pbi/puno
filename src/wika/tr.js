@@ -23,6 +23,7 @@ export const LIPAT = {
 
 export const UNLIMITED = {
   title: 'Punô Unlimited', what: 'İstediğin kadar alkansya', once: 'Tek ödeme. Filipin pesosu olarak alınır.',
+  soon: 'Yakında', isa: 'Tek ödeme', more: 'Daha fazla bilgi',
   full: 'Ücretsiz üç alkansya’nın hepsi kullanımda.',
   why: [
     ['alkansya', 'Sınırsız sayıda alkansya', 'Hepsi aynı anda, her hayale bir tane. İlk üçü hep ücretsiz.'],

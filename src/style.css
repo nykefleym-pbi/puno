@@ -12,7 +12,6 @@
 .kulay--growing { --body: #2d7327; --lit: #64a031; --deep: #154f2c; }
 .kulay--board { --body: #0c6c6d; --lit: #2b938b; --deep: #063f4e; }
 .kulay--bill { --body: #c23f6b; --lit: #e06a94; --deep: #8f2350; }
-.kulay--unlimited { --body: #4b2579; --lit: #7446b3; --deep: #2c1250; }
 .kulay--dates { --body: #1f2c6d; --lit: #3a4a9c; --deep: #131b48; }
 .kulay--bottle { --body: #1868bd; --lit: #3b8bdc; --deep: #0f3f86; }
 /* Five bills side by side in every picture of them: --ika is which one, --kulay its lightest colour, --sulat the colour that reads on it, --lilim its shade. */
@@ -619,10 +618,34 @@ dialog::backdrop { background: rgba(29, 25, 27, .66); }
 .ip-sheet header .ip-btn { margin-top: -4px; }
 .ip-sheet .halaga { margin-bottom: 12px; }
 /* Punô Unlimited: its price is money too, so it is yellow */
-.ip-sheet .banda { margin: 0; padding: 16px 18px 18px; border-radius: 18px; overflow: hidden; }
-.ip-sheet .banda h3 { margin: 0; font: 400 1.5rem/1.1 var(--display); letter-spacing: -.02em; }
-.ip-sheet .banda .halaga { margin: 10px 0 8px -2px; font-size: 4.5rem; color: var(--dilaw); }
-.ip-sheet .banda .halaga ~ p { margin: 0; font-weight: 700; }
+/* the Punô Unlimited pop-up: two pictures, edge to edge, and what to press stays in view under them */
+.unli { background: var(--papel); border-radius: 22px 22px 0 0; }
+.unli[open] { display: flex; flex-direction: column; }
+.unli > :not(.unli__salo) { flex: none; }
+.unli header { display: flex; align-items: center; gap: 4px; padding-block: 10px 2px; padding-inline: 16px 12px; }
+.unli header .ip-title { flex: 1; font-size: 1.5rem; }
+.unli .alam { position: relative; top: auto; right: auto; flex: none; }
+.unli figure { position: relative; margin: 0; }
+.unli img { display: block; width: 100%; height: auto; }
+.unli__ipon figcaption { background: #4b2579; color: var(--krema); text-align: center; padding: 2px 16px 12px; font: var(--bigat) 1.375rem/1.15 var(--display); letter-spacing: -.02em; text-wrap: balance; overflow-wrap: anywhere; }
+.unli__salo figcaption { position: absolute; right: 10px; bottom: 12px; transform: rotate(-4deg); background: var(--krema); color: var(--ink); padding: 5px 12px 6px; border-radius: 99px; font-weight: 700; line-height: 1.2; box-shadow: 0 2px 4px rgba(60, 20, 10, .35); }
+.unli footer { position: sticky; bottom: 0; display: grid; gap: 2px; padding: 8px 16px calc(6px + env(safe-area-inset-bottom)); background: var(--papel); }
+.unli footer .ip-btn + .ip-btn--second { margin: 8px 0; }
+.unli__ipon figcaption:only-child { padding-top: 10px; }
+/* a short phone takes the height off the Salò picture from below, so that its sticker is in view before anyone pays */
+.unli__salo { flex: 0 1 auto; aspect-ratio: 1080 / 648; min-height: 150px; overflow: hidden; }
+.unli__salo img { position: absolute; inset: 0; height: 100%; object-fit: cover; object-position: top; }
+@media (max-height: 700px) {
+  .unli header { padding-block: 2px 0; }
+  .unli__ipon img { aspect-ratio: 1080 / 510; object-fit: cover; object-position: top; }
+  .unli__ipon figcaption { font-size: 1.125rem; padding: 4px 12px 9px; }
+  .unli__salo figcaption { bottom: 7px; font-size: .9375rem; padding: 3px 10px 4px; }
+  .unli footer { padding-top: 4px; }
+}
+.unli__presyo { display: flex; align-items: center; justify-content: center; gap: 12px; margin: 0 0 6px; line-height: 1.15; }
+.unli__presyo .halaga { margin: 0; font-size: 2.75rem; }
+.unli .note { margin: 6px 16px 14px; }
+.unli .note .ip-btn { margin: 12px 0 0; }
 .ip-sheet .note { margin: 0; padding-bottom: 13px; }
 .ip-sheet .note .ip-btn { margin: 12px 0 0; }
 .mali { color: var(--pula); font-weight: 700; }

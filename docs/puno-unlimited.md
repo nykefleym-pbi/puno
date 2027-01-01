@@ -7,7 +7,7 @@ Until the two `VITE_SUPABASE_` values below are set in Vercel, none of this show
 ## How it works
 
 1. The first time the app opens online, Supabase gives the phone an anonymous user. The phone keeps it and uses it from then on.
-2. Starting a fourth alkansya, or resuming a stopped one while three are running, opens the ₱149 screen as a pop-up. It is also in Settings. Finished and stopped alkansya don't count toward the three.
+2. Starting a fourth alkansya, or resuming a stopped one while three are running, opens the ₱149 screen as a pop-up: two pictures, the price and that it is paid once. The rest is behind its info button, in `why` and `how` in the words of each language. It is also in Settings. Finished and stopped alkansya don't count toward the three.
 3. `create-purchase` makes the bill. The price is in `supabase/functions/_shared/product.ts` and the app never sends one. The buyer pays on PayMongo's own page.
 4. PayMongo calls `payment-webhook`. The signature, reference, status, amount and currency are all checked, and only then is `unlimited_alkansya` granted. If the webhook is late, `check-purchase` asks PayMongo directly, with the same checks. The address the buyer returns to unlocks nothing.
 5. The app keeps the last answer for 30 days, so it stays unlocked with no signal.
@@ -107,7 +107,7 @@ To sell inside it later, use Play Billing through the Digital Goods API: add an 
 
 ## Opening Salò, or any other app, with it
 
-Salò: Pinoy Paluwagan is to be a separate app that Punô Unlimited opens. It is not made yet, and the ₱149 screen says so. Nothing below is built, apart from what it says Punô already has. There is no second product and no second price: the same `unlimited_alkansya` opens both.
+Salò: Pinoy Paluwagan is to be a separate app that Punô Unlimited opens. It is not made yet, and the ₱149 screen says so, on the sticker over its picture (`soon` in the words of each language). Take the sticker off the day it opens. Nothing below is built, apart from what it says Punô already has. There is no second product and no second price: the same `unlimited_alkansya` opens both.
 
 **Use the same Supabase project.** Whoever bought Unlimited is a row there, tied to a Supabase user. Salò asks about its own user, on the server, every time it matters.
 

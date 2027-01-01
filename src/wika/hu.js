@@ -23,6 +23,7 @@ export const LIPAT = {
 
 export const UNLIMITED = {
   title: 'Punô Unlimited', what: 'Annyi alkansya, amennyit csak akarsz', once: 'Egyszer fizetsz, Fülöp-szigeteki pesóban.',
+  soon: 'Hamarosan', isa: 'Csak egyszer fizetsz', more: 'További információ',
   full: 'Mind a három ingyenes alkansyád használatban van.',
   why: [
     ['alkansya', 'Korlátlan számú alkansya', 'Mind egyszerre, minden álmodra egy. Az első három ingyenes marad.'],

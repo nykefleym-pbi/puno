@@ -23,6 +23,7 @@ export const LIPAT = {
 
 export const UNLIMITED = {
   title: 'Punô Unlimited', what: 'アルカンシャがいくつでも', once: '支払いは1回だけ。フィリピンペソで請求されます。',
+  soon: '近日公開', isa: '支払いは1回だけ', more: '詳しく見る',
   full: '無料の3つのアルカンシャはすべて使用中です。',
   why: [
     ['alkansya', 'いくつでも同時に', '夢ごとにひとつずつ。最初の3つはこれからも無料です。'],

@@ -1,4 +1,4 @@
-import { cleanup, render, screen, waitFor } from '@testing-library/react'
+import { cleanup, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import App from './App.jsx'
@@ -78,7 +78,14 @@ test('the first three are free; a fourth shows the price, and paying goes to the
   open(3); await settled()
   const before = localStorage.getItem('puno')
   await alkansyas(); await press(UNLIMITED.add)
-  for (const text of [UNLIMITED.full, UNLIMITED.once, 'Walang monthly subscription']) expect(screen.getByText(text)).toBeTruthy()
+  // what counts before paying is in view: the price, that it is once, and that Salò isn't out yet
+  for (const text of [UNLIMITED.what, UNLIMITED.isa, UNLIMITED.soon]) expect(screen.getByText(text)).toBeTruthy()
+  expect(screen.getByRole('img', { name: 'Salò: Pinoy Paluwagan' })).toBeTruthy()
+  expect(screen.queryByText('Walang monthly subscription')).toBeNull()
+  await press(UNLIMITED.more) // and the rest is behind the info button, which closes back to it
+  for (const text of [UNLIMITED.full, 'Walang monthly subscription']) expect(screen.getByText(text)).toBeTruthy()
+  expect(document.body.textContent).toContain(UNLIMITED.how)
+  await press('Isara')
   answers['create-purchase'] = [200, { state: 'new', purchase: 'p1', url: 'https://gateway.test/p1' }]
   await press(UNLIMITED.buy(149))
   await waitFor(() => expect(went).toEqual(['https://gateway.test/p1']))
@@ -182,7 +189,11 @@ test('in every language, beside a calendar and a bottle in dollars, the price is
     const sheet = screen.getByRole('dialog', { name: words.title }), text = sheet.textContent
     expect(text.match(/₱149/g), code).toHaveLength(2) // on the price and on the button
     expect(text, code).not.toContain('$')
-    for (const [, title, line] of words.why) { expect(text, code).toContain(title); expect(text, code).toContain(line) }
+    expect(text, code).toContain(words.soon); expect(text, code).toContain(words.isa)
+    await userEvent.click(within(sheet).getByRole('button', { name: words.more }))
+    const more = screen.getByRole('dialog', { name: words.title }).textContent
+    expect(more, code).not.toContain('$')
+    for (const [, title, line] of words.why) { expect(more, code).toContain(title); expect(more, code).toContain(line) }
     expect(words.why.map(([icon]) => icon), code).toEqual(UNLIMITED.why.map(([icon]) => icon))
     expect(localStorage.getItem('puno'), code).toBe(before)
     unmount()

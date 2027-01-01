@@ -23,6 +23,7 @@ export const LIPAT = {
 
 export const UNLIMITED = {
   title: 'Punô Unlimited', what: '撲滿數量無上限', once: '只付一次，以菲律賓披索計價。',
+  soon: '即將推出', isa: '只付一次', more: '了解更多',
   full: '三個免費撲滿都在使用中。',
   why: [
     ['alkansya', '想要幾個撲滿都可以', '可以同時進行，一個夢想一個撲滿。前三個永遠免費。'],

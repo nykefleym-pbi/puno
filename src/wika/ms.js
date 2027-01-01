@@ -24,6 +24,7 @@ export const LIPAT = {
 
 export const UNLIMITED = {
   title: 'Punô Unlimited', what: 'Seberapa banyak alkansya pun boleh', once: 'Bayar sekali. Dicaj dalam peso Filipina.',
+  soon: 'Akan datang', isa: 'Bayar sekali sahaja', more: 'Ketahui lagi',
   full: 'Ketiga-tiga alkansya percuma anda sedang digunakan.',
   why: [
     ['alkansya', 'Bilangan alkansya tanpa had', 'Semuanya serentak, satu untuk setiap impian. Tiga yang pertama kekal percuma.'],

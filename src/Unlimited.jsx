@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react'
-import { CODE, UNLIMITED } from './wika.js'
+import { CODE, COMMON, UNLIMITED } from './wika.js'
 import { kay } from './format.js'
 import { download } from './store.js'
 import { PRICE, buy, cancel, check, makeCode, redeem } from './unlimited.js'
-import { Button, Field, Icon, Note, Sheet } from './ui.jsx'
+import { Button, Dialog, Field, Icon, Note, Sheet } from './ui.jsx'
 import { Amount } from './Home.jsx'
+import { UNLI } from './art.js'
 
 // The price is in Philippine pesos, whatever the alkansya on the screen saves in.
 const PISO = { pera: 'PHP' }
@@ -34,10 +35,27 @@ const Why = ({ list }) => (
   </ul>
 )
 
+// The pop-up is two pictures and a few words. Everything longer is behind the info button.
+// A note about a payment takes the place of the first picture. The Salò picture carries its logo, and the sticker on it says that the app isn't out yet.
+const Poster = ({ title, caption, note, onInfo, onClose, children }) => (
+  <Dialog className="sheet unli" label={title} onClose={onClose}>
+    <header>
+      <h2 className="ip-title" tabIndex={-1}>{title}</h2>
+      <button type="button" className="alam" aria-label={UNLIMITED.more} onClick={onInfo}><Icon name="info" /></button>
+      <Button look="quiet" small onClick={onClose}>{COMMON.close}</Button>
+    </header>
+    {note}
+    <figure className="unli__ipon">{!note && <img src={UNLI.ipon} alt="" width="1080" height="583" />}<figcaption>{caption}</figcaption></figure>
+    <figure className="unli__salo"><img src={UNLI.salo} alt="Salò: Pinoy Paluwagan" width="1080" height="648" /><figcaption>{UNLIMITED.soon}</figcaption></figure>
+    <footer>{children}</footer>
+  </Dialog>
+)
+
 // s: what is known (unlimited.js). back: how they came back from the gateway's page, if they did. full: three are running already.
 export function Unlimited({ s, back, full, onOpen, onClose }) {
   const [wait, setWait] = useState(back === 'ok')
   const [asked, setAsked] = useState(false) // the server has answered at least once since they came back
+  const [info, setInfo] = useState(false)
   const [act, busy, problem] = useAct()
 
   // While they wait, ask again every few seconds. The answer is always the server's.
@@ -52,13 +70,19 @@ export function Unlimited({ s, back, full, onOpen, onClose }) {
     return () => { off = true; clearTimeout(timer) }
   }, [wait, s.owned])
 
-  if (s.owned) return (
-    <Sheet title={UNLIMITED.done} onClose={onClose}>
-      <p>{UNLIMITED.doneText}</p>
-      <Why list={UNLIMITED.why.filter(([icon]) => icon === 'salo')} />
-      {!s.code && <Note title={CODE.make}><p>{CODE.why}</p><Button wide onClick={() => onOpen({ type: 'code' })}>{CODE.act}</Button></Note>}
-      <a className={`ip-btn ip-btn--wide ${s.code ? '' : 'ip-btn--second'}`} href="#pick" onClick={onClose}>{UNLIMITED.add}</a>
+  if (info) return (
+    <Sheet title={UNLIMITED.title} onClose={() => setInfo(false)}>
+      {full && !s.owned && <p><b>{UNLIMITED.full}</b></p>}
+      <Why list={s.owned ? UNLIMITED.why.filter(([icon]) => icon !== 'pahinga') : UNLIMITED.why} />
+      {s.owned ? !s.code && <p className="ip-note">{CODE.why}</p> : <p className="ip-note">{UNLIMITED.once} {UNLIMITED.how}</p>}
     </Sheet>
+  )
+
+  if (s.owned) return (
+    <Poster title={UNLIMITED.done} caption={UNLIMITED.what} onInfo={() => setInfo(true)} onClose={onClose}>
+      <a className="ip-btn ip-btn--wide" href="#pick" onClick={onClose}>{UNLIMITED.add}</a>
+      {!s.code && <Button look="second" wide onClick={() => onOpen({ type: 'code' })}>{CODE.make}</Button>}
+    </Poster>
   )
 
   if (wait && s.bill?.status !== 'failed') return asked && !s.bill ? (
@@ -76,21 +100,17 @@ export function Unlimited({ s, back, full, onOpen, onClose }) {
   const pay = () => act(async () => { if (!await buy()) setWait(true) })
   const note = s.stale ? 'stale' : s.lost ? 'lost' : s.bill?.status === 'failed' ? 'failed' : s.refunded ? 'refunded' : back && back !== 'ok' ? 'cancelled' : null
   return (
-    <Sheet title={UNLIMITED.title} onClose={onClose}>
-      {note ? <Note kind={note === 'failed' ? 'bad' : undefined} title={UNLIMITED[note]}>
+    <Poster title={UNLIMITED.title} caption={UNLIMITED.what} onInfo={() => setInfo(true)} onClose={onClose}
+      note={note && <Note kind={note === 'failed' ? 'bad' : undefined} title={UNLIMITED[note]}>
         <p>{UNLIMITED[`${note}Text`]}</p>
         {note === 'stale' && <Button look="second" small disabled={busy} onClick={() => act(check)}>{UNLIMITED.retry}</Button>}
-      </Note> : full && <p>{UNLIMITED.full}</p>}
-      <div className="banda hugis kulay--unlimited"><h3>{UNLIMITED.what}</h3><Amount n={PRICE} c={PISO} /><p>{UNLIMITED.once}</p></div>
-      <Why list={UNLIMITED.why} />
-      <div className="mga-btn">
-        <Button wide disabled={busy} onClick={pay}>{busy ? UNLIMITED.opening : s.bill ? UNLIMITED.again : inPiso(() => UNLIMITED.buy(PRICE))}</Button>
-        <Problem text={problem} />
-        {s.bill && <Button look="quiet" wide disabled={busy} onClick={() => act(cancel)}>{UNLIMITED.cancel}</Button>}
-        <Button look="quiet" wide onClick={() => onOpen({ type: 'recover' })}>{UNLIMITED.have}</Button>
-      </div>
-      <p className="ip-note">{UNLIMITED.how}</p>
-    </Sheet>
+      </Note>}>
+      <p className="unli__presyo"><Amount n={PRICE} c={PISO} /><b>{UNLIMITED.isa}</b></p>
+      <Button wide disabled={busy} onClick={pay}>{busy ? UNLIMITED.opening : s.bill ? UNLIMITED.again : inPiso(() => UNLIMITED.buy(PRICE))}</Button>
+      <Problem text={problem} />
+      {s.bill && <Button look="quiet" wide disabled={busy} onClick={() => act(cancel)}>{UNLIMITED.cancel}</Button>}
+      <Button look="quiet" wide onClick={() => onOpen({ type: 'recover' })}>{UNLIMITED.have}</Button>
+    </Poster>
   )
 }
 

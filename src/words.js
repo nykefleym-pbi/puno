@@ -29,6 +29,7 @@ export const LIPAT = {
 // The price itself is in unlimited.js. It is in Philippine pesos whatever currency is picked in Settings, and every language says so.
 export const UNLIMITED = {
   title: 'Punô Unlimited', what: 'Walang limit na alkansya', once: 'Isang bayad lang, sa piso ng Pilipinas.',
+  soon: 'Malapit na', isa: 'Isang bayad lang', more: 'Alamin pa',
   full: 'Sagad na ang tatlo mong sabay na alkansya.',
   why: [
     ['alkansya', 'Kahit ilang alkansya', 'Sabay-sabay, para sa bawat pangarap. Libre pa rin ang unang tatlo.'],
