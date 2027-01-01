@@ -31,7 +31,7 @@ export const UNLIMITED = {
   full: 'All three of your free alkansyas are in use.',
   why: [
     ['alkansya', 'Any number of alkansyas', 'All at the same time, one for every dream. The first three stay free.'],
-    ['salo', 'Salò: Pinoy Paluwagan', 'Saving in turns with people you know. We are still making it. Once it is out, Unlimited opens it at no extra cost.'],
+    ['salo', 'Salò: Pinoy Paluwagan', 'Saving in turns with people you know, right here in Punô. We are still making it. Once it is out, only the host needs Unlimited, at no extra cost. Invited friends join free.'],
     ['pahinga', 'No monthly subscription', 'You pay now, and that is it. Nothing is charged later.'],
     ['listahan', 'Your savings stay as they are', 'Every drop, total and record is still here.'],
   ],

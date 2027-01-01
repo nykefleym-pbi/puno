@@ -1,6 +1,6 @@
 # Punô Unlimited
 
-One payment of ₱149, once, for as many alkansya at the same time as the saver wants. Three stay free. It will also open [Salò](#opening-salò-or-any-other-app-with-it), a separate app that is not made yet. There is no sign-up, no email and no password.
+One payment of ₱149, once, for as many alkansya at the same time as the saver wants. Three stay free. It will also let its owner host a paluwagan in [Salò](#opening-salò-with-it), a part of this app that is not made yet. Invited friends join free. There is no sign-up, no email and no password.
 
 Until the two `VITE_SUPABASE_` values below are set in Vercel, none of this shows and the app works as it did before.
 
@@ -105,15 +105,15 @@ The app on Google Play opens this same site. Google Play wants its own billing f
 
 To sell inside it later, use Play Billing through the Digital Goods API: add an adapter that checks the purchase token with Google on the server, and have it call `record_payment` as the webhook does. Tables, unlock and recovery stay the same.
 
-## Opening Salò, or any other app, with it
+## Opening Salò with it
 
-Salò: Pinoy Paluwagan is to be a separate app that Punô Unlimited opens. It is not made yet, and the ₱149 screen says so, on the sticker over its picture (`soon` in the words of each language). Take the sticker off the day it opens. Nothing below is built, apart from what it says Punô already has. There is no second product and no second price: the same `unlimited_alkansya` opens both.
+Salò: Pinoy Paluwagan will be inside this same app. It is not made yet, and the ₱149 screen says so, on the sticker over its picture (`soon` in the words of each language). Take the sticker off the day it opens, and change the `salo` line in `why`. Nothing below is built, apart from what it says Punô already has.
 
-**Use the same Supabase project.** Whoever bought Unlimited is a row there, tied to a Supabase user. Salò asks about its own user, on the server, every time it matters.
+**Only the host needs Unlimited.** Invited friends join free, and never meet the ₱149 screen for joining. There is no second product and no second price: the same `unlimited_alkansya` opens both.
 
 ### 1. Ask the database, never the phone
 
-`puno-unlimited` in LocalStorage is only for drawing Punô's screens, and anyone can edit it. Salò holds records that other people rely on, so its tables have to check for themselves. This function, in a migration of Salò's own, answers only about the person who asks:
+`puno-unlimited` in LocalStorage is only for drawing screens, and anyone can edit it. Salò holds records that other people rely on, so its tables have to check for themselves. This function, in a migration for Salò, answers only about the person who asks:
 
 ```sql
 create function public.has_unlimited() returns boolean
@@ -124,7 +124,7 @@ revoke all on function public.has_unlimited() from public, anon;
 grant execute on function public.has_unlimited() to authenticated;
 ```
 
-Then a rule on the table decides who may start one:
+Then a rule on the table decides who may host one:
 
 ```sql
 create policy "a host needs Unlimited" on public.paluwagan
@@ -132,36 +132,25 @@ create policy "a host needs Unlimited" on public.paluwagan
   with check (host = (select auth.uid()) and (select public.has_unlimited()));
 ```
 
-If every member needs it too, put the same check on the table of members. An Edge Function of Salò's can call `has_entitlement` with the secret key instead. To draw a screen, the app can read its own row, as Punô does in `src/unlimited.js`.
+Put no such check on the table of members. To draw a screen, use what `src/unlimited.js` already knows.
 
-Check it when a paluwagan is started or joined, not every time one is opened. After a refund, one that is running should go on to its end, because the other members have money in it.
+Check it when a paluwagan is started, not every time one is opened. After a refund, one that is running should go on to its end, because the other members have money in it.
 
-### 2. Know that it is the same person
+### 2. It is already the same person
 
-Punô has no sign-in. Its user is anonymous, and a browser keeps it for one web address only. So what Salò's address is decides the rest:
+Inside the same app, at the same address, Salò uses Punô's own Supabase client and its anonymous user. There is nothing to link, no code to enter and no address to add to `APP_URLS`, and it takes none of the **five places** of a purchase. An invited friend who opens the link gets an anonymous user the same way.
 
-| Where Salò lives | How it knows them | What it takes |
-| --- | --- | --- |
-| **Under Punô's address**, like `puno-iponchallenge.vercel.app/salo` | It is the same user already. Make its Supabase client with the same `storageKey`, `puno-auth` | A rewrite in Vercel from `/salo` to Salò's own project. Punô's `sw.js` has to leave `/salo` alone, and Salò needs a manifest and a service worker that cover only `/salo/` |
-| **At its own address** | It is a new user there, until it is linked | The recovery code works today: Salò sends it to the `recovery` function, as Punô does. Better for people is a ticket, below |
+If Salò is built as a page of its own under `/salo`, it is still the same user: make its client with the same `storageKey`, `puno-auth`, and have Punô's service worker leave `/salo` alone.
 
-The first is the simplest for people: they tap Salò in Punô and it is open. The two apps then share storage, so each has to keep to its own keys, and a hole in one is a hole in both.
+Salò needs its own keys in LocalStorage, apart from `puno`, so that neither can spoil the other's record.
 
-A ticket, for an address of its own:
+A paluwagan runs for months between several people, so losing a phone matters more there than in Punô. The recovery code brings back Unlimited only, not a place in a paluwagan. That needs a way of Salò's own.
 
-1. Punô asks a new function for one. It makes 32 random bytes, keeps only their SHA-256 with the unlock and the time, and gives them back once. Only someone who has Unlimited gets one.
-2. Punô opens Salò with the ticket behind a `#`, so it reaches no server log: `https://…/#ticket=…`. Salò takes it out of the address at once.
-3. Salò sends it with its own user. The function accepts it once, within two minutes, and adds that user to `entitlement_users`.
+### 3. Privacy and the Android app
 
-Never put the recovery code or the Supabase session in a link.
+Salò gets its own privacy policy, as if it were a separate app. Keep it out of `privacy.html`, which is about Punô.
 
-Either way, add Salò's address to `APP_URLS`, or the functions refuse it. A linked user takes one of the **five places** of a purchase. With Salò at its own address one phone takes two, so raise the five in `redeem_recovery_code` first. `via` in `entitlement_users` allows only `purchase` and `recovery`, so a ticket needs its own word there.
-
-### 3. If Salò gets a real sign-in
-
-A paluwagan runs for months between several people, so losing a phone matters more there than in Punô. Supabase can add an email or a phone number to an anonymous user and keep its ID, and Unlimited stays with it. Do that, rather than making a new user.
-
-An app of Salò's own on Google Play has the same rule as Punô's: no price and no checkout inside it.
+Inside the Android app, a host without Unlimited may be told that it is needed, but with no price, checkout or mention of buying, as above. Joining works there for everyone.
 
 ## Another gateway
 

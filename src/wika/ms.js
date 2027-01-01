@@ -28,7 +28,7 @@ export const UNLIMITED = {
   full: 'Ketiga-tiga alkansya percuma anda sedang digunakan.',
   why: [
     ['alkansya', 'Bilangan alkansya tanpa had', 'Semuanya serentak, satu untuk setiap impian. Tiga yang pertama kekal percuma.'],
-    ['salo', 'Salò: Pinoy Paluwagan', 'Main kutu dengan orang yang anda kenal. Kami masih membuatnya. Apabila siap, Unlimited membukanya tanpa bayaran tambahan.'],
+    ['salo', 'Salò: Pinoy Paluwagan', 'Main kutu dengan orang yang anda kenal, di sini juga dalam Punô. Kami masih membuatnya. Apabila siap, hanya hos perlu ada Unlimited, tanpa bayaran tambahan. Kawan yang dijemput menyertai secara percuma.'],
     ['pahinga', 'Tiada langganan bulanan', 'Bayar sekarang, selesai. Tiada caj selepas ini.'],
     ['listahan', 'Tabungan anda tidak berubah', 'Semua simpanan, jumlah dan rekod anda masih di sini.'],
   ],

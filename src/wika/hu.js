@@ -27,7 +27,7 @@ export const UNLIMITED = {
   full: 'Mind a három ingyenes alkansyád használatban van.',
   why: [
     ['alkansya', 'Korlátlan számú alkansya', 'Mind egyszerre, minden álmodra egy. Az első három ingyenes marad.'],
-    ['salo', 'Salò: Pinoy Paluwagan', 'Közös spórolás ismerősökkel, ahol sorban mindenki megkapja az összeget. Még dolgozunk rajta. Ha elkészül, az Unlimited felár nélkül megnyitja.'],
+    ['salo', 'Salò: Pinoy Paluwagan', 'Közös spórolás ismerősökkel, itt a Punôban, ahol sorban mindenki megkapja az összeget. Még dolgozunk rajta. Ha elkészül, csak a szervezőnek kell Unlimited, felár nélkül. A meghívottak ingyen csatlakoznak.'],
     ['pahinga', 'Nincs havi előfizetés', 'Most fizetsz, és kész. Később nem vonunk le semmit.'],
     ['listahan', 'A megtakarításod nem változik', 'Minden befizetésed, összeged és bejegyzésed megmarad.'],
   ],

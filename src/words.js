@@ -33,7 +33,7 @@ export const UNLIMITED = {
   full: 'Sagad na ang tatlo mong sabay na alkansya.',
   why: [
     ['alkansya', 'Kahit ilang alkansya', 'Sabay-sabay, para sa bawat pangarap. Libre pa rin ang unang tatlo.'],
-    ['salo', 'Salò: Pinoy Paluwagan', 'Salitang ipon kasama ang mga kakilala mo. Ginagawa pa namin ito. Paglabas nito, bukas na ito sa may Unlimited, walang dagdag na bayad.'],
+    ['salo', 'Salò: Pinoy Paluwagan', 'Salitang ipon kasama ang mga kakilala mo, dito rin sa Punô. Ginagawa pa namin ito. Paglabas nito, host lang ang kailangang may Unlimited, walang dagdag na bayad. Libreng sumali ang mga inimbitahan.'],
     ['pahinga', 'Walang monthly subscription', 'Bayad ngayon, tapos na. Walang susunod na singil.'],
     ['listahan', 'Walang magbabago sa ipon mo', 'Nandito pa rin ang lahat ng hulog, total at listahan mo.'],
   ],

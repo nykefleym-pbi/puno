@@ -27,7 +27,7 @@ export const UNLIMITED = {
   full: 'Ücretsiz üç alkansya’nın hepsi kullanımda.',
   why: [
     ['alkansya', 'Sınırsız sayıda alkansya', 'Hepsi aynı anda, her hayale bir tane. İlk üçü hep ücretsiz.'],
-    ['salo', 'Salò: Pinoy Paluwagan', 'Tanıdıklarınla altın günü gibi sırayla biriktirme. Hâlâ hazırlıyoruz. Çıktığında Unlimited onu ek ücret olmadan açacak.'],
+    ['salo', 'Salò: Pinoy Paluwagan', 'Tanıdıklarınla altın günü gibi sırayla biriktirme, hem de burada, Punô’da. Hâlâ hazırlıyoruz. Çıktığında yalnızca ev sahibinin Unlimited’ı olması yeterli, ek ücret yok. Davet edilenler ücretsiz katılır.'],
     ['pahinga', 'Aylık abonelik yok', 'Şimdi ödersin, biter. Sonradan hiçbir şey çekilmez.'],
     ['listahan', 'Birikimin olduğu gibi kalır', 'Attığın her para, toplamın ve geçmişin burada.'],
   ],

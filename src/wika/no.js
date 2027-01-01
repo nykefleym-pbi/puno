@@ -27,7 +27,7 @@ export const UNLIMITED = {
   full: 'Alle de tre gratis alkansyaene dine er i bruk.',
   why: [
     ['alkansya', 'Ubegrenset antall alkansyaer', 'Alle på én gang, én for hver drøm. De tre første er fortsatt gratis.'],
-    ['salo', 'Salò: Pinoy Paluwagan', 'Spar på omgang med folk du kjenner. Vi holder fortsatt på å lage den. Når den er klar, åpner Unlimited den uten ekstra kostnad.'],
+    ['salo', 'Salò: Pinoy Paluwagan', 'Spar på omgang med folk du kjenner, rett her i Punô. Vi holder fortsatt på å lage den. Når den er klar, trenger bare verten Unlimited, uten ekstra kostnad. De inviterte blir med gratis.'],
     ['pahinga', 'Ikke noe månedsabonnement', 'Du betaler nå, og så er det gjort. Ingenting trekkes senere.'],
     ['listahan', 'Sparingen din er som før', 'Alle innskudd, summer og oppføringer er fortsatt her.'],
   ],
