@@ -1,142 +1,151 @@
 // Nagdurugtong ng talaan, mga screen at mga pindot.
 import * as E from "./estado.js";
 import { screen, sheet, subok } from "./tanaw.js";
-import { suriin, lihim } from "./ayos.js";
-import { ulitin } from "./laro.js";
-import { maglaro, iba, hiramin } from "./laro-tanaw.js";
-import { dagdag, piso, SKED } from "./petsa.js";
+import { guhit as ikonNg, mukha, TAO } from "./tao.js";
+import { suriin } from "./ayos.js";
+import { kasunduanPDF, pangalanNgFile, akingKopya } from "./pdf.js";
+import { dagdag } from "./petsa.js";
 
-const SUSI = "salo-subok-1", app = document.getElementById("app"), patong = document.getElementById("patong"), sabi = document.getElementById("sabi");
+const SUSI = "salo-subok-2", $ = (i) => document.getElementById(i), app = $("app"), patong = $("patong"), sabi = $("sabi"), abot = $("abot");
 let bukasNa = null, huli = "", abala = false;
 
 const itabi = () => { try { localStorage.setItem(SUSI, JSON.stringify(E.S)); } catch { /* walang imbakan: gagana pa rin hanggang bukas ang pahina */ } };
 const tunog = (n, lakas = 0.7) => {
   if (!E.S.tunog) return;
   const f = { barya: ["barya-1", "barya-3"], papel: ["papel-1", "papel-2"], dami: ["barya-dami"], saya: ["saya"] }[n];
-  try { const a = new Audio(`tunog/${f[Math.floor(Math.random() * f.length)]}.mp3`); a.volume = Math.min(1, lakas); a.play().catch(() => {}); } catch { /* walang tunog */ }
+  try { const a = new Audio(`tunog/${f[Math.floor(Math.random() * f.length)]}.mp3`); a.volume = lakas; a.play().catch(() => {}); } catch { /* walang tunog */ }
 };
-let oras;
+let oras, orasAbot;
 const bulong = (t) => { sabi.textContent = t; clearTimeout(oras); oras = setTimeout(() => { sabi.textContent = ""; }, 3200); };
+/** Kunwaring notification ng phone. Sa totoong app, web push ito. */
+function notipika() {
+  abot.innerHTML = ""; clearTimeout(orasAbot);
+  for (const g of E.S.grupo) { const p = g.kasali.includes(E.S.ako) && E.paalalaNgayon(g, E.S.ako); if (!p) continue;
+    abot.innerHTML = `<button type="button" class="abot" data-do="abot" data-x="${g.id}">${mukha(p.m)}<span><b>${p.t}</b>${p.g}</span></button>`; orasAbot = setTimeout(() => { abot.innerHTML = ""; }, 7000); return; }
+}
 
 /** Iguhit ulit. Sa agawan base, tatakbo ang mga lumipat ng puwesto. */
 function guhit() {
   const S = E.S, dati = {};
   app.querySelectorAll(".tao-b").forEach((b) => { dati[b.id] = [b.style.left, b.style.top]; });
-  const susi = [S.tanaw, S.gid, S.tab, S.ako].join(), bago = susi !== huli, y = scrollY, nasa = document.activeElement?.id, dulo = document.activeElement?.selectionStart;
+  const susi = [S.tanaw, S.gid, S.tab, S.ako, S.porma?.h, S.hakbang].join(), bago = susi !== huli, y = scrollY, nasa = document.activeElement?.id, dulo = document.activeElement?.selectionStart;
   app.innerHTML = subok() + screen();
   huli = susi;
   if (bago) { scrollTo(0, 0); app.querySelector("h1")?.focus({ preventScroll: true }); } else {
     scrollTo(0, y);
-    const f = nasa && document.getElementById(nasa);
+    const f = nasa && $(nasa);
     if (f) { f.focus({ preventScroll: true }); if (f.tagName === "INPUT" && dulo != null) try { f.setSelectionRange(dulo, dulo); } catch { /* petsa */ } }
   }
   if (!bago) app.querySelectorAll(".tao-b").forEach((b) => {
     const d = dati[b.id], na = [b.style.left, b.style.top];
     if (!d || d.join() === na.join()) return;
-    [b.style.left, b.style.top] = d; b.classList.add("is-takbo"); b.getBoundingClientRect();
-    [b.style.left, b.style.top] = na; setTimeout(() => b.classList.remove("is-takbo"), 880);
+    [b.style.left, b.style.top] = d; b.classList.add("is-takbo"); b.classList.toggle("is-balik", parseFloat(d[0]) > parseFloat(na[0]) && b.classList.contains("is-hindi")); b.getBoundingClientRect();
+    [b.style.left, b.style.top] = na; setTimeout(() => b.classList.remove("is-takbo", "is-balik"), 980);
   });
   itabi();
 }
-let pinanggalingan;
+let galing;
 function iangat(html) {
-  if (!bukasNa) pinanggalingan = document.activeElement?.dataset?.do && { d: document.activeElement.dataset.do, x: document.activeElement.dataset.x };
+  if (!bukasNa) { const a = document.activeElement?.dataset; galing = a?.do && { d: a.do, x: a.x }; }
   bukasNa = true;
-  patong.innerHTML = `<div class="takip" data-do="sara"><div class="sheet" role="dialog" aria-modal="true"><button type="button" class="isara" data-do="sara" aria-label="Isara"><svg viewBox="0 0 24 24"><path d="M5 5L19 19M19 5L5 19" stroke="currentColor" stroke-width="3.500" stroke-linecap="round"/></svg></button>${html}</div></div>`;
+  patong.innerHTML = `<div class="takip" data-do="sara"><div class="sheet" role="dialog" aria-modal="true"><button type="button" class="ikon isara" data-do="sara" aria-label="Isara">${ikonNg("sara")}</button>${html}</div></div>`;
   app.inert = true;
   patong.querySelector("h2")?.focus({ preventScroll: true });
 }
 function sara() {
   patong.innerHTML = ""; app.inert = false; E.S.sinuri = null;
-  if (bukasNa && pinanggalingan) [...app.querySelectorAll(`[data-do="${pinanggalingan.d}"]`)].find((b) => b.dataset.x === pinanggalingan.x)?.focus({ preventScroll: true });
+  if (bukasNa && galing) [...app.querySelectorAll(`[data-do="${galing.d}"]`)].find((b) => b.dataset.x === galing.x)?.focus({ preventScroll: true });
   bukasNa = null;
 }
-const punta = (o) => { Object.assign(E.S, o); sara(); guhit(); };
-const kasalukuyan = () => E.grupo();
-const resulta = (g) => { punta({ tanaw: "resulta" }); tunog("dami"); return g; };
+const punta = (o) => { Object.assign(E.S, { mali: null }, o); sara(); guhit(); };
+const G = () => E.grupo(), ako = () => E.S.ako, n = (i) => E.ngalan(i);
+const tapos = (t, tg) => { sara(); guhit(); if (tg) tunog(tg); if (t) bulong(t); };
+const hanapQ = (x) => { const [u, s] = x.split(":"); return G().tanong.find((q) => q.uri === u && q.sino === s); };
+const buksan = (x) => punta({ gid: x, tanaw: "grupo", tab: "ngayon", hakbang: 0, tsek: {} });
+const sagot = (x, oo) => { const r = E.sumagot(G(), hanapQ(x), oo); tapos(r === true ? "Ayos na! Oo ang barkada." : r === false ? "Hindi natuloy." : "Salamat sa sagot."); };
 
 const GAWA = {
-  bahay: () => punta({ tanaw: "bahay", gid: null }),
-  buksan: (x) => punta({ gid: x, tanaw: "grupo", tab: "base" }),
-  sali: () => punta({ tanaw: "grupo" }),
-  pasok: () => punta({ tanaw: "grupo", tab: "base" }),
-  tab: (x) => punta({ tab: x }),
-  sara, kontrol: () => iangat(sheet.kontrol()),
+  bahay: () => punta({ tanaw: "bahay", gid: null, porma: null }),
+  buksan, buksanMuli: () => buksan(E.S.gid), abot: (x) => { abot.innerHTML = ""; buksan(x); },
+  tab: (x) => punta({ tab: x }), sara,
+  kontrol: () => iangat(sheet.kontrol()), info: (x) => iangat(sheet.info(x, G())),
+  // ---- code at bagong phone
+  code: () => punta({ tanaw: "code", gid: null, code: "" }),
+  hanapin: () => { const c = (E.S.code || "").toUpperCase().trim(), g = E.S.grupo.find((x) => x.code === c); if (!g || g.yugto === "tapos") { E.S.mali = "Walang ganyang code. Pakitingnan ulit."; return guhit(); } if (g.kasali.includes(ako()) && g.yugto === "sali") return buksan(g.id); punta({ gid: g.id, tanaw: "sinoKa" }); },
+  akoIto: (x) => { E.S.ako = x; E.magtanong(G(), "phone", x); buksan(E.S.gid); },
+  oo: (x) => sagot(x, true), hindi: (x) => sagot(x, false),
   // ---- paggawa
-  likha: () => punta({ tanaw: "likha", gid: null, mali: null, porma: { pangalan: "", halaga: 500, sked: "lingguhan", simula: dagdag(E.araw(), 7), kasali: [E.S.ako], paraan: "bunutan", palugit: 2, kilala: false } }),
-  pili: (x) => { const [k, v] = x.split(":"); E.S.porma[k] = k === "halaga" || k === "palugit" ? +v : v; guhit(); },
-  kasali: (x) => { const k = E.S.porma.kasali, i = k.indexOf(x); if (i >= 0) k.splice(i, 1); else if (k.length < E.MAX) k.push(x); guhit(); },
-  kilala: () => { E.S.porma.kilala = !E.S.porma.kilala; E.S.mali = null; guhit(); },
-  gawin: () => {
+  likha: () => punta({ tanaw: "likha", gid: null, porma: { h: 0, pangalan: "", halaga: 500, sked: "lingguhan", simula: dagdag(E.araw(), 7), kasali: [ako()], paraan: "bunutan", palugit: 2 } }),
+  pili: (x) => { const [k, v] = x.split(":"); E.S.porma[k] = k === "halaga" || k === "palugit" ? +v : v; E.S.mali = null; guhit(); if (k === "halaga") tunog("papel", 0.4); },
+  kasali: (x) => { const k = E.S.porma.kasali, i = k.indexOf(x); if (i >= 0) k.splice(i, 1); else if (k.length < E.MAX) k.push(x); E.S.mali = null; guhit(); },
+  atras: () => { E.S.porma.h--; punta({}); },
+  sulong: () => {
     const f = E.S.porma;
-    E.S.mali = !f.pangalan.trim() ? "Pangalanan muna ang grupo." : !(f.halaga >= 20 && f.halaga <= 100000) ? "Ang hulog ay mula ₱20 hanggang ₱100,000." : f.kasali.length < E.MIN ? `Kailangan ng hindi bababa sa ${E.MIN} kasali.` : !(f.simula >= E.araw()) ? "Pumili ng petsang hindi pa lumilipas." : !f.kilala ? "Lagyan ng tsek kung kilala mo silang lahat." : null;
+    E.S.mali = [() => !(f.halaga >= 20 && f.halaga <= 100000) && "Mula ₱20 hanggang ₱100,000 lang.", () => !(f.simula >= E.araw()) && "Pumili ng araw na hindi pa tapos.", () => f.kasali.length < E.MIN && `Kulang pa ng ${E.MIN - f.kasali.length}.`, () => false, () => !f.pangalan.trim() && "Bigyan mo ng pangalan!"][f.h]() || null;
     if (E.S.mali) return guhit();
-    const { kilala, ...o } = f;
-    const g = E.bagongGrupo({ ...o, pangalan: f.pangalan.trim() });
-    punta({ gid: g.id, tanaw: "grupo", tab: "base", porma: null });
-    bulong("Nagawa na. Hintaying pumayag ang lahat.");
+    if (f.h < 4) { f.h++; return guhit(); }
+    const { h, ...o } = f, g = E.bagongGrupo({ ...o, pangalan: f.pangalan.trim() });
+    E.S.porma = null; buksan(g.id);
   },
-  payagLahat: () => { const g = kasalukuyan(); g.kasali.forEach((i) => E.pumayag(g, i)); guhit(); },
-  payagAko: () => { E.pumayag(kasalukuyan(), E.S.ako); guhit(); scrollTo(0, 0); bulong("Kasali ka na!"); },
-  ayos: () => { const g = kasalukuyan(); if (!g.patunay || g.patunay.paraan !== g.paraan) E.selyuhan(g); E.S.balota = []; punta({ tanaw: "ayos" }); hiramin(); },
-  // ---- pagkakasunod
-  bunot: () => { const g = kasalukuyan(); if (abala) return; abala = true; app.querySelector(".bunot").classList.add("is-halo"); tunog("papel"); setTimeout(() => { abala = false; if (g.yugto === "sali") { E.tapusin(g); resulta(g); } }, 1500); },
-  boto: (x) => { const b = E.S.balota, i = b.indexOf(x); if (i >= 0) b.splice(i, 1); else if (b.length < 3) b.push(x); else bulong("Hanggang tatlo lang. Alisin muna ang isa."); guhit(); },
+  // ---- pagsali
+  sunodSali: () => { E.S.hakbang = 1; guhit(); }, atrasSali: () => { E.S.hakbang = 0; guhit(); }, hindiKilala: () => iangat(sheet.hindiKilala(G())),
+  tsekPribado: () => { (E.S.tsek ||= {}).pribado = !E.S.tsek.pribado; E.S.mali = null; guhit(); }, tsekResibo: () => { (E.S.tsek ||= {}).resibo = !E.S.tsek.resibo; guhit(); },
+  payagPribado: () => { if (!E.S.tsek?.pribado) { E.S.mali = "I-tsek muna ang Privacy Policy."; return guhit(); } E.basaPribado(G(), ako(), E.S.tsek.resibo); punta({ hakbang: 2 }); },
+  tanggap: () => { const g = G(); if (g.alis?.kapalit === ako()) { if (E.pumasok(g)) { buksan(g.id); bulong("Kasama ka na!"); tunog("saya", 0.5); } return; } E.tanggapin(g, ako()); punta({ hakbang: 3 }); bulong("Game ka na!"); tunog("barya"); },
+  lahatOo: () => { const g = G(); g.kasali.forEach((i) => { if (!g.pribado[i]) E.basaPribado(g, i, i !== "ben"); E.tanggapin(g, i); if (g.susog) E.tanggapin(g, i, g.susog); }); guhit(); },
+  kopya: () => magsave(), resiboOo: () => { const g = G(); g.resibo[ako()] = g.resibo[ako()] ? null : { p: E.araw() }; tapos(g.resibo[ako()] ? "Sige, puwede ka nang mag-QR." : "Binawi na. Cash muna ang bayad mo."); },
+  baguhin: () => iangat(sheet.baguhin(G())), imungkahi: (x) => tapos(E.imungkahi(G(), +x) && "Hihingin namin ang oo ng lahat."),
+  tingnanSusog: () => iangat(sheet.susog(G())), tanggapSusog: () => { E.tanggapin(G(), ako(), G().susog); tapos("Tinanggap mo na."); }, ayawSusog: () => { E.ayaw(G(), ako()); tapos("Dating kasunduan pa rin."); },
+  // ---- pila
+  ayos: () => { const g = G(); if (!E.handaNa(g)) return; if (!g.patunay) E.selyuhan(g); punta({ tanaw: "ayos", balota: [] }); },
+  bunot: () => { const g = G(); if (abala) return; abala = true; app.querySelector(".bunot").classList.add("is-halo"); tunog("papel"); setTimeout(() => { abala = false; if (E.tapusin(g)) { punta({ tanaw: "resulta" }); tunog("dami"); } }, 1650); },
+  boto: (x) => { const b = E.S.balota, i = b.indexOf(x); if (i >= 0) b.splice(i, 1); else if (b.length < 3) b.push(x); else bulong("Tatlo lang!"); guhit(); },
   ihulogBoto: () => {
-    const g = kasalukuyan(); if (!E.S.balota.length) return;
-    const balota = { [E.S.ako]: E.S.balota };
-    for (const i of g.kasali) if (i !== E.S.ako) { const iba = g.kasali.filter((k) => k !== i).map((k) => [Math.random(), k]).sort((a, b) => a[0] - b[0]); balota[i] = iba.slice(0, 3).map((k) => k[1]); }
-    E.tapusin(g, { balota }); resulta(g);
+    const g = G(); if (!E.S.balota.length) return bulong("Pumili muna ng kahit isa.");
+    const balota = { [ako()]: E.S.balota };
+    for (const i of g.kasali) if (i !== ako()) balota[i] = g.kasali.filter((k) => k !== i).map((k) => [Math.random(), k]).sort((a, b) => a[0] - b[0]).slice(0, 3).map((k) => k[1]); // subok: kunwaring boto ng iba
+    if (E.tapusin(g, balota)) { punta({ tanaw: "resulta" }); tunog("dami"); }
   },
-  ensayo: () => maglaro(document.body, "ensayo-" + lihim(), { ensayo: true, tunog }),
-  totoo: async () => {
-    const g = kasalukuyan(), binhi = g.patunay.seed + "-laro"; if (abala) return; abala = true;
-    const r = await maglaro(document.body, binhi, { ensayo: false, tunog });
-    const puntos = { [E.S.ako]: r.puntos, ...(await iba(binhi, g.kasali.filter((i) => i !== E.S.ako), bulong)) };
-    abala = false; sabi.textContent = "";
-    g.patunay.naglaro = E.S.ako; E.tapusin(g, { puntos, binhi, galaw: r.galaw }); resulta(g);
-  },
-  bunutanNaLang: () => { const g = kasalukuyan(); g.paraan = "bunutan"; E.selyuhan(g); guhit(); bulong("Bunutan na ang gagamitin ng grupo."); },
-  patunay: () => iangat(sheet.patunay(kasalukuyan())),
-  suriin: () => {
-    const p = kasalukuyan().patunay; let ok = suriin(p), t = ok ? "Tugma. Parehong selyo at parehong bunot ang lumabas dito sa phone mo." : "Hindi tugma! May nagbago sa resulta. Huwag munang maghulog.";
-    if (ok && p.galaw) { const n = ulitin(p.binhi, p.galaw).puntos(); ok = n === p.puntos[p.naglaro]; t = ok ? `Tugma. Inulit ang laro mula sa naitalang galaw at ${n} puntos din ang lumabas.` : "Hindi tugma ang puntos sa naitalang galaw."; }
-    E.S.sinuri = { ok, t }; iangat(sheet.patunay(kasalukuyan()));
-  },
-  // ---- base
-  tao: (x) => iangat(sheet.tao(kasalukuyan(), x)),
-  unangSabi: () => { const g = kasalukuyan(); GAWA.tao(E.magbabayad(g).find((i) => i !== E.S.ako && E.bayad(g, i).s === "sabi")); },
-  magbayad: () => iangat(sheet.magbayad(kasalukuyan())),
-  nagpadala: () => iangat(sheet.resibo(kasalukuyan())),
-  isama: () => { E.sabihin(kasalukuyan(), E.S.ako, "qr", true); sara(); guhit(); tunog("papel"); bulong("Naisabi na. Hinihintay ang kumpirmasyon."); },
-  walangResibo: () => { E.sabihin(kasalukuyan(), E.S.ako, "qr"); sara(); guhit(); tunog("papel"); bulong("Naisabi na. Hinihintay ang kumpirmasyon."); },
-  nagcash: () => { E.sabihin(kasalukuyan(), E.S.ako, "cash"); sara(); guhit(); tunog("barya"); bulong("Naisabi na. Ang tumanggap ang magkukumpirma."); },
-  resiboKo: () => iangat(sheet.resibo(kasalukuyan())),
-  mahuhuli: () => { kasalukuyan().mahuhuli[E.S.ako] = 1; sara(); guhit(); bulong("Nasabi na sa grupo na mahuhuli ka lang."); },
-  kumpirma: (x) => { const g = kasalukuyan(); if (E.kumpirmahin(g, x)) { sara(); guhit(); tunog("barya"); bulong(`Nasa base na si ${E.ngalan(x)}!`); } },
-  cash: (x) => { const g = kasalukuyan(); if (E.kumpirmahin(g, x, "cash")) { sara(); guhit(); tunog("barya"); bulong(`Nasa base na si ${E.ngalan(x)}!`); } },
-  bawi: (x) => { E.bawiin(kasalukuyan(), x); sara(); guhit(); },
-  hingi: (x) => { const g = kasalukuyan(); g.bayad[g.ikot][x].hingi = true; sara(); guhit(); bulong(`Sinabihan na si ${E.ngalan(x)}, sarilinan.`); },
-  paalala: (x) => iangat(sheet.paalala(kasalukuyan(), [x])),
-  paalalaLahat: () => { const g = kasalukuyan(), m = E.magbabayad(g).filter((i) => i !== E.S.ako && E.bayad(g, i).s === "hindi"); if (m.length) iangat(sheet.paalala(g, m)); else bulong("Ikaw na lang ang hindi pa naghuhulog."); },
-  ipadala: (x) => { const g = kasalukuyan(); x.split(",").forEach((i) => { g.paalala[i] = 1; }); sara(); guhit(); bulong("Naipadala na, sarilinan."); },
-  qrKo: () => iangat(sheet.qrKo(kasalukuyan())),
-  isara: () => { const g = kasalukuyan(), s = E.saan(g), t = `${s === E.S.ako ? "Nasa iyo" : `Nasa kay ${E.ngalan(s)}`} na ang ${piso(E.buo(g))}.`, n = g.ikot; E.isara(g); guhit(); const sunod = g.ikot > n ? ` Susunod si ${E.ngalan(E.saan(g))}.` : " Tapos na ang buong paluwagan!"; iangat(sheet.saya(g, t + sunod)); tunog("saya"); },
-  palit: () => iangat(sheet.palit(kasalukuyan())),
-  hilingPalit: (x) => { const g = kasalukuyan(); g.palit = { a: E.S.ako, b: x }; sara(); guhit(); bulong(`Tinanong na si ${E.ngalan(x)}. Lumipat bilang siya para sumagot.`); },
-  palitOo: () => { E.pumalit(kasalukuyan(), true); guhit(); bulong("Nagpalit na kayo ng puwesto."); },
-  palitHindi: () => { E.pumalit(kasalukuyan(), false); guhit(); },
-  ulit: () => { const g = kasalukuyan(); E.S.porma = { pangalan: g.pangalan, halaga: g.halaga, sked: g.sked, simula: dagdag(E.araw(), 7), kasali: [E.S.ako, ...g.kasali.filter((i) => i !== E.S.ako)], paraan: g.paraan, palugit: g.palugit, kilala: false }; if (E.makakagawa()) punta({ tanaw: "likha", gid: null, mali: null }); else GAWA.alok(); },
+  patunay: () => iangat(sheet.patunay(G())),
+  suriin: () => { const ok = suriin(G().patunay); E.S.sinuri = { ok, t: ok ? "Patas! Pareho ang lumabas." : "Hindi tugma! Huwag munang maghulog." }; iangat(sheet.patunay(G())); },
+  ulitPila: () => tapos(E.magtanong(G(), "pila", ako()) && "Tatanungin namin ang lahat."),
+  // ---- hulog
+  tao: (x) => iangat(sheet.tao(G(), x)), magbayad: () => iangat(sheet.magbayad(G())),
+  paraan: (x) => iangat(sheet[x](G())), isama: () => iangat(sheet.resibo(G())),
+  nagpadala: () => tapos(E.sabihin(G(), ako(), "qr", true) && `Nasabihan na si ${n(E.saan(G()))}!`, "papel"),
+  nagcash: () => tapos(E.sabihin(G(), ako(), "cash") && `Nasabihan na si ${n(E.saan(G()))}!`, "barya"),
+  late: () => { E.maglate(G()); tapos("Alam na nila. Habol ka lang!"); },
+  kumpirma: (x) => tapos(E.kumpirmahin(G(), x) && `Nasa base na si ${n(x)}!`, "barya"), cashNa: (x) => tapos(E.kumpirmahin(G(), x, true) && `Nasa base na si ${n(x)}!`, "barya"),
+  bawi: (x) => { E.bawiin(G(), x); tapos(); }, gulo: (x) => { E.magreklamo(G(), x); tapos(`Sinabihan na si ${n(x)}. Mag-usap muna kayo.`); },
+  kalabitin: (x) => { E.kalabitin(G(), [x]); tapos(`Kinalabit na si ${n(x)}!`); }, kalabitLahat: () => { const g = G(), m = E.may(g, "hindi", "gulo"); E.kalabitin(g, m); tapos(`Kinalabit na silang ${m.length}!`); },
+  qrKo: () => iangat(sheet.qrKo(G())), lagyanQR: () => iangat(sheet.lagyan()), qrOk: () => { E.lagyanQR(G()); tapos("Nakita na ng barkada ang QR mo."); },
+  isara: () => { const g = G(), sino = TAO[E.saan(g)].n, i = g.ikot; if (!E.isara(g)) return; guhit(); iangat(sheet.saya(g, sino, g.ikot > i ? `Susunod na si ${n(E.saan(g))}!` : "Nakasalo na kayong lahat!")); tunog("saya"); },
+  // ---- palit, alis, paalala
+  palit: () => iangat(sheet.palit(G())), hilingPalit: (x) => { G().palit = { a: ako(), b: x }; tapos(`Tinanong na si ${n(x)}.`); },
+  palitOo: () => tapos(E.pumalit(G(), true) ? "Nagpalit na kayo!" : "Hindi na puwede ang palit na ito."), palitHindi: () => { E.pumalit(G(), false); tapos(); },
+  alis: () => iangat(sheet.alis(G())), kapalit: (x) => tapos(E.umalis(G(), x) && `Inimbita na si ${n(x)}.`), bawiAlis: () => { G().alis = null; tapos("Kasama ka pa rin!"); },
+  paalala: () => iangat(sheet.paalala(G())), history: () => iangat(sheet.history(G())), gusto: (x) => { const w = E.gusto(); w[x] = !w[x]; itabi(); iangat(sheet.paalala(G())); },
+  ulit: () => { const g = G(), k = g.kasali; E.S.porma = { h: 0, pangalan: g.pangalan, halaga: g.halaga, sked: g.sked, simula: dagdag(E.araw(), 7), kasali: [...k], paraan: g.paraan, palugit: g.palugit }; punta({ tanaw: "likha", gid: null }); },
   // ---- Unlimited at subok
-  alok: () => iangat(sheet.alok()),
-  bili: () => { if (!E.S.unlimited.meron.includes(E.S.ako)) E.S.unlimited.meron.push(E.S.ako); sara(); guhit(); bulong("Bukas na ang Punô Unlimited, subok lang."); },
-  bilang: (x) => { E.S.ako = x; E.S.tanaw = E.S.gid ? "grupo" : "bahay"; sara(); guhit(); bulong(`Nakatingin ka bilang ${E.ngalan(x)}.`); },
-  kumilos: () => { const i = E.kumilos(kasalukuyan()); sara(); guhit(); bulong(i ? `Kumilos si ${E.ngalan(i)}.` : "Wala nang ibang kikilos ngayon."); },
-  bukas: () => { E.S.talon++; guhit(); iangat(sheet.kontrol()); },
-  sino: (x) => { E.S.unlimited.sino = x; guhit(); iangat(sheet.kontrol()); },
-  tunog: () => { E.S.tunog = !E.S.tunog; guhit(); iangat(sheet.kontrol()); },
-  umpisa: () => { E.simula(); punta({ gid: "opis", tanaw: "grupo" }); bulong("Balik sa simula."); },
+  alok: () => iangat(sheet.alok()), bili: () => { if (!E.makakagawa()) E.S.unlimited.push(ako()); tapos("Host ka na! Subok lang."); },
+  bilang: (x) => { Object.assign(E.S, { ako: x, hakbang: 0, tsek: {}, mali: null, tanaw: E.S.gid ? "grupo" : "bahay" }); sara(); guhit(); notipika(); bulong(`Ikaw na si ${TAO[x].n}.`); },
+  kumilos: () => tapos(E.kumilos(G()) || "Ikaw na lang ang hinihintay."),
+  bukas: () => { E.S.talon++; E.linis(); sara(); guhit(); notipika(); bulong("Bukas na!"); },
+  tunog: () => { E.S.tunog = !E.S.tunog; itabi(); iangat(sheet.kontrol()); }, base: () => { E.S.base = !E.S.base; guhit(); iangat(sheet.kontrol()); },
+  umpisa: () => { E.simula(); punta({}); bulong("Umpisa ulit."); },
 };
+
+/** I-save ang PDF ng tinanggap na kasunduan. */
+let bahayPdf = null;
+if (window.claude?.use) window.claude.use("downloads").then((d) => { bahayPdf = d; }).catch(() => {});
+function magsave() {
+  const g = G(), k = akingKopya(g, ako());
+  if (!k) return bulong("Tanggapin mo muna ang kasunduan.");
+  const data = new Blob([kasunduanPDF(g, k)], { type: "application/pdf" }), filename = pangalanNgFile(g, k);
+  if (bahayPdf) return void bahayPdf.save({ filename, data }).then(() => bulong("Nasa downloads mo na!")).catch(() => bulong("Hindi na-save. Subukan ulit."));
+  if (window.claude) return bulong("Hindi puwedeng mag-save rito.");
+  const a = document.createElement("a"); a.href = URL.createObjectURL(data); a.download = filename; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+}
 
 document.addEventListener("click", (e) => {
   const b = e.target.closest("[data-do]");
@@ -147,20 +156,20 @@ document.addEventListener("keydown", (e) => {
   if (!bukasNa) return;
   if (e.key === "Escape") return sara();
   if (e.key !== "Tab") return;
-  const m = [...patong.querySelectorAll("button:not(:disabled)")], u = m[0], d = m.at(-1);
+  const m = [...patong.querySelectorAll("button:not(:disabled), summary")], u = m[0], d = m.at(-1);
   if (e.shiftKey && document.activeElement === u) { d.focus(); e.preventDefault(); } else if (!e.shiftKey && document.activeElement === d) { u.focus(); e.preventDefault(); }
 });
-document.addEventListener("submit", (e) => e.preventDefault());
 app.addEventListener("input", (e) => {
   const k = e.target.dataset.p; if (!k) return;
+  if (k === "code") { E.S.code = e.target.value; return; }
   E.S.porma[k] = k === "halaga" ? +e.target.value.replace(/\D/g, "") : e.target.value;
-  if (k === "pangalan") itabi(); else if (k === "halaga" || SKED[E.S.porma.sked]) guhit();
+  if (k === "halaga") guhit(); else itabi();
 });
 
 function umpisahan(dati) {
   let s = dati;
   if (!s) try { s = JSON.parse(localStorage.getItem(SUSI)); } catch { /* wala pa */ }
-  if (s?.v === 1 && Array.isArray(s.grupo)) E.ilagay(s); else { E.simula(); E.S.gid = "opis"; E.S.tanaw = "bahay"; }
+  if (s?.v === 2 && Array.isArray(s.grupo)) { E.ilagay(s); E.linis(); } else E.simula();
   guhit();
 }
 const init = window.claude?.hot;

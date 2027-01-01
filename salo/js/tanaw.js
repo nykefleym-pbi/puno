@@ -1,182 +1,224 @@
-// Mga screen, bilang salita. Walang hinahawakang DOM dito.
-import { S, grupo, araw, ngalan, WAY, MAX, MIN, saan, buo, padala, bayad, magbabayad, bilang, kumpleto, kumpirmador, lahatPayag, puwedePalit, payo, bukas, makakagawa } from "./estado.js";
-import { TAO, tao, mukha, bayong, logo, qr } from "./tao.js";
-import { piso, maikli, mahaba, may, kailan, SKED, mgaPetsa, pagitan } from "./petsa.js";
+// Mga screen, bilang salita. Walang hinahawakang DOM dito. Larawan muna, kaunting salita, at nasa "i" ang iba pa.
+import { S, grupo, araw, ngalan, saan, buo, bayad, magbabayad, may as sinoAng, kumpleto, qrNi, ilan, late, bukas, makakagawa, bisa, tinanggap, lahatTanggap, handaNa, puwedeQR, puwedeKumpirma, puwedePalit, puwedeUmalis, puwedeKapalit, naihulog, puwedeUlitPila, akingTanong, kailangan, GUSTO, gusto, basahin } from "./estado.js";
+import { TAO, tao, kilos, mukha, bayong, logo, larawan, banderitas, guhit } from "./tao.js";
+import { PARAAN, HAKBANG, qr, resibo, larawanNg } from "./hulugan.js";
+import { NOTICE, PATAKARAN, buoPa } from "./kasunduan.js";
+import { akingKopya } from "./pdf.js";
+import { piso, maikli, may, SKED, mgaPetsa, araw as arawNg } from "./petsa.js";
 
 export const ligtas = (t) => String(t).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 const btn = (d, t, k = "", x = "") => `<button type="button" class="btn ${k}" data-do="${d}"${x === "" ? "" : ` data-x="${x}"`}>${t}</button>`;
-const ako = (id) => (id === S.ako ? " <small>(ikaw)</small>" : "");
-const KILALA = "Sa kakilala lang mag-paluwagan. Huwag sumali kung hindi mo kilala nang personal ang host at ang mga kasama.";
-const paalala = (t = KILALA) => `<p class="abiso"><b>Kilala mo ba silang lahat?</b> ${t}</p>`;
-const balik = (t, d = "bahay") => `<header class="itaas"><button type="button" class="balik" data-do="${d}" aria-label="Bumalik"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4L7 12L15 20" fill="none" stroke="currentColor" stroke-width="3.500" stroke-linecap="round" stroke-linejoin="round"/></svg></button><h1 tabindex="-1">${t}</h1></header>`;
+const pera = (d, t, x) => btn(d, `<img src="pics/piso.webp" alt="">${t}`, "btn--buo btn--pera", x);
+const ikot = (d, g, l, x = "") => `<button type="button" class="ikon" data-do="${d}"${x ? ` data-x="${x}"` : ""} aria-label="${l}">${guhit(g)}</button>`;
+const info = (x) => `<button type="button" class="ikon ikon--i" data-do="info" data-x="${x}" aria-label="Alamin pa">i</button>`;
+const itaas = (t, d = "bahay", dulo = "") => `<header class="itaas">${ikot(d, "balik", "Bumalik")}<h1 tabindex="-1">${t}</h1>${dulo}</header>`;
+const ikaw = (id, g) => (id === S.ako ? "Ikaw" : ngalan(id, g));
+const mga = (ids, k = "") => `<span class="mga-mukha ${k}">${ids.map(mukha).join("")}</span>`;
+/** "3 tulog na lang" */
+export const tulog = (n) => (n > 1 ? `${n} tulog na lang` : n === 1 ? "Bukas na" : n === 0 ? "Ngayon na!" : n === -1 ? "Kahapon pa" : `${-n} araw nang late`);
 
-export const subok = () => `<div class="subok"><span><b>Subok lang.</b> Gawa-gawa ang mga kasali at walang totoong pera.</span>${btn("kontrol", `Bilang ${ngalan(S.ako)}`, "btn--pill")}</div>`;
+export const subok = () => `<div class="subok"><span><b>Subok lang.</b> Hindi totoong tao at pera.</span>${btn("kontrol", `${TAO[S.ako].n} ▾`, "btn--pill")}</div>`;
 
+// ---------- bahay
+const bungad = (t) => `<section class="bungad">${banderitas()}${logo()}${larawan("barkada", "barkada")}</section>${t ? `<p class="sigaw">${t}</p>` : ""}`;
 export function bahay() {
-  const sakin = S.grupo.filter((g) => g.kasali.includes(S.ako));
-  return `<main class="bahay"><section class="bungad">${logo("#fff6e6")}<div class="bungad__sining" aria-hidden="true"><img class="lg lg1" src="pics/piso.webp" alt=""><img class="lg lg2" src="pics/piso.webp" alt=""><i class="pp pp1" style="--ika:50%"></i><i class="pp pp2" style="--ika:0%"></i><i class="pp pp3" style="--ika:75%"></i>${bayong()}</div><p>Sama-samang hulog,<br>isa-isang sasalo.</p></section>
-<section class="loob"><h1 class="h2" tabindex="-1">${sakin.length ? "Mga paluwagan mo" : "Wala ka pang paluwagan"}</h1>
-<ul class="mga-grupo">${sakin.map(kard).join("")}</ul>
-${makakagawa() ? btn("likha", "Gumawa ng paluwagan", "btn--buo") : `<p class="maliit">Kasali ka nang libre. Kung gusto mong ikaw naman ang host, kailangan mo ng Punô Unlimited.</p>${btn("alok", "Gusto kong maging host", "btn--buo btn--dalawa")}`}
-${paalala()}</section></main>`;
+  const sakin = S.grupo.filter((g) => g.kasali.includes(S.ako)), paanyaya = S.grupo.filter((g) => g.alis?.kapalit === S.ako);
+  return `<main>${bungad()}<section class="loob"><h1 class="h2 may-i" tabindex="-1">${sakin.length ? "Mga barkada mo" : "Tara, paluwagan!"}${info("salo")}</h1>
+${paanyaya.map((g) => `<button type="button" class="kard kard--imbita" data-do="buksan" data-x="${g.id}">${mukha(g.alis.sino)}<span><b class="pangalan">${ligtas(g.pangalan)}</b>Ikaw raw ang kapalit ni ${ngalan(g.alis.sino, g)}</span></button>`).join("")}
+${sakin.map(kard).join("")}
+${makakagawa() ? btn("likha", `${guhit("dagdag")}Bagong paluwagan`, "btn--buo btn--ikon") : ""}
+<div class="dalawa dalawa--isa">${btn("code", "May code ako", "btn--dalawa")}${makakagawa() ? "" : btn("alok", "Maging host", "btn--dalawa")}</div></section></main>`;
 }
 function kard(g) {
-  const n = g.kasali.length;
-  let a, b;
-  if (g.yugto === "sali") [a, b] = [`${Object.keys(g.pumayag).length} sa ${n} ang pumayag na`, "Hinihintay ang lahat"];
-  else if (g.yugto === "tapos") [a, b] = ["Tapos na. Nakasalo ang lahat.", "Buo ang paluwagan"];
-  else [a, b] = [`${bilang(g, "ok")} sa ${n - 1} ang nasa base na`, `Sasalo si ${ngalan(saan(g))}, ${kailan(g.petsa[g.ikot], araw())}`];
-  return `<li><button type="button" class="kard" data-do="buksan" data-x="${g.id}"><span class="kard__mukha">${g.kasali.slice(0, 4).map(mukha).join("")}</span><b class="pangalan">${ligtas(g.pangalan)}</b><span>${piso(g.halaga)} ${SKED[g.sked].ngalan.toLowerCase()} · ${piso(buo(g))} bawat salo</span><span class="kard__ngayon"><b>${b}</b><br>${a}</span></button></li>`;
+  const n = g.kasali.length; let t, l;
+  if (g.yugto === "sali") [t, l] = [`${g.kasali.filter((i) => tinanggap(g, i)).length} sa ${n} ang game na`, larawan("kasulatan", "kard__lar")];
+  else if (g.yugto === "tapos") [t, l] = ["Tapos na! Nakasalo lahat.", bayong(1, "kard__lar")];
+  else [t, l] = [`<b>${saan(g) === S.ako ? "Ikaw ang sasalo" : ngalan(saan(g), g)}</b> · ${tulog(ilan(g))}`, bayong(sinoAng(g, "ok").length / (n - 1), "kard__lar")];
+  return `<button type="button" class="kard" data-do="buksan" data-x="${g.id}">${l}<span><b class="pangalan">${ligtas(g.pangalan)}</b><b class="kard__pera">${piso(buo(g))}</b><span>${t}</span></span></button>`;
 }
+export const pinto = () => `<main>${bungad()}<section class="loob gitna"><h1 class="h2" tabindex="-1">Ikaw ang mag-host!</h1><p>Libre kapag inimbita ka.</p>${btn("code", "May code ako", "btn--buo")}${btn("alok", "Maging host", "btn--buo btn--dalawa")}</section></main>`;
+export const code = () => `<main class="pahina">${itaas("May code ako")}<section class="loob gitna">${larawan("telepono", "malaking-lar")}<label class="lbl" for="code">Code ng grupo</label><input id="code" class="code" data-p="code" autocapitalize="characters" autocomplete="off" maxlength="9" placeholder="SALO-7K2M" value="${ligtas(S.code || "")}"><p class="mali" role="alert">${S.mali || ""}</p>${btn("hanapin", "Hanapin", "btn--buo")}<p class="maliit">Subok: SALO-7K2M</p></section></main>`;
+/** Bagong phone: sino ka sa grupo? */
+export const sinoKa = (g) => `<main class="pahina">${itaas(ligtas(g.pangalan), "code")}<section class="loob gitna"><h2 class="h2">Bagong phone? Sino ka rito?</h2><div class="mga-tao">${g.kasali.map((i) => `<button type="button" class="tao-pili" data-do="akoIto" data-x="${i}">${mukha(i)}<span>${ngalan(i, g)}</span></button>`).join("")}</div><p class="maliit">Tatanungin namin ang barkada kung ikaw nga.</p></section></main>`;
 
-export const pinto = () => `<main class="pinto"><section class="bungad bungad--maliit">${logo("#fff6e6")}<div class="bungad__sining" aria-hidden="true"><img class="lg lg1" src="pics/piso.webp" alt=""><i class="pp pp1" style="--ika:50%"></i>${bayong()}</div></section><section class="loob"><h1 class="h2" tabindex="-1">Binubuksan ito ng Punô Unlimited</h1><p>Isang bili, dalawa ang bukas: walang limit na alkansya sa Punô, at ang Salò.</p>${btn("bili", "Kunin ang Punô Unlimited", "btn--buo")}<p class="maliit">Sa subok na ito, bubukas lang at walang sisingilin.</p></section></main>`;
-
+// ---------- paggawa, isang tanong bawat screen
+const HK = ["halaga", "kailan", "sino", "pila", "pangalan"];
+const TN = { halaga: "Magkano bawat isa?", kailan: "Kailan ang hulog?", sino: "Sino ang kasama?", pila: "Sino ang mauuna?", pangalan: "Anong tawag sa inyo?" };
+export const KALENDARYO = (n, t) => `<span class="kal"><i>${t}</i><b>${n}</b></span>`;
 export function likha() {
-  const f = S.porma, n = f.kasali.length, ok = n >= MIN && f.halaga >= 20;
-  const d = ok ? mgaPetsa(f.sked, f.simula, n) : [];
-  return `<main class="pahina">${balik("Bagong paluwagan")}<form id="likha" class="loob porma">
-<label class="lbl" for="pangalan">Anong tawag sa grupo?</label><input id="pangalan" data-p="pangalan" maxlength="28" autocomplete="off" value="${ligtas(f.pangalan)}" placeholder="Halimbawa: Opisina Biyernes">
-<fieldset><legend class="lbl">Magkano ang hulog ng bawat isa?</legend><div class="pilian">${[100, 200, 500, 1000, 2000].map((h) => pili("halaga", h, piso(h), f.halaga === h)).join("")}</div><label class="maliit" for="iba">O ibang halaga, mula ₱20</label><input id="iba" data-p="halaga" inputmode="numeric" maxlength="6" value="${f.halaga || ""}"></fieldset>
-<fieldset><legend class="lbl">Gaano kadalas?</legend><div class="pilian">${Object.entries(SKED).map(([k, v]) => pili("sked", k, v.ngalan, f.sked === k)).join("")}</div></fieldset>
-<label class="lbl" for="simula">Unang hulog</label><input id="simula" type="date" data-p="simula" min="${araw()}" value="${f.simula}">
-<fieldset><legend class="lbl">Sino ang kasali? <small>${n} sa ${MAX}</small></legend><p class="maliit">Gawa-gawang tao muna. Sa totoong app, imbitasyon ang ipapadala mo sa mga kakilala.</p><div class="mga-tao">${Object.keys(TAO).map((i) => `<button type="button" class="tao-pili" data-do="kasali" data-x="${i}" aria-pressed="${f.kasali.includes(i)}"${i === S.ako ? " disabled" : ""}>${mukha(i)}<span>${ngalan(i)}</span></button>`).join("")}</div></fieldset>
-<fieldset><legend class="lbl">Paano pipiliin kung sino ang mauuna?</legend>${[["bunutan", "Bunutan", "Pinakamabilis. Pantay ang lahat at masusuri ng bawat isa."], ["boto", "Botohan", "Kayo ang pipili kung sino ang mas nangangailangan."], ["laro", "Saluhan", "Laro: saluhin ang barya at papel. Mas marami, mas mauuna."]].map(([k, t, p]) => `<button type="button" class="paraan" data-do="pili" data-x="paraan:${k}" aria-pressed="${f.paraan === k}"><b>${t}</b><span>${p}</span></button>`).join("")}</fieldset>
-<fieldset><legend class="lbl">Palugit kapag mahuhuli</legend><div class="pilian">${[0, 1, 2, 3].map((h) => pili("palugit", h, h ? `${h} araw` : "Wala", f.palugit === h)).join("")}</div></fieldset>
-<button type="button" class="tsek" data-do="kilala" role="checkbox" aria-checked="${f.kilala}"><i></i><span>Kilala ko nang personal ang lahat ng isasali ko.</span></button>
-<div class="buod" aria-live="polite">${ok ? `<p class="halaga">${piso(f.halaga * n)}</p><p><b>ang sasaluhin ng bawat isa.</b> ${n} kasali, ${piso(f.halaga)} bawat hulog, ${SKED[f.sked].tuwing(f.simula)}.</p><p>Mula ${may(d[0])} hanggang ${may(d.at(-1))}.</p>` : `<p><b>${n < MIN ? `Kulang pa ng ${MIN - n} kasali.` : "Ilagay kung magkano ang hulog."}</b></p>`}</div>
-${btn("gawin", "Gawin ang paluwagan", "btn--buo")}<p class="mali" role="alert">${S.mali || ""}</p></form></main>`;
+  const f = S.porma, h = HK[f.h], n = f.kasali.length, d = mgaPetsa(f.sked, f.simula, n);
+  const laman = {
+    halaga: () => `<p class="halaga">${piso(f.halaga || 0)}</p><div class="mga-papel">${[100, 200, 500, 1000, 2000].map((x) => `<button type="button" class="papel" data-do="pili" data-x="halaga:${x}" aria-pressed="${f.halaga === x}"><i class="p${x}"></i><b>${piso(x)}</b></button>`).join("")}<label class="papel papel--iba"><b>Iba</b><input id="iba" data-p="halaga" inputmode="numeric" maxlength="6" aria-label="Ibang halaga" value="${f.halaga || ""}"></label></div>`,
+    kailan: () => `<div class="tatlo">${[["lingguhan", KALENDARYO(7, "araw"), "Linggo-linggo"], ["kinsenas", KALENDARYO(15, "araw"), "Kinsenas"], ["buwanan", KALENDARYO(30, "araw"), "Buwan-buwan"]].map(([k, l, t]) => `<button type="button" class="tile" data-do="pili" data-x="sked:${k}" aria-pressed="${f.sked === k}">${l}<b>${t}</b></button>`).join("")}</div><label class="lbl" for="simula">Unang hulog</label><input id="simula" type="date" data-p="simula" min="${araw()}" value="${f.simula}">`,
+    sino: () => `<p class="bilang-tao"><b>${n}</b> kasama · ${piso(f.halaga * n)} bawat salo</p><div class="mga-tao">${Object.keys(TAO).map((i) => `<button type="button" class="tao-pili" data-do="kasali" data-x="${i}" aria-pressed="${f.kasali.includes(i)}"${i === S.ako ? " disabled" : ""}>${mukha(i)}<span>${i === S.ako ? "Ikaw" : TAO[i].n}</span></button>`).join("")}</div><p class="paalala-kilala">${larawan("kandado")}<b>Kakilala lang, ha?</b></p>`,
+    pila: () => `<div class="dalawa">${[["bunutan", bayong(1, "lar"), "Bunutan"], ["boto", larawan("boto", "lar"), "Botohan"]].map(([k, l, t]) => `<button type="button" class="tile tile--laki" data-do="pili" data-x="paraan:${k}" aria-pressed="${f.paraan === k}">${l}<b>${t}</b></button>`).join("")}</div><p class="lbl">Palugit kapag na-late</p><div class="pilian">${[0, 1, 2, 3].map((x) => `<button type="button" class="pili" data-do="pili" data-x="palugit:${x}" aria-pressed="${f.palugit === x}">${x ? `${x} araw` : "Wala"}</button>`).join("")}</div>`,
+    pangalan: () => `<input id="pangalan" aria-label="Pangalan ng grupo" data-p="pangalan" maxlength="24" autocomplete="off" value="${ligtas(f.pangalan)}" placeholder="Barkada Biyernes"><div class="buod">${mga(f.kasali)}<p class="halaga">${piso(f.halaga * n)}</p><p>${n} kasama · ${piso(f.halaga)} ${SKED[f.sked].ngalan.toLowerCase()}<br>${maikli(d[0])} hanggang ${may(d.at(-1))}</p></div>`,
+  }[h]();
+  return `<main class="pahina likha">${itaas(TN[h], f.h ? "atras" : "bahay", h === "pila" ? info("pila") : "")}<div class="hakbang" aria-label="Hakbang ${f.h + 1} sa ${HK.length}">${HK.map((_, i) => `<i class="${i <= f.h ? "is-ok" : ""}"></i>`).join("")}</div><section class="loob">${laman}<p class="mali" role="alert">${S.mali || ""}</p></section><div class="ilalim">${btn("sulong", h === "pangalan" ? "Gawin na!" : "Sunod", "btn--buo")}</div></main>`;
 }
-const pili = (k, v, t, on) => `<button type="button" class="pili" data-do="pili" data-x="${k}:${v}" aria-pressed="${on}">${t}</button>`;
 
-export function kasunduan(g) {
-  const n = g.kasali.length, h = ligtas(ngalan(g.host));
-  return [
-    ["Magkakakilala tayo.", "Kilala ng bawat isa ang host at ang mga kasali. Hindi kami mag-aalok ng puwesto sa hindi namin kilala."],
-    ["Ang hulog.", `Maghuhulog ang bawat isa ng ${piso(g.halaga)} ${SKED[g.sked].tuwing(g.simula)}, sa loob ng ${n} hulugan.`],
-    ["Ang salo.", `Isang beses sasalo ang bawat isa, at pare-pareho ang halaga: ${piso(buo(g))}, kasama ang sarili niyang hulog. Walang tubo, walang bawas at walang bayad sa host.`],
-    ["Diretso ang padala.", "Ipapadala ang hulog sa sasalo, hindi sa host at hindi sa Salò."],
-    ["Ang pagkakasunod.", `Pagpapasyahan ito sa pamamagitan ng ${WAY[g.paraan].toLowerCase()} kapag tinanggap na ng lahat ang kasunduang ito. Pagkatapos, magbabago lang ito kung papayag ang dalawang magpapalit.`],
-    ["Kapag mahuhuli.", g.palugit ? `Magsasabi agad sa host at maghuhulog sa loob ng ${g.palugit} araw.` : "Magsasabi agad sa host bago ang araw ng hulog. Walang palugit ang grupong ito."],
-    ["Kapag nakasalo na.", "Itutuloy ang lahat ng natitirang hulog hanggang sa huling sasalo. Utang ito sa mga kasamang hindi pa sumasalo."],
-    ["Kapag aalis.", "Kung hindi pa sumasalo, maghahanap ng kapalit na kukuha ng parehong puwesto. Kung walang kapalit, ibabalik ang naihulog niya sa petsa ng dapat sana ay salo niya."],
-    ["Ang host.", `Si ${h} ang nagtatala, nagpapaalala at nagkukumpirma. Hindi niya hawak ang pera at hindi niya sagot ang hulog ng iba.`],
-    ["Ang Salò.", "Talaan lang ito. Hindi ito humahawak ng pera, hindi naniningil at hindi nangangako na magbabayad ang lahat."],
-    ["Ang detalye namin.", "Ang grupo lang ang makakakita ng pangalan at QR. Buburahin ang QR pagkatapos ng huling salo, at ang resibo 7 araw matapos makumpirma. Ang pangalan, petsa ng hulog at kasunduang ito ay itatago nang 1 taon pagkatapos ng huling salo, para may mababalikan."],
-    ["Kapag may hindi pagkakasundo.", "Mag-uusap muna kami. Kung hindi maayos, dadalhin sa barangay, at saka sa small claims."],
-  ];
-}
-const tuntunin = (g) => `<p class="selyo-draft"><b>Burador pa ito.</b> Babasahin muna ng abogado bago gamitin sa totoong paluwagan.</p><ol class="tuntunin">${kasunduan(g).map(([a, b]) => `<li><b>${a}</b> ${b}</li>`).join("")}</ol>`;
-
+// ---------- pagsali: imbitasyon, privacy, kasunduan, hintayan
+const buodKasunduan = (g) => `<ul class="buod-k"><li>${larawan("sobre")}<b>${piso(g.halaga)}</b><span>${SKED[g.sked].ngalan}</span></li><li>${bayong(1, "")}<b>${piso(g.halaga * g.kasali.length)}</b><span>isang beses kang sasalo</span></li><li>${KALENDARYO(g.palugit, "araw")}<b>Palugit</b><span>kapag na-late</span></li><li>${larawan(g.paraan === "boto" ? "boto" : "bayong-3")}<b>${g.paraan === "boto" ? "Botohan" : "Bunutan"}</b><span>sa pila</span></li></ul>`;
+const buongK = (k) => `<div class="kasulatan"><p class="maliit">Bersyon ${k.b} · ${may(k.p)}</p><ol>${k.teksto.split("\n").slice(2).map((l) => { const [, a, t] = l.match(/^\d+\. ([^.]+)\. (.*)$/); return `<li><b>${ligtas(a)}</b>${ligtas(t)}</li>`; }).join("")}</ol><p class="hash">${k.hash}</p></div>`;
+const tsek = (d, t, on, g = "") => `<button type="button" class="tsek" data-do="${d}" role="checkbox" aria-checked="${!!on}"><i></i><span><b>${t}</b>${g}</span></button>`;
 export function sali(g) {
-  const pumayag = Object.keys(g.pumayag).length, akoOk = g.pumayag[S.ako], host = g.host === S.ako;
-  return `<main class="pahina">${balik(ligtas(g.pangalan))}<section class="loob"><p class="malaki">${pumayag} sa ${g.kasali.length} ang pumayag na.</p><p>Kapag pumayag ang lahat, pipiliin na ang pagkakasunod.</p>
-<ul class="mga-sali">${g.kasali.map((i) => `<li class="${g.pumayag[i] ? "is-ok" : ""}">${mukha(i)}<span>${ngalan(i)}${ako(i)}</span><small>${g.pumayag[i] ? "Pumayag na" : "Hinihintay"}</small></li>`).join("")}</ul>
-${!akoOk ? `${paalala("Basahin ang kasunduan bago pumayag.")}` : ""}
-${host ? (lahatPayag(g) ? btn("ayos", `Simulan ang ${WAY[g.paraan].toLowerCase()}`, "btn--buo") : btn("payagLahat", "Subok: papayagin silang lahat", "btn--buo btn--dalawa")) : akoOk ? '<p class="maliit">Ang host ang magsisimula ng pagpili.</p>' : ""}
-<h2 class="h3">Kasunduan</h2>${tuntunin(g)}${akoOk ? "" : btn("payagAko", "Nabasa ko at pumapayag ako", "btn--buo")}</section></main>`;
+  const kapalit = g.alis?.kapalit === S.ako, h = g.pribado[S.ako] ? 2 : g.host === S.ako ? Math.max(1, S.hakbang || 0) : S.hakbang || 0;
+  if (h === 0) return `<main class="pahina">${itaas(ligtas(g.pangalan))}<section class="loob gitna"><h2 class="h2">Inimbita ka ni ${ngalan(kapalit ? g.alis.sino : g.host, g)}!</h2><div class="hanay-tao">${g.kasali.slice(0, 5).map(tao).join("")}</div><p class="halaga">${piso(g.halaga)}</p><p>${SKED[g.sked].ngalan.toLowerCase()} · ${g.kasali.length} kayo</p>${kapalit ? `<p class="abiso">Huli ka sa pila. Bayaran mo muna si ${ngalan(g.alis.sino, g)} ng <b>${piso(g.alis.halaga)}</b> na naihulog na niya.</p>` : ""}<h3 class="h3">Kilala mo ba silang lahat?</h3><div class="mga-tao mga-tao--liit">${g.kasali.map((i) => `<span class="tao-pili">${mukha(i)}<span>${ikaw(i, g)}</span></span>`).join("")}</div>${btn("sunodSali", "Oo, kilala ko sila", "btn--buo")}${btn("hindiKilala", "Hindi lahat", "btn--link")}</section></main>`;
+  if (h === 1) return `<main class="pahina">${itaas("Privacy mo muna", g.host === S.ako ? "bahay" : "atrasSali", info("patakaran"))}<section class="loob"><ul class="notice">${NOTICE.map(([l, a, b]) => `<li>${larawan(l)}<span><b>${a}</b>${b}</span></li>`).join("")}</ul><p class="maliit gitna">Barkada mo lang ang makakakita.</p>${tsek("tsekPribado", "Nabasa ko ang Privacy Policy", S.tsek?.pribado)}${tsek("tsekResibo", "Puwede akong mag-upload ng resibo", S.tsek?.resibo, "Ikaw ang bahala. Kung hindi, cash ang bayad mo.")}<p class="mali" role="alert">${S.mali || ""}</p>${btn("payagPribado", "Sunod", "btn--buo")}</section></main>`;
+  if (!tinanggap(g, S.ako)) return `<main class="pahina">${itaas("Ang kasunduan", "bahay", info("kasunduan"))}<section class="loob">${buodKasunduan(g)}<h2 class="h3">Ang buong kasunduan</h2>${buongK(bisa(g))}<p class="selyo-draft">Burador pa. Babasahin muna ng abogado bago gamitin sa totoo.</p></section><div class="ilalim">${btn("tanggap", "Tinatanggap ko ang Kasunduan", "btn--buo")}</div></main>`;
+  const ok = g.kasali.filter((i) => tinanggap(g, i));
+  return `<main class="pahina">${itaas(ligtas(g.pangalan))}<section class="loob gitna"><p class="halaga">${ok.length} / ${g.kasali.length}</p><h2 class="h2">${lahatTanggap(g) ? "Game na lahat!" : "Hintayin natin sila"}</h2>${tanongKard(g)}<div class="mga-tao">${g.kasali.map((i) => `<span class="tao-pili ${tinanggap(g, i) ? "is-ok" : "is-hindi"}">${mukha(i)}<span>${ikaw(i, g)}</span></span>`).join("")}</div>
+${handaNa(g) ? (g.host === S.ako ? btn("ayos", g.paraan === "boto" ? "Simulan ang botohan" : "Simulan ang bunutan", "btn--buo") : `<p>Si ${ngalan(g.host, g)} ang magsisimula ng ${g.paraan === "boto" ? "botohan" : "bunutan"}.</p>`) : btn("lahatOo", "Subok: game na silang lahat", "btn--buo btn--dalawa")}
+<div class="dalawa">${btn("kopya", "I-save ang PDF", "btn--dalawa")}${btn("info", "Basahin ulit", "btn--dalawa", "kasunduan")}</div>${g.host === S.ako && lahatTanggap(g) && !g.susog ? btn("baguhin", "May babaguhin ako", "btn--link") : ""}</section></main>`;
 }
 
+// ---------- pila
 export function ayos(g) {
-  const p = g.patunay;
-  if (g.paraan === "bunutan") return `<main class="pahina hugis"><section class="ayos">${balik("Bunutan", "sali")}<p>Nakaselyo na ang bunutan bago pa bumunot. Kapag binago ng kahit sino, hindi na tutugma ang selyo.</p><p class="selyo"><small>Selyo ng bunutan</small><b>${p.selyo.slice(0, 16).match(/.{4}/g).join(" ")}</b></p><div class="bunot" aria-hidden="true">${bayong()}<i class="rolyo r1"></i><i class="rolyo r2"></i><i class="rolyo r3"></i><i class="rolyo r4"></i></div>${btn("bunot", "Bumunot", "btn--pera btn--buo")}<p class="maliit">Isang bunot lang at walang ulitan.</p></section></main>`;
-  if (g.paraan === "boto") { const b = S.balota || []; return `<main class="pahina">${balik("Botohan", "sali")}<section class="loob"><p class="malaki">Sino ang dapat mauna?</p><p>Pumili ng hanggang tatlo, ang una muna. Hindi mo maiboboto ang sarili mo.</p><div class="boto">${g.kasali.filter((i) => i !== S.ako).map((i) => { const k = b.indexOf(i); return `<button type="button" class="tao-pili" data-do="boto" data-x="${i}" aria-pressed="${k >= 0}">${mukha(i)}<span>${ngalan(i)}</span>${k >= 0 ? `<b class="ika">${k + 1}</b>` : ""}</button>`; }).join("")}</div><p class="maliit">3 puntos ang una, 2 ang pangalawa, 1 ang pangatlo. Lihim ang boto at kabuuan lang ang ipapakita. Bunutan ang pumuputol sa tabla.</p>${btn("ihulogBoto", b.length ? "Ihulog ang boto" : "Pumili muna ng isa", "btn--buo")}</section></main>`; }
-  return `<main class="pahina hugis"><section class="ayos">${balik("Saluhan", "sali")}<p class="malaki">Saluhin ang barya at papel gamit ang bayong.</p><ul class="tuntunin-laro"><li><b>20 segundo.</b> Isang ensayo, tapos isang bilang.</li><li><b>Barya, 1 puntos. Papel, 3.</b> Ang nasa bayong lang sa huli ang bibilangin, kaya huwag patapunin.</li><li><b>Pare-pareho ang mahuhulog</b> sa lahat ng kasali, pati bilis at laki ng bayong.</li><li><b>Puwesto lang ang nakataya.</b> Pare-pareho pa rin ang sasaluhin ng lahat.</li></ul>${btn("ensayo", "Mag-ensayo muna", "btn--buo btn--krema")}${btn("totoo", "Laro na", "btn--buo btn--pera")}${btn("bunutanNaLang", "Bunutan na lang", "btn--link")}</section></main>`;
+  const boto = g.paraan === "boto";
+  return `<main class="pahina hugis">${itaas(boto ? "Sino ang mauuna?" : "Bunutan na!", "buksanMuli", info("bunutan"))}<section class="ayos">${boto
+    ? `<p class="gitna">Pumili ng tatlo, sunod-sunod.</p><div class="boto">${g.kasali.filter((i) => i !== S.ako).map((i) => { const k = S.balota.indexOf(i); return `<button type="button" class="tao-pili" data-do="boto" data-x="${i}" aria-pressed="${k >= 0}">${mukha(i)}<span>${ngalan(i, g)}</span>${k >= 0 ? `<i class="ika">${k + 1}</i>` : ""}</button>`; }).join("")}</div>${btn("ihulogBoto", "Ihulog ang boto", "btn--buo btn--krema")}`
+    : `<div class="bunot">${g.kasali.slice(0, 8).map((i, k) => `<i class="lipad" style="--k:${k};left:${[12, 88, 31, 69, 50, 14, 86, 50][k]}%;top:${[64, 62, 14, 16, 84, 160, 158, 2][k]}px">${mukha(i)}</i>`).join("")}${bayong(1, "bayong")}</div>${btn("bunot", "Alugin ang bayong!", "btn--buo btn--krema")}`}</section></main>`;
+}
+export const resulta = (g) => `<main class="pahina hugis">${itaas("Ito ang pila!", "buksanMuli", ikot("patunay", "tsek", "Suriin kung patas"))}<section class="ayos"><ol class="resulta">${g.pila.map((i, k) => `<li style="--k:${k}"><i class="ika">${k + 1}</i>${mukha(i)}<b>${ikaw(i, g)}</b><small>${maikli(g.petsa[k])}</small></li>`).join("")}</ol>${btn("buksanMuli", "Tara na!", "btn--buo btn--krema")}${btn("patunay", "Patas ba? Tingnan", "btn--link")}</section></main>`;
+
+// ---------- mga tanong na kailangang sagutin
+function tanongKard(g) {
+  const q = akingTanong(g), nasa = g.tanong.find((x) => x.sino === S.ako), k = g.susog;
+  const kahon = (l, t, s, b) => `<section class="tanong">${l}<div><b class="malaki">${t}</b>${s ? `<p>${s}</p>` : ""}</div>${b ? `<div class="dalawa">${b}</div>` : ""}</section>`;
+  const bilang = (x) => `${x.oo.length} sa ${kailangan(g, x)} na oo`;
+  if (q) return q.uri === "phone" ? kahon(mukha(q.sino), `Nagpalit ng phone si ${ngalan(q.sino, g)}?`, `Tawagan mo muna. ${bilang(q)}.`, btn("oo", "Siya nga", "", "phone:" + q.sino) + btn("hindi", "Hindi siya", "btn--dalawa", "phone:" + q.sino)) : kahon(mukha(q.sino), "Ulitin ang pila?", `Hiling ni ${ngalan(q.sino, g)}. Kailangan ang oo ng lahat.`, btn("oo", "Sige", "", "pila:" + q.sino) + btn("hindi", "Huwag na", "btn--dalawa", "pila:" + q.sino));
+  if (k && !tinanggap(g, S.ako, k)) return kahon(larawan("kasulatan"), "May bago sa kasunduan", `Palugit: ${g.palugit} araw, magiging <b>${k.palugit}</b>.`, btn("tingnanSusog", "Basahin", "") + btn("ayawSusog", "Ayoko", "btn--dalawa"));
+  if (g.palit?.b === S.ako) return kahon(larawan("palit"), `Palit kayo ni ${ngalan(g.palit.a, g)}?`, `Ikaw sa ${maikli(g.petsa[g.pila.indexOf(g.palit.a)])}, siya sa ${maikli(g.petsa[g.pila.indexOf(S.ako)])}.`, btn("palitOo", "Sige!", "") + btn("palitHindi", "Huwag na", "btn--dalawa"));
+  if (k) return kahon(larawan("kasulatan"), "Hinihintay ang oo ng lahat", `${g.kasali.filter((i) => tinanggap(g, i, k)).length} sa ${g.kasali.length} ang tumanggap sa bagong kasunduan.`);
+  if (nasa) return kahon(mukha(S.ako), nasa.uri === "phone" ? "Kinukumpirma ka ng barkada" : "Hinihintay ang sagot nila", bilang(nasa) + ".");
+  if (g.alis?.sino === S.ako) return kahon(mukha(g.alis.kapalit), `Hinihintay si ${ngalan(g.alis.kapalit, g)}`, "Kapalit mo siya kapag tinanggap niya ang kasunduan.", btn("bawiAlis", "Hindi na ako aalis", "btn--dalawa"));
+  if (g.palit?.a === S.ako) return kahon(larawan("palit"), `Hinihintay si ${ngalan(g.palit.b, g)}`, "");
+  return "";
 }
 
-export function resulta(g) {
-  const p = g.patunay, mx = p.puntos ? Math.max(1, ...Object.values(p.puntos)) : 0;
-  return `<main class="pahina hugis"><section class="ayos">${balik("Ito ang pila", "pasok")}<ol class="resulta">${g.pila.map((i, k) => `<li style="--k:${k}">${mukha(i)}<b>${ngalan(i)}${ako(i)}</b><span>${maikli(g.petsa[k])}</span>${p.puntos ? `<i class="bar"><u style="width:${(100 * p.puntos[i]) / mx}%"></u></i><small>${p.puntos[i]} pts</small>` : ""}</li>`).join("")}</ol>${btn("pasok", "Pumunta sa base", "btn--buo btn--krema")}${btn("patunay", "Paano napagpasyahan?", "btn--link")}</section></main>`;
+// ---------- Ngayon
+function gagawin(g) { // iisa lang ang dapat gawin, kaya iisa ang malaking pindutan
+  const n = saan(g), t = ilan(g), b = bayad(g, S.ako), sabi = sinoAng(g, "sabi"), wala = sinoAng(g, "hindi", "gulo");
+  if (n === S.ako) {
+    if (kumpleto(g)) return { a: "Kumpleto na!", h: piso(buo(g)), b: pera("isara", "Salo na!"), l: bayong(1, "ngayon__lar") };
+    const q = qrNi(g) ? btn("qrKo", "QR mo", "btn--dalawa") : "";
+    if (sabi.length) return { a: `Nakuha mo na ba?`, h: piso(buo(g)), s: `May bayad si ${ngalan(sabi[0], g)}${sabi.length > 1 ? ` +${sabi.length - 1}` : ""}`, b: `<div class="dalawa">${btn("tao", "Tingnan", "", sabi[0])}${qrNi(g) ? q : btn("lagyanQR", "Ilagay ang QR")}</div>`, l: tao(S.ako) };
+    return { a: "Ikaw na ang sasalo!", h: piso(buo(g)), s: tulog(t), b: qrNi(g) ? `<div class="dalawa">${btn("kalabitLahat", "Kalabitin sila")}${q}</div>` : btn("lagyanQR", "Ilagay ang QR ko", "btn--buo") + `<p class="maliit gitna">Puwede ring cash lang.</p>`, l: tao(S.ako) };
+  }
+  const sino = ngalan(n, g);
+  if (b.s === "ok") return { a: "Bayad ka na!", h: "Chill muna", s: kumpleto(g) ? `Kumpleto na ang kay ${sino}` : `${wala.length + sabi.length} na lang ang hinihintay`, b: "", l: tao(S.ako), ok: 1 };
+  if (b.s === "sabi") return { a: `Titingnan pa ni ${sino}`, h: piso(g.halaga), s: b.paano === "qr" ? "May resibo ka na" : "Cash", b: btn("kalabitin", `Kalabitin si ${sino}`, "btn--buo btn--dalawa", n), l: mukha(n) };
+  if (b.s === "gulo") return { a: `Hindi pa raw nakuha ni ${sino}`, h: piso(g.halaga), s: "Pag-usapan n'yo muna", b: btn("magbayad", "Ayusin", "btn--buo"), l: mukha(n), late: 1 };
+  return { a: t < 0 ? "Habol pa!" : `Para kay ${sino}`, h: piso(g.halaga), s: tulog(t), b: pera("magbayad", `Ihulog ang ${piso(g.halaga)}`) + (g.late[S.ako] ? `<p class="maliit gitna">Alam na nilang mala-late ka.</p>` : t <= 1 ? btn("late", "Mala-late ako", "btn--link") : ""), l: mukha(n), late: t < 0 };
+}
+const mukhaHanay = (g) => `<div class="simple">${bayong(sinoAng(g, "ok").length / (g.kasali.length - 1), "simple__bag")}<ul>${magbabayad(g).map((i) => `<li class="is-${bayad(g, i).s}"><button type="button" data-do="tao" data-x="${i}">${mukha(i)}<span>${ikaw(i, g)}</span></button></li>`).join("")}</ul></div>`;
+/** Agawan base: dalawang poste at malawak na gitna. Bayad na: nasa base ng sasalo. Nagsabing bayad na: tumatakbo. Ang iba: nakahanda sa kabila. */
+export function korte(g) {
+  const mg = magbabayad(g), ok = mg.filter((i) => bayad(g, i).s === "ok"), takbo = mg.filter((i) => ["sabi", "gulo"].includes(bayad(g, i).s)), iba = mg.filter((i) => bayad(g, i).s === "hindi"), n = saan(g);
+  const malaki = mg.length <= 7, H = malaki ? 110 : 102, Y = malaki ? 84 : 100;
+  const TAAS = malaki ? [[39, 14], [84, 60, 36, 12]] : [[37, 14], [87, 63, 39, 15], [76, 52, 28]], BABA = malaki ? [[28, 54, 80], [41, 67, 90]] : [[26, 48, 70, 91], [14, 37, 60, 82]], GITNA = [[52, 27, 77], [40, 15, 65, 90]];
+  const lagay = (ids, hanay, y0) => { const o = []; let r = 0, k = 0; while (k < ids.length) { const h = hanay[r % hanay.length]; for (const x of h) { if (k >= ids.length) break; o.push([ids[k++], x, y0 + r * H]); } r++; } return [o, r]; };
+  const [a, ra] = lagay(ok, TAAS, Y), yg = Y + Math.max(1, ra) * H + (malaki ? 0 : 18), [c, rc] = lagay(takbo, GITNA, yg), yb = yg + (rc ? rc * H - 12 : 46), [d, rd] = lagay(iba, BABA, yb), h = yb + (rd || (rc ? 1 : 0.5)) * H + 10;
+  const s = (i) => bayad(g, i).s, isa = (k) => ([i, x, y]) => `<button type="button" class="tao-b is-${s(i)}" id="b-${i}" data-do="tao" data-x="${i}" style="left:${x}%;top:${y}px" aria-label="${ikaw(i, g)}, ${ESTADO[s(i)]}">${kilos(i, k(i))}<span>${ikaw(i, g)}</span>${g.late[i] && s(i) === "hindi" ? "<em>late lang</em>" : s(i) === "sabi" ? "<em>Bayad po!</em>" : s(i) === "gulo" ? "<em>teka</em>" : ""}</button>`;
+  return `<section class="korte${malaki ? " korte--laki" : ""}" style="height:${h}px" aria-label="Agawan base: ${ok.length} sa ${mg.length} ang nasa base na">${banderitas()}<svg class="korte__lupa" viewBox="0 0 390 ${h}" preserveAspectRatio="none" aria-hidden="true"><ellipse cx="270" cy="${(yg + 60) / 2}" rx="280" ry="${yg / 2 + 6}" fill="#cdeed8"/><ellipse cx="110" cy="${h - 20}" rx="330" ry="${h - yb + 6}" fill="#f9d8a8"/><path d="M70 ${yb + 20}C150 ${yb - 40} 210 ${yg + 30} 330 ${yg - 50}" fill="none" stroke="#fff6e6" stroke-width="5" stroke-linecap="round" stroke-dasharray="2 16"/></svg>
+${larawan("k-poste-a", "poste poste--a")}<img class="poste poste--b" src="pics/k-poste-b.webp" alt="" style="top:${yb - 50}px"><b class="korte__t">${iba.length || takbo.length ? `${ok.length} sa ${mg.length}<small>nasa base na</small>` : "Kumpleto!"}</b>
+<button type="button" class="tao-b is-sasalo" id="b-${n}" data-do="tao" data-x="${n}" style="left:66%;top:64px" aria-label="${ikaw(n, g)}, sasalo">${kilos(n, "saya")}<span>${ikaw(n, g)}</span></button>${bayong(ok.length / mg.length, "korte__bag")}${a.map(isa((i) => (ok.indexOf(i) % 3 === 2 ? "saya" : "abot"))).join("")}${c.map(isa(() => "takbo")).join("")}${d.map(isa(() => "handa")).join("")}</section>`;
+}
+export const ESTADO = { hindi: "hinihintay pa", sabi: "nagbayad, hindi pa kumpirmado", ok: "nasa base na", gulo: "pag-uusapan pa", sasalo: "sasalo" };
+
+const tabs = () => `<nav class="tabs">${[["ngayon", "Ngayon"], ["biyahe", "Biyahe"], ["grupo", "Grupo"]].map(([k, t]) => `<button type="button" data-do="tab" data-x="${k}"${S.tab === k ? ' aria-current="page"' : ""}>${guhit(k)}<span>${t}</span></button>`).join("")}</nav>`;
+export function loobGrupo(g) {
+  const u = itaas(ligtas(g.pangalan), "bahay", ikot("paalala", "kampana", "Mga paalala"));
+  if (g.tanong.some((q) => q.uri === "phone" && q.sino === S.ako)) { const q = g.tanong.find((x) => x.sino === S.ako && x.uri === "phone"); return `<main class="pahina">${u}<section class="loob gitna">${larawan("kandado", "malaking-lar")}<h2 class="h2">Sandali lang, ${ngalan(S.ako, g)}</h2><p>Kinukumpirma ka pa ng barkada.</p><p class="halaga">${q.oo.length} / ${kailangan(g, q)}</p>${mga(g.kasali.filter((i) => i !== S.ako))}<p class="maliit">Tawagan o puntahan mo sila para mabilis.</p></section></main>`; }
+  const t = S.tab === "biyahe" ? biyahe(g) : S.tab === "grupo" ? pangGrupo(g) : ngayon(g);
+  return `<main class="grupo">${u}${t}</main>${tabs()}`;
+}
+function ngayon(g) {
+  if (g.yugto === "tapos") return `<section class="loob gitna">${banderitas()}${larawan("barkada", "barkada--wakas")}<h2 class="h1">Nakasalo lahat!</h2><p>${piso(buo(g))} × ${g.kasali.length}. Ang galing n'yo!</p>${g.host === S.ako ? btn("ulit", "Isa pang ikot!", "btn--buo") : ""}${btn("kopya", "I-save ang kasunduan", "btn--buo btn--dalawa")}</section>`;
+  const a = gagawin(g), k = g.kalabit[S.ako];
+  return `<div class="loob loob--dikit">${k ? `<p class="bulong">${mukha(k.mula)}<span>${k.mula === saan(g) || bayad(g, S.ako).s !== "sasalo" ? `<b>${ngalan(k.mula, g)}:</b> Uy, hulog natin ha!` : `<b>${ngalan(k.mula, g)}:</b> Nakuha mo na ba?`}</span></p>` : ""}${tanongKard(g)}</div>
+<section class="ngayon ${a.ok ? "is-ok" : a.late ? "is-late" : ""}">${a.l}<div><p>${a.a}</p><p class="halaga">${a.h}</p>${a.s ? `<p class="tulog">${a.s}</p>` : ""}</div>${a.b ? `<div class="ngayon__b">${a.b}</div>` : ""}</section>
+${S.base ? korte(g) : mukhaHanay(g)}`;
+}
+/** Ang buong paluwagan bilang biyahe ng jeep: isang hinto bawat salo. */
+export function biyahe(g) {
+  const n = g.pila.length, H = 104, X = (i) => (i % 2 ? 262 : 98), Y = (i) => 62 + i * H, dulo = g.yugto === "tapos" ? n : g.ikot;
+  let d = `M${X(0)} 0V${Y(0)}`; for (let i = 1; i < n; i++) d += `C${X(i - 1)} ${Y(i) - 30} ${X(i)} ${Y(i - 1) + 30} ${X(i)} ${Y(i)}`;
+  d += `V${Y(n - 1) + 60}`;
+  const lumpat = puwedePalit(g).length && !g.palit;
+  return `<section class="biyahe"><div class="mapa" style="height:${Y(n - 1) + 74}px"><svg viewBox="0 0 360 ${Y(n - 1) + 74}" aria-hidden="true"><path d="${d}" fill="none" stroke="#5b4d4d" stroke-width="42"/><path d="${d}" fill="none" stroke="#fff6e6" stroke-width="3.500" stroke-dasharray="14 13"/></svg><ol>${g.pila.map((i, k) => { const s = k < dulo ? "tapos" : k === dulo ? "dito" : "susunod"; return `<li class="hinto is-${s} ${k % 2 ? "kanan" : ""}" style="top:${Y(k) - 31}px">${k === dulo ? larawan("jeep", "jeep") : ""}${mukha(i)}<span><b>${ikaw(i, g)}</b><small>${maikli(g.petsa[k])}${s === "tapos" ? " ✓" : ""}</small></span></li>`; }).join("")}</ol></div>${lumpat ? `<div class="loob">${btn("palit", "Makipagpalit ng puwesto", "btn--buo btn--dalawa")}</div>` : ""}</section>`;
+}
+function pangGrupo(g) {
+  const tile = (d, l, t, x = "") => `<button type="button" class="tile" data-do="${d}"${x ? ` data-x="${x}"` : ""}>${l}<b>${t}</b></button>`;
+  return `<section class="loob"><div class="code-kard"><span>Code ng grupo<b>${g.code}</b></span>${info("code")}</div><h2 class="h3">${g.kasali.length} magkakasama</h2><div class="mga-tao">${g.kasali.map((i) => `<button type="button" class="tao-pili" data-do="tao" data-x="${i}">${mukha(i)}<span>${ikaw(i, g)}</span></button>`).join("")}</div>
+<div class="tatlo">${tile("info", larawan("kasulatan", "lar"), "Kasunduan", "kasunduan")}${tile("paalala", larawan("kampana", "lar"), "Paalala")}${tile("history", larawan("sobre", "lar"), "History")}${puwedePalit(g).length ? tile("palit", larawan("palit", "lar"), "Palit") : ""}${tile("info", larawan("kandado", "lar"), "Privacy", "patakaran")}${g.patunay ? tile("patunay", bayong(1, "lar"), "Patas ba?") : ""}</div>
+${g.yugto === "takbo" ? `${g.host === S.ako && !g.susog ? btn("baguhin", "Baguhin ang kasunduan", "btn--link") : ""}${puwedeUlitPila(g) ? btn("ulitPila", "May reklamo ako sa pila", "btn--link") : ""}${g.host === S.ako ? "" : btn("alis", "Aalis ako", "btn--link")}` : ""}</section>`;
 }
 
-const TABS = [["base", "Base"], ["pila", "Pila"], ["tala", "Talaan"], ["kasunduan", "Kasunduan"]];
-export function loob(g) {
-  const t = g.yugto === "tapos" && S.tab === "base" ? tapos(g) : { base, pila, tala, kasunduan: (x) => `<section class="loob"><h2 class="h2">Kasunduan natin</h2>${tuntunin(x)}<h3 class="h3">Pumayag</h3><ul class="listahan">${x.kasali.map((i) => `<li><span>${ngalan(i)}</span><span>${may(x.pumayag[i])}</span></li>`).join("")}</ul></section>` }[S.tab](g);
-  return `<main class="grupo">${balik(ligtas(g.pangalan))}${t}</main><nav class="tabs" aria-label="Mga bahagi">${TABS.map(([k, n]) => `<button type="button" data-do="tab" data-x="${k}"${S.tab === k ? ' aria-current="page"' : ""}>${n}</button>`).join("")}</nav>`;
-}
-
-/** Kung nasaan ang bawat isa sa agawan base. Porsiyento ang x, px ang y. */
-export function puwesto(g) {
-  const kol = g.kasali.length > 8 ? 5 : 4, taas = kol > 4 ? 92 : 104, out = {};
-  const ilagay = (ids, y0) => ids.forEach((id, i) => { const r = Math.floor(i / kol), sa = Math.min(kol, ids.length - r * kol); out[id] = { x: (100 * (i % kol + 0.5)) / sa, y: y0 + r * taas }; });
-  const s = saan(g), taasBase = Math.ceil(g.kasali.length / kol) * taas, ibaba = Math.ceil((g.kasali.length - 1) / kol) * taas;
-  const nasa = magbabayad(g).filter((i) => bayad(g, i).s === "ok"), sabi = magbabayad(g).filter((i) => bayad(g, i).s === "sabi"), hindi = magbabayad(g).filter((i) => bayad(g, i).s === "hindi");
-  ilagay([s, ...nasa.sort((a, b) => (b === g.host) - (a === g.host))], 44);
-  const linya = 44 + taasBase + 8, gitna = linya + 30;
-  sabi.forEach((id, i) => { out[id] = { x: (100 * (i + 0.5)) / sabi.length, y: gitna }; });
-  const tayaTaas = gitna + taas + 6;
-  ilagay(hindi, tayaTaas + 30);
-  return { out, linya, tayaTaas, kabuuan: tayaTaas + 30 + Math.max(taas, ibaba > taas && hindi.length > kol ? ibaba : taas) + 8, kol, sabi: sabi.length, hindi: hindi.length, nasa: nasa.length };
-}
-
-function base(g) {
-  const s = saan(g), p = puwesto(g), b = bayad(g, S.ako), d = g.petsa[g.ikot], host = g.host === S.ako, py = payo(g);
-  const sakin = s === S.ako ? `<div class="akin"><p><b>Ikaw ang sasalo!</b> ${piso(padala(g))} ang darating, at ${piso(g.halaga)} ang sarili mong hulog.</p>${btn("qrKo", "Tingnan ang QR ko", "btn--dalawa btn--buo")}</div>`
-    : b.s === "ok" ? '<p class="akin akin--ok"><b>Nasa base ka na.</b> Kumpirmado ang hulog mo.</p>'
-    : b.s === "sabi" ? `<div class="akin"><p><b>Malapit ka na sa base.</b> Hinihintay na lang ang kumpirmasyon.${b.hingi ? " Humihingi ng resibo ang host." : ""}</p>${b.hingi ? btn("resiboKo", "Magpakita ng resibo", "btn--buo") : ""}</div>`
-    : `<div class="akin">${g.paalala[S.ako] ? `<p class="bulong"><b>Paalala para sa iyo lang:</b> ${ligtas(sulatPaalala(g, S.ako))}</p>` : ""}${btn("magbayad", `Maghulog ng ${piso(g.halaga)} kay ${ngalan(s)}`, "btn--pera btn--buo")}</div>`;
-  return `<section class="ulo"><p>Ika-${g.ikot + 1} salo sa ${g.pila.length}</p><h2 class="pangalan">${s === S.ako ? "Ikaw ang sasalo" : `Sasalo si ${ngalan(s)}`}</h2><p class="halaga">${piso(buo(g))}</p><p>${mahaba(d)}, ${kailan(d, araw())}</p></section>
-${host && py.do ? `<section class="payo"><p><b>${py.u}</b> ${py.g}</p>${btn(py.do, py.b, py.do === "isara" ? "btn--pera btn--buo" : "btn--buo")}</section>` : host ? `<section class="payo"><p><b>${py.u}</b> ${py.g}</p></section>` : ""}
-<section class="korte kol${p.kol}" style="height:${p.kabuuan}px" aria-label="Agawan base"><div class="korte__base hugis" style="height:${p.linya}px"><h3>Base ni ${ngalan(g.host)}</h3><span>${p.nasa} sa ${g.kasali.length - 1} ang nasa base na</span><i class="bilog"></i></div><div class="korte__gitna" style="top:${p.linya}px;height:${p.tayaTaas - p.linya}px"><h3>${p.sabi ? "Sabi nila, bayad na" : p.hindi ? "Takbo na papunta sa base!" : "Nasa base na ang lahat!"}</h3></div><div class="korte__taya" style="top:${p.tayaTaas}px"><h3>${p.hindi ? "Papunta pa" : ""}</h3></div>
-${g.kasali.map((i) => { const u = p.out[i], e = bayad(g, i).s; return `<button type="button" class="tao-b is-${e}" id="t-${i}" data-do="tao" data-x="${i}" style="left:${u.x}%;top:${u.y}px" aria-label="${ngalan(i)}, ${ESTADO[e]}">${tao(i, { bayong: e === "sasalo" })}<span>${i === S.ako ? "Ikaw" : ngalan(i)}</span>${g.mahuhuli[i] ? "<em>mahuhuli lang</em>" : ""}</button>`; }).join("")}</section>
-<section class="loob loob--sakin">${sakin}</section>`;
-}
-export const ESTADO = { ok: "nasa base na", sabi: "sabi niya, bayad na", hindi: "papunta pa", sasalo: "siya ang sasalo" };
-export const sulatPaalala = (g, id) => `Hi ${ngalan(id)}! Paalala lang sa hulog na ${piso(g.halaga)} para kay ${ngalan(saan(g))}, ${kailan(g.petsa[g.ikot], araw()).includes("nakalipas") || pagitan(araw(), g.petsa[g.ikot]) < 0 ? "noong" : "sa"} ${maikli(g.petsa[g.ikot])}. Kung mahuhuli, sabihan mo lang ako. Salamat!`;
-
-const tapos = (g) => `<section class="wakas hugis"><img src="pics/saya.webp" alt=""><h2 class="h1">Nakasalo ang lahat!</h2><p>${g.pila.length} na salo, ${piso(buo(g))} bawat isa. Walang naiwan.</p></section><section class="loob">${btn("ulit", "Ulitin kasama ang parehong grupo", "btn--buo")}</section>`;
-
-function pila(g) {
-  const puwede = puwedePalit(g, S.ako);
-  return `<section class="loob"><h2 class="h2">Kailan ka sasalo</h2><p>${may(g.petsa[0])} hanggang ${may(g.petsa.at(-1))}, ${SKED[g.sked].tuwing(g.simula)}.</p>
-${g.palit && g.palit.b === S.ako ? `<div class="payo"><p><b>Gustong makipagpalit ni ${ngalan(g.palit.a)}.</b> Mapupunta ka sa ${maikli(g.petsa[g.pila.indexOf(g.palit.a)])}, at siya sa ${maikli(g.petsa[g.pila.indexOf(S.ako)])}. Ikaw ang bahala.</p><div class="dalawa">${btn("palitOo", "Payag ako")}${btn("palitHindi", "Hindi muna", "btn--dalawa")}</div></div>` : ""}
-<ol class="pila">${g.pila.map((i, k) => `<li class="${g.sara[k] ? "is-tapos" : k === g.ikot ? "is-ngayon" : ""}${i === S.ako ? " is-ako" : ""}"><b class="ika">${k + 1}</b>${mukha(i)}<span><b>${ngalan(i)}${ako(i)}</b><small>${mahaba(g.petsa[k])}</small></span><span class="pila__s"><b>${piso(buo(g))}</b><small>${g.sara[k] ? "Nakasalo na" : k === g.ikot && g.yugto === "takbo" ? "Sasalo ngayon" : ""}</small></span></li>`).join("")}</ol>
-${puwede.length ? (g.palit?.a === S.ako ? `<p class="abiso">Hinihintay ang sagot ni ${ngalan(g.palit.b)} sa palit.</p>` : btn("palit", "Makipagpalit ng puwesto", "btn--buo btn--dalawa")) : ""}${btn("patunay", "Paano napagpasyahan?", "btn--link")}</section>`;
-}
-const tala = (g) => `<section class="loob"><h2 class="h2">Talaan ng grupo</h2><p>Nakikita ito ng lahat, at walang puwedeng magbura.</p><ul class="tala">${g.tala.map((t) => `<li><small>${maikli(t.p)}</small><span>${ligtas(t.t)}</span></li>`).join("")}</ul></section>`;
-
-// ---------- mga kahon na umaangat ----------
+// ---------- kahong umaangat
+const pam = (t) => `<h2 class="pangalan" tabindex="-1">${t}</h2>`;
+const larGitna = (l) => `<div class="lar-gitna">${l}</div>`;
 export const sheet = {
-  tao(g, i) {
-    const b = bayad(g, i), k = kumpirmador(g) && i !== S.ako, h = g.host === S.ako;
-    const galing = b.s === "sasalo" ? `<p>${ngalan(i)} ang sasalo ng ${piso(buo(g))}. ${piso(padala(g))} ang ipapadala ng iba, at ${piso(g.halaga)} ang sarili niyang hulog.</p>` : b.s === "ok" ? `<p>Kumpirmado noong ${maikli(b.p)}, ${b.paano === "cash" ? "cash" : "sa QR"}.</p>` : b.s === "sabi" ? `<p>Sinabi noong ${maikli(b.p)} na naibigay na, ${b.paano === "cash" ? "cash" : "sa QR"}.</p>${b.resibo ? resibo(g, i) : ""}` : `<p>Papunta pa ang hulog para sa ${maikli(g.petsa[g.ikot])}.</p>`;
-    let g1 = "";
-    if (k && b.s === "sabi") g1 = btn("kumpirma", "Pumasok na, kumpirmahin", "btn--buo", i) + (b.resibo ? "" : b.hingi ? '<p class="maliit">Nahingan na ng resibo.</p>' : btn("hingi", "Humingi ng resibo", "btn--buo btn--dalawa", i)) + '<p class="maliit">Tingnan muna ang sariling account ng sasalo. Puwedeng dayain ang picture ng resibo.</p>';
-    if (k && b.s === "hindi") g1 = (h ? btn("paalala", "Paalalahanan nang sarilinan", "btn--buo", i) : "") + btn("cash", "Natanggap nang cash", "btn--buo btn--dalawa", i);
-    if (k && b.s === "ok") g1 = btn("bawi", "Bawiin ang kumpirmasyon", "btn--link", i);
-    if (i === S.ako && g.host === i && b.s === "sabi") g1 = `<p class="maliit">Si ${ngalan(saan(g))} ang magkukumpirma ng hulog mo.</p>`;
-    return `<div class="sheet__tao">${tao(i, { bayong: b.s === "sasalo" })}<div><h2 class="pangalan" tabindex="-1">${ngalan(i)}</h2><p class="estado is-${b.s}">${ESTADO[b.s]}</p></div></div>${galing}${g1}`;
-  },
+  info: (x, g) => ({
+    salo: () => `${pam("Ano ang Salò?")}${larGitna(bayong())}<p><b>Sabay-sabay maghulog, isa-isang sumalo.</b> Pinapaalala ng Salò kung kailan, kanino, at sino ang susunod.</p><p>Hindi dumadaan dito ang pera. Diretso sa kaibigan mong sasalo.</p><p>Sumali lang kung kilala mo silang lahat.</p>`,
+    pila: () => `${pam("Paano pipiliin?")}<p><b>Bunutan:</b> swertehan, pantay ang lahat.</p><p><b>Botohan:</b> kayo ang pipili kung sino ang mas nangangailangan. Kapag tabla, bunutan.</p><p>Pagkatapos, naka-lock na ang pila.</p>`,
+    bunutan: () => `${pam("Walang dayaan")}${larGitna(larawan("kandado"))}<p>Naka-lock na ang resulta bago pa kayo bumunot. Kahit sino ay puwedeng tingnan pagkatapos kung may gumalaw.</p>`,
+    code: () => `${pam("Para saan ang code?")}${larGitna(larawan("telepono"))}<p>Ibigay lang sa kasama sa grupo.</p><p><b>Nawala ang phone mo?</b> Ilagay ang code sa bagong phone. Papasok ka kapag higit sa kalahati ng iba ang nagsabing ikaw nga.</p>`,
+    kasunduan: () => { const k = bisa(g), t = tinanggap(g, S.ako); return `${pam("Kasunduan")}${buodKasunduan({ ...g, palugit: k.palugit })}${t ? `<p class="abiso">Tinanggap mo noong <b>${t.p}</b>.</p>` : ""}${akingKopya(g, S.ako) ? btn("kopya", "I-save ang PDF", "btn--buo") : ""}${buongK(k)}<h3 class="h3">Mga tumanggap</h3><ul class="tala">${g.tanggap.filter((x) => x.b === k.b).map((x) => `<li><b>${x.n}</b><small>${x.acct} · v${x.b}<br>${x.p}</small></li>`).join("")}</ul><p class="maliit">${buoPa(k) ? "✓ Walang nabago sa teksto mula nang tanggapin." : "Iba na ang teksto sa tinanggap!"}</p>`; },
+    patakaran: () => `${pam("Privacy Policy ng Salò")}${larGitna(larawan("kandado"))}<p class="selyo-draft">Burador pa. Babasahin muna ng abogado.</p>${PATAKARAN.map(([a, t]) => `<h3 class="lbl">${a}</h3><p>${t}</p>`).join("")}${g?.pribado[S.ako] && g.yugto !== "tapos" ? btn("resiboOo", g.resibo[S.ako] ? "Bawiin ang payag ko sa resibo" : "Payag na ako sa resibo", "btn--buo btn--dalawa") : ""}`,
+  })[x](),
   magbayad(g) {
-    const s = saan(g);
-    return `<h2 class="pangalan" tabindex="-1">${piso(g.halaga)} para kay ${ngalan(s)}</h2><p>I-scan ito sa bank o e-wallet app mo. Diretso kay ${ngalan(s)} ang pera.</p>${qr(s)}<p class="maliit">Tingnan kung tama ang pangalan bago magpadala. Hindi hihingi ng PIN o OTP ang Salò.</p>${btn("nagpadala", "Nagpadala na ako", "btn--buo")}${btn("nagcash", "Nagbigay ako ng cash", "btn--buo btn--dalawa")}${g.mahuhuli[S.ako] ? '<p class="maliit">Nasabi mo nang mahuhuli ka.</p>' : btn("mahuhuli", "Mahuhuli ako", "btn--link")}`;
+    const n = saan(g), q = puwedeQR(g, S.ako);
+    return `${pam(`${piso(g.halaga)} kay ${ngalan(n, g)}`)}<div class="dalawa">${["qr", "cash"].map((p) => `<button type="button" class="tile tile--laki" data-do="paraan" data-x="${p}"${p === "qr" && !q ? " disabled" : ""}>${larawanNg(p)}<b>${PARAAN[p].ngalan}</b><small>${p === "qr" && !q ? (qrNi(g) ? "Naka-off ang resibo mo" : "Wala pang QR") : PARAAN[p].sabi}</small></button>`).join("")}</div>${!qrNi(g) ? btn("kalabitin", `Hingin ang QR ni ${ngalan(n, g)}`, "btn--link", n) : ""}`;
   },
-  resibo: (g) => `<h2 class="pangalan" tabindex="-1">May resibo ka ba?</h2><p>Hindi kailangan, pero mas mabilis makumpirma. Takpan ang balanse at account number bago ipakita.</p>${resibo(g, S.ako)}<p class="maliit">Halimbawa lang ito. Sa totoong app, pipili ka ng picture, at buburahin ito 7 araw matapos makumpirma.</p>${btn("isama", "Isama ang resibo", "btn--buo")}${btn("walangResibo", "Wala, ituloy na lang", "btn--buo btn--dalawa")}`,
-  qrKo: (g) => `<h2 class="pangalan" tabindex="-1">Ang QR mo</h2><p>Ito ang makikita ng grupo hanggang matapos ang salo mo. Siguraduhing nasa pangalan mo ang account.</p>${qr(S.ako)}<p class="maliit">Halimbawa lang ito at hindi gumagana.</p>`,
-  paalala: (g, ids) => `<h2 class="pangalan" tabindex="-1">Paalala, sarilinan</h2><p>Siya lang ang makakakita nito. Hindi ito lalabas sa talaan ng grupo.</p>${ids.map((i) => `<div class="bula">${mukha(i)}<p>${ligtas(sulatPaalala(g, i))}</p></div>`).join("")}${btn("ipadala", ids.length > 1 ? `Ipadala sa ${ids.length}` : "Ipadala", "btn--buo", ids.join())}<p class="maliit">Kusa ring nagpapaalala ang Salò 2 araw bago, sa mismong araw, at 1 araw matapos.</p>`,
-  palit: (g) => `<h2 class="pangalan" tabindex="-1">Kanino ka makikipagpalit?</h2><p>Magpapalit lang kayo kapag pumayag siya. Makikita ng grupo ang palit.</p><div class="mga-tao">${puwedePalit(g, S.ako).map((i) => `<button type="button" class="tao-pili" data-do="hilingPalit" data-x="${i}">${mukha(i)}<span>${ngalan(i)}<br><small>${maikli(g.petsa[g.pila.indexOf(i)])}</small></span></button>`).join("")}</div>`,
-  patunay(g) {
-    const p = g.patunay, palit = g.unangPila.join() !== g.pila.join();
-    return `<h2 class="pangalan" tabindex="-1">Paano napagpasyahan</h2><p>${{ bunutan: "Sa bunutan. Nakaselyo ang lihim na numero bago bumunot, at hinaluan ng tapik ng bawat kasali.", boto: "Sa botohan. 3, 2 at 1 puntos ang tatlong pinili ng bawat isa. Bunutan ang pumutol sa tabla.", laro: "Sa saluhan. Pare-pareho ang nahulog sa lahat. Bunutan ang pumutol sa tabla." }[g.paraan]}</p><dl class="patunay"><dt>Selyo bago bumunot</dt><dd>${p.selyo.slice(0, 24)}…</dd><dt>Lihim na numero, binuksan pagkatapos</dt><dd>${p.seed}</dd></dl>${S.sinuri ? `<p class="sinuri ${S.sinuri.ok ? "is-ok" : ""}" role="status">${S.sinuri.t}</p>` : btn("suriin", "Ulitin at suriin dito sa phone ko", "btn--buo")}${palit ? '<p class="maliit">May nagpalit ng puwesto pagkatapos. Nasa talaan iyon.</p>' : ""}`;
+  qr: (g) => `${pam(`QR ni ${ngalan(saan(g), g)}`)}${g.qr.bago ? `<p class="abiso"><b>Bago ang QR na ito.</b> Tawagan mo muna siya.</p>` : ""}${qr(saan(g) + g.qr.p)}<ol class="hk">${HAKBANG.map((t, i) => `<li><i class="ika">${i + 1}</i>${t}</li>`).join("")}</ol><p class="maliit gitna">Tingnan kung tama ang pangalan bago magpadala.</p>${btn("isama", "Ilagay ang resibo", "btn--buo")}`,
+  resibo: (g) => `${pam("Ito ba ang resibo?")}${resibo(piso(g.halaga), TAO[S.ako].n, ngalan(saan(g), g), may(araw()))}<p class="maliit gitna">Takpan ang balanse mo. Mabubura ito 7 araw matapos makumpirma.</p>${pera("nagpadala", "Bayad po!")}`,
+  cash: (g) => `${pam("Naabot mo na?")}${larGitna(larawan("sobre"))}<p class="gitna">${piso(g.halaga)} cash kay ${ngalan(saan(g), g)}</p>${pera("nagcash", "Bayad po!")}`,
+  qrKo: (g) => `${pam("QR mo")}${qr(S.ako + g.qr.p)}<p class="maliit gitna">Barkada mo lang ang nakakakita. Mabubura pagkatapos ng salo mo.</p>${btn("lagyanQR", "Palitan", "btn--buo btn--dalawa")}`,
+  lagyan: () => `${pam("Ilagay ang QR mo")}${larGitna(larawan("telepono"))}<p class="gitna">Galing sa bank o e-wallet mo. Habang ikaw lang ang sasalo ito makikita.</p>${btn("qrOk", "Gamitin ang halimbawang QR", "btn--buo")}${btn("sara", "Cash na lang muna", "btn--link")}`,
+  tao(g, i) {
+    const b = g.yugto === "takbo" ? bayad(g, i) : {}, n = saan(g), akoN = n === S.ako && i !== S.ako, k = g.pila.indexOf(i), p = b.s && b.s !== "sasalo";
+    const e = { hindi: late(g, i) ? "Habol pa" : "Hindi pa bayad", sabi: `Nagbayad, ${PARAAN[b.paano]?.ngalan}`, gulo: "Pag-uusapan pa", ok: "Bayad na!", sasalo: "Siya ang sasalo" }[b.s] || "";
+    let c = "";
+    if (p && akoN) {
+      if (["sabi", "gulo"].includes(b.s)) c = (b.resibo === "meron" ? resibo(piso(g.halaga), ngalan(i, g), TAO[n].n, may(b.p)) : "") + (puwedeKumpirma(g, i) ? pera("kumpirma", "Oo, nakuha ko", i) : `<p class="abiso">Wala pang resibo, kaya hindi pa makukumpirma.</p>${btn("kalabitin", "Hingin ang resibo", "btn--buo", i)}`) + (b.s === "sabi" ? btn("gulo", "Wala pa sa akin", "btn--link", i) : `<p class="maliit gitna">Pag-usapan n'yo muna. Kumpirmahin kapag nakita mo na.</p>`);
+      if (b.s === "hindi") c = btn("kalabitin", "Kalabitin", "btn--buo", i) + btn("cashNa", "Inabot na niya, cash", "btn--link", i);
+      if (b.s === "ok") c = btn("bawi", "Nagkamali ako, bawiin", "btn--link", i);
+    } else if (p && i === S.ako) c = b.s === "ok" ? "" : b.s === "hindi" ? pera("magbayad", `Ihulog ang ${piso(g.halaga)}`) : "";
+    else if (p && b.s === "hindi" && g.host === S.ako) c = btn("kalabitin", "Kalabitin", "btn--buo", i);
+    if (p && i === S.ako && b.resibo) c += b.resibo === "meron" ? resibo(piso(g.halaga), TAO[i].n, ngalan(n, g), may(b.p)) : '<p class="maliit gitna">Nabura na ang resibo.</p>';
+    return `<div class="sheet__tao">${tao(i)}<div>${pam(ikaw(i, g))}<p class="estado is-${b.s}">${e}</p>${k >= 0 ? `<p class="maliit">Ika-${k + 1} sa pila · ${maikli(g.petsa[k])}</p>` : ""}</div></div>${c}`;
   },
-  saya: (g, t) => `<div class="saya"><img src="pics/saya.webp" alt=""><h2 class="h1" tabindex="-1">Nasalo na!</h2><p>${ligtas(t)}</p>${btn("sara", "Ayos!", "btn--buo btn--pera")}</div>`,
-  alok: () => `<h2 class="pangalan" tabindex="-1">Maging host gamit ang Punô Unlimited</h2><p>Isang bili, dalawa ang bukas: walang limit na alkansya sa Punô, at paggawa ng paluwagan sa Salò.</p>${btn("bili", "Kunin ang Punô Unlimited", "btn--buo")}<p class="maliit">Sa subok na ito, bubukas lang at walang sisingilin.</p>`,
+  paalala(g) {
+    const w = gusto(), p = g.yugto === "takbo" ? g.petsa.map((d, k) => [d, g.pila[k]]).slice(g.ikot, g.ikot + 3) : [];
+    return `${pam("Kami ang bahala sa paalala")}${larGitna(larawan("kampana"))}<ul class="susunod">${p.map(([d, i]) => `<li>${mukha(i)}<b>${i === S.ako ? "Ikaw na!" : ngalan(i, g)}</b><span>${maikli(d)}</span></li>`).join("")}</ul>${Object.entries(GUSTO).map(([k, t]) => `<button type="button" class="switch" role="switch" data-do="gusto" data-x="${k}" aria-checked="${w[k]}"><span>${t}</span><i></i></button>`).join("")}`;
+  },
+  palit: (g) => `${pam("Kanino ka makikipagpalit?")}<p class="maliit">Ikaw ngayon sa ${maikli(g.petsa[g.pila.indexOf(S.ako)])}.</p><div class="mga-tao">${puwedePalit(g).map((i) => `<button type="button" class="tao-pili" data-do="hilingPalit" data-x="${i}">${mukha(i)}<span>${ngalan(i, g)}<br><b>${maikli(g.petsa[g.pila.indexOf(i)])}</b></span></button>`).join("")}</div>`,
+  alis(g) {
+    if (g.alis) return `${pam("May aalis na")}<p>Hintayin munang makapasok ang kapalit ni ${ngalan(g.alis.sino, g)}.</p>`;
+    if (!puwedeUmalis(g)) { const t = g.pila.slice(g.ikot + 1).length; return `${pam(saan(g) === S.ako ? "Ikaw na ang sasalo" : "Hindi na puwede")}${larGitna(larawan("kandado"))}<p class="gitna">${saan(g) === S.ako ? "Saluhin mo muna." : ""} Kapag nakasalo na, tuloy ang hulog hanggang dulo.</p>${saan(g) === S.ako ? "" : `<p class="gitna"><b>${piso(g.halaga * (t + 1))}</b> pa ang kabuuan ng ikot na ito at ng mga susunod.</p>`}`; }
+    return `${pam("Sino ang kapalit mo?")}<div class="mga-tao">${puwedeKapalit(g).map((i) => `<button type="button" class="tao-pili" data-do="kapalit" data-x="${i}">${mukha(i)}<span>${TAO[i].n}</span></button>`).join("")}</div><p>Siya ang magiging huli sa pila. Babayaran ka niya ng <b>${piso(naihulog(g, S.ako))}</b> na naihulog mo na.</p>`;
+  },
+  baguhin: (g) => `${pam("Ilang araw ang palugit?")}<div class="pilian">${[0, 1, 2, 3].map((x) => `<button type="button" class="pili" data-do="imungkahi" data-x="${x}" aria-pressed="${g.palugit === x}"${g.palugit === x ? " disabled" : ""}>${x ? `${x} araw` : "Wala"}</button>`).join("")}</div><p>Kailangan ulit ang oo ng lahat. Hangga't kulang, dati muna.</p>`,
+  susog: (g) => `${pam(`Kasunduan, bersyon ${g.susog.b}`)}<p class="abiso">Nabago: palugit, ${g.palugit} araw, magiging <b>${g.susog.palugit}</b>.</p>${buongK(g.susog)}${btn("tanggapSusog", "Tinatanggap ko ang Kasunduan", "btn--buo")}`,
+  history: (g) => `${pam("History")}<ul class="tala">${g.tala.map((t) => `<li><span>${ligtas(basahin(g, t.t))}</span><small>${maikli(t.p)}</small></li>`).join("")}</ul>`,
+  patunay(g) { const p = g.patunay, s = S.sinuri; return `${pam("Patas ba ang pila?")}${larGitna(larawan("kandado"))}<p class="gitna">Uulitin ng phone mo ang bunot mula sa naka-lock na resulta.</p>${s ? `<p class="sinuri ${s.ok ? "is-ok" : ""}">${s.t}</p>` : btn("suriin", "Suriin", "btn--buo")}<details><summary>Para sa mausisa</summary><p class="hash">Lock: ${p.selyo}</p><p class="hash">Susi: ${p.seed}</p></details>`; },
+  saya: (g, sino, t) => `<div class="saya">${banderitas()}${larawan("saya")}${pam(`Salo na, ${sino}!`)}<p class="halaga">${piso(buo(g))}</p><p>${t}</p>${btn("sara", "Yey!", "btn--buo")}</div>`,
+  alok: () => `${pam("Punô Unlimited")}${larGitna(bayong())}<p class="gitna"><b>Ikaw ang mag-host ng Salò.</b><br>Libre ang mga kaibigan mo.</p>${btn("bili", "Subukan", "btn--buo")}<p class="maliit gitna">Subok lang. Walang sisingilin.</p>`,
+  hindiKilala: (g) => `${pam("Huwag muna")}${larGitna(larawan("kandado"))}<p class="gitna">Kausapin mo muna si ${ngalan(g.host, g)}. Sa paluwagan, tiwala ang puhunan.</p>`,
   kontrol() {
     const g = grupo();
-    return `<h2 class="pangalan" tabindex="-1">Mga pang-subok</h2><p>Wala ito sa totoong app. Gamitin para makita ang lahat ng panig.</p>
-<h3 class="lbl">Tingnan bilang</h3><div class="mga-tao">${(g ? g.kasali : Object.keys(TAO)).map((i) => `<button type="button" class="tao-pili" data-do="bilang" data-x="${i}" aria-pressed="${i === S.ako}">${mukha(i)}<span>${ngalan(i)}${g?.host === i ? "<br><small>host</small>" : ""}</span></button>`).join("")}</div>
-${g ? btn("kumilos", "May isang kasaling kikilos", "btn--buo btn--dalawa") : ""}${btn("bukas", "Lumipat sa bukas", "btn--buo btn--dalawa")}<p class="maliit">Ngayon sa subok: ${mahaba(araw())}.</p>
-<h3 class="lbl">Sino ang kailangan ng Punô Unlimited?</h3><div class="pilian">${[["host", "Host lang"], ["lahat", "Lahat ng kasali"]].map(([k, t]) => `<button type="button" class="pili" data-do="sino" data-x="${k}" aria-pressed="${S.unlimited.sino === k}">${t}</button>`).join("")}</div>
-<button type="button" class="tsek" data-do="tunog" role="checkbox" aria-checked="${S.tunog}"><i></i><span>May tunog</span></button>${btn("umpisa", "Ibalik sa simula", "btn--link")}`;
+    return `${pam("Subukan mo")}<p class="maliit">Lumipat ng tao para makita ang screen nila.</p><div class="mga-tao">${Object.keys(TAO).map((i) => `<button type="button" class="tao-pili" data-do="bilang" data-x="${i}" aria-pressed="${i === S.ako}">${mukha(i)}<span>${TAO[i].n}</span></button>`).join("")}</div>${g ? btn("kumilos", "May kikilos na iba", "btn--buo") : ""}<div class="dalawa">${btn("bukas", "Bukas na", "btn--dalawa")}${btn("umpisa", "Umpisa ulit", "btn--dalawa")}</div><p class="maliit gitna">Ngayon: ${arawNg(araw())}, ${maikli(araw())}</p>${[["tunog", "Tunog"], ["base", "Agawan base"]].map(([k, t]) => `<button type="button" class="switch" role="switch" data-do="${k}" aria-checked="${S[k]}"><span>${t}</span><i></i></button>`).join("")}`;
   },
 };
-const resibo = (g, i) => `<div class="resibo" role="img" aria-label="Halimbawang resibo"><small>HALIMBAWANG RESIBO</small><b>${piso(g.halaga)}</b><span>Mula kay ${ngalan(i)}</span><span>Para kay ${ngalan(saan(g))}</span><span>${may(araw())}</span></div>`;
 
 export function screen() {
   const g = grupo();
-  if (!bukas()) return pinto();
+  if (S.tanaw === "code") return code();
+  if (S.tanaw === "sinoKa" && g) return sinoKa(g);
   if (S.tanaw === "likha" && S.porma) return likha();
-  if (!g || !g.kasali.includes(S.ako) || S.tanaw === "bahay") return bahay();
-  if (S.tanaw === "resulta" && g.yugto !== "sali") return resulta(g);
-  if (g.yugto === "sali") return S.tanaw === "ayos" && g.patunay && g.host === S.ako ? ayos(g) : sali(g);
-  return loob(g);
+  if (!g || S.tanaw === "bahay" || !(g.kasali.includes(S.ako) || g.alis?.kapalit === S.ako)) return bukas() || S.grupo.some((x) => x.alis?.kapalit === S.ako) ? bahay() : pinto();
+  if (g.yugto === "sali" && S.tanaw === "ayos" && S.ako === g.host && handaNa(g)) return ayos(g);
+  if (g.yugto === "takbo" && S.tanaw === "resulta") return resulta(g);
+  return g.yugto === "sali" || g.alis?.kapalit === S.ako ? sali(g) : loobGrupo(g);
 }

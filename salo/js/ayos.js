@@ -1,4 +1,4 @@
-// Ang pagkakasunod: bunutan, boto at laro. Lahat dito ay puwedeng ulitin ng kahit sinong phone para makita kung pareho ang lalabas.
+// Ang pagkakasunod: bunutan at boto. Lahat dito ay puwedeng ulitin ng kahit sinong phone para makita kung pareho ang lalabas.
 
 const K = [];
 {
