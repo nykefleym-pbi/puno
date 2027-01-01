@@ -1,8 +1,8 @@
 import { useState } from 'react'
 import { dueOf, endDate, makeChallenge, mayPetsa } from './money.js'
-import { fullDay, peso, readAmount } from './format.js'
-import { HOW_OFTEN, KINDS, PICK, SETUP } from './words.js'
-import { BILLS, TOP, mayPapel } from './art.js'
+import { fullDay, money, peso, readAmount } from './format.js'
+import { HOW_OFTEN, KINDS, PICK, SETUP } from './wika.js'
+import { TOP, mayPapel, tulad } from './art.js'
 import { Back, Bills, Button, Choice, Coins, Field, Lila } from './ui.jsx'
 import { Baboy } from './Baboy.jsx'
 import { OINK, tunog } from './tunog.js'
@@ -24,10 +24,7 @@ export const Pick = () => (
 )
 
 const ALLOWED = { same: ['daily', 'weekly', 'biweekly', 'monthly'], growing: ['daily', 'weekly', 'biweekly', 'monthly'], board: ['daily', 'weekly'] }
-const QUICK = { same: [20, 50, 100, 500], growing: [10, 20, 50, 100], bottle: [500, 1000, 2000, 5000] }
-const USUAL = { bill: '50', dates: '100', bottle: '1000' }
 const MONTHS = [1, 3, 6, 12]
-const QUICK_DAILY = [1, 2, 5, 10] // 365 steps add up fast: ₱1 already makes ₱66,795
 
 export function Setup({ kind, today, onStart }) {
   const [name, setName] = useState('')
@@ -42,14 +39,15 @@ export function Setup({ kind, today, onStart }) {
 
   const freq = kind === 'dates' ? 'daily' : often === 'biweekly' ? payday : often
   const daily365 = kind === 'growing' && often === 'daily'
-  const text = typed ?? (daily365 ? '1' : USUAL[kind] ?? '20')
+  const { code, bills, quick, first } = money(), pace = daily365 ? 'daily' : kind
+  const text = typed ?? String(first[pace] ?? 1)
   const amount = readAmount(text)
   const dated = mayPetsa(kind), papelan = mayPapel({ kind }) // papelan: they pick one of the bills, and do not write an amount
   const amountError = kind === 'board' || amount ? null : SETUP.amountError
   const startError = start >= today ? null : SETUP.startError
   const ok = !amountError && !startError
-  const plan = ok && makeChallenge({ name: name.trim() || SETUP.noName, kind, freq, amount, order, luck, start, months, goal: amount })
-  const quick = QUICK[kind] && <Coins label={SETUP.quick} value={amount} onPick={(v) => setText(String(v))} options={(daily365 ? QUICK_DAILY : QUICK[kind]).map((v) => [v, peso(v)])} />
+  const plan = ok && makeChallenge({ name: name.trim() || SETUP.noName, kind, freq, amount, order, luck, start, months, goal: amount, pera: code })
+  const coins = quick[pace] && <Coins label={SETUP.quick} value={amount} onPick={(v) => setText(String(v))} options={quick[pace]} />
 
   return (
     <main className={`setup kulay--${kind}`}>
@@ -60,15 +58,15 @@ export function Setup({ kind, today, onStart }) {
           <h1 className="ip-title" tabIndex={-1}>{KINDS[kind].title}</h1>
           <p>{KINDS[kind].whatOf?.(amount) ?? KINDS[kind].what}</p>
         </div>
-        <Alkansya key={taps} kind={kind} waiting amount={amount} top={kind === 'bill' && <Baboy bill={amount} />} className={kind === 'bill' ? `saya--${amount}` : ''}>
+        <Alkansya key={taps} kind={kind} waiting amount={amount} top={kind === 'bill' && <Baboy bill={amount} />} className={kind === 'bill' ? `saya--${tulad(amount)}` : ''}>
           <Field label={SETUP.name} placeholder={SETUP.namePlaceholder} maxLength={40} value={name} onChange={(e) => setName(e.target.value)} />
         </Alkansya>
         <div className="form">
           {ALLOWED[kind] && <Choice label={SETUP.often} hint={daily365 ? SETUP.daily365 : SETUP[often][1]} value={often} onPick={setOften} options={ALLOWED[kind].map((v) => [v, SETUP[v][0]])} />}
           {often === 'biweekly' && <Choice label={SETUP.payday} value={payday} onPick={setPayday} options={[['semi', SETUP.semi], ['biweekly', SETUP.every2]]} />}
-          {!papelan && kind !== 'board' && <Field peso label={{ same: SETUP.amount, growing: SETUP.least, bottle: SETUP.goal }[kind]} hint={{ growing: SETUP.leastHint, bottle: SETUP.goalHint }[kind]} value={text} onChange={(e) => setText(e.target.value)} error={amountError}>{quick}</Field>}
+          {!papelan && kind !== 'board' && <Field peso label={{ same: SETUP.amount, growing: SETUP.least, bottle: SETUP.goal }[kind]} hint={{ growing: SETUP.leastHint, bottle: SETUP.goalHint }[kind]} value={text} onChange={(e) => setText(e.target.value)} error={amountError}>{coins}</Field>}
           {kind === 'growing' && <Choice label={SETUP.order} hint={plan && (order === 'mix' ? SETUP.mixed : SETUP.ends)(plan)} value={order} onPick={setOrder} options={['small', 'big', 'mix'].map((v) => [v, SETUP[v]])} />}
-          {papelan && <div><p className="ip-label" aria-hidden="true">{SETUP.bill}</p><Bills label={SETUP.bill} options={BILLS} value={amount} onPick={(v) => { setText(String(v)); setTaps(taps + 1); tunog('papel'); if (kind === 'bill') tunog(OINK[v], 220) }} /></div>}
+          {papelan && <div><p className="ip-label" aria-hidden="true">{SETUP.bill}</p><Bills label={SETUP.bill} options={bills} value={amount} onPick={(v) => { setText(String(v)); setTaps(taps + 1); tunog('papel'); if (kind === 'bill') tunog(OINK[tulad(v)], 220) }} /></div>}
           {kind === 'dates' && <Choice label={SETUP.months} hint={plan && SETUP.monthsHint(plan.circles.length, amount)} value={months} onPick={setMonths} options={MONTHS.map((n) => [n, SETUP.monthsOf[n]])} />}
           {dated && <Field label={SETUP.start} type="date" min={today} value={start} onChange={(e) => setStart(e.target.value)} error={startError} />}
           {plan && <Plan c={plan} reason={name.trim()} />}

@@ -1,9 +1,10 @@
-import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { addMoney, amend, endDate, fill, isFull, missed, nahulog, peak, streak, toISO, total } from './money.js'
-import { APP, BADGES, DONE, ENTRY, HOME, KINDS, LIPAT, LIST, MONEY, MOVE, REMIND, SETTINGS, TABS, TANSAN, TIPS, WARN, dropped, reached } from './words.js'
-import { brief, month, now, peso } from './format.js'
+import { APP, BADGES, COMMON, DONE, ENTRY, HOME, KINDS, LIPAT, LIST, MONEY, MOVE, REMIND, SETTINGS, TABS, TANSAN, TIPS, WARN, WIKA, LANGUAGES, dropped, handa, kuwit, reached, setWika, wika } from './wika.js'
+import { brief, buwan, kay, nameOf, now, peso, setMoney } from './format.js'
+import { peraOf } from './pera.js'
 import { schedule } from './calendar.js'
-import { BRASO, DALIRI, LOGO, LOLA, SIMULA, TUBO, tansanPic } from './art.js'
+import { BRASO, DALIRI, LOGO, LOLA, SIMULA, TUBO, mayTatak, tansanPic } from './art.js'
 import { MAX, forget, keep, load, parse, resume, running, save, shelve, start } from './store.js'
 import { nextTansan, tansan } from './tansan.js'
 import { pahina, payag, tahimik, tigil, tunog } from './tunog.js'
@@ -11,7 +12,7 @@ import { Alert, Button, Dialog, Icon, Lila, Note, Sheet } from './ui.jsx'
 import { Kard } from './Kard.jsx'
 import { Pick, Setup } from './Setup.jsx'
 import { Amount, Drop, Full, Home, Next, Pangalan } from './Home.jsx'
-import { Barya, Earlier, Entries, Entry, Lipat, Mga, Money, Move, Paano, Reminder, byMonth } from './Sheets.jsx'
+import { Barya, Earlier, Entries, Entry, Lipat, Mga, Money, Move, Paano, Reminder, Wika, byMonth } from './Sheets.jsx'
 
 const listen = (event, target = window) => (run) => { target.addEventListener(event, run); return () => target.removeEventListener(event, run) }
 const onHash = listen('hashchange')
@@ -36,10 +37,12 @@ export default function App() {
   const [early, setEarly] = useState(null) // one that was opened before it was full, while they look at what was in it
   const [kept, setKept] = useState(true)
   const [badFile, setBadFile] = useState(null)
+  const [, setHere] = useState(null) // the language that was fetched last, so the screen is drawn again in it
   const view = useHash()
   const today = useToday()
   const { active: c, past, settings } = state
   const mine = running(state)
+  setWika(settings.wika) // before anything below is drawn, since all of it reads its words and its money sign from there
 
   useEffect(() => setKept(save(state)), [state])
   useEffect(() => listen('storage')((e) => { if (e.key === 'puno') setState(load()) }), [])
@@ -101,8 +104,15 @@ export default function App() {
   const setup = mine.length < MAX && (view === 'pick' ? <Pick /> : KINDS[view] ? <Setup key={view} kind={view} today={today} onStart={begin} /> : null)
   const tab = ['tansan', 'history', 'settings'].includes(view) && (c || past.length) ? view : 'home'
   const caps = tansan(state, today)
+  setMoney(setup ? settings : (tab === 'home' && early) || c || settings)
   const page = setup ? view : tab !== 'home' ? tab : (early ?? c)?.kind
   useEffect(() => tahimik(!!settings.tahimik), [settings.tahimik])
+  useEffect(() => { // when it cannot be fetched, the words stay as they are, and the next time the app opens it tries again
+    let still = true
+    handa(settings.wika).then(() => still && setHere(settings.wika)).catch(() => {})
+    return () => { still = false }
+  }, [settings.wika])
+  useLayoutEffect(() => { const { lang, dir = 'ltr', title } = LANGUAGES[wika()]; Object.assign(document.documentElement, { lang, dir }); document.title = title }, [wika()])
   useEffect(() => { pahina(page); return tigil }, [view, page, c?.id])
   // What comes up by itself: the reminder, until this alkansya has one, and once, after the first drop has landed, the home screen.
   const quiet = tab === 'home' && !setup && !sheet && !early && c && !isFull(c)
@@ -125,7 +135,7 @@ export default function App() {
       <div className="top-notes">{problems}</div>
       {tab === 'home' && (early ? <Full c={early} early onOpen={setSheet} onFinish={() => setEarly(null)} /> : c
         ? <Home c={c} today={today} act={act} onFill={onFill} onOpen={setSheet} onFinish={() => (isFull(c) ? finish() : setSheet({ type: 'finish' }))} />
-        : past.length > 0 ? <Again paused={stopped.length > 0} onOpen={setSheet} /> : <Welcome onRestore={restore} />)}
+        : past.length > 0 ? <Again paused={stopped.length > 0} onOpen={setSheet} /> : <Welcome onOpen={setSheet} onRestore={restore} />)}
       {tab === 'tansan' && <Caps c={c} today={today} caps={caps} />}
       {tab === 'history' && <History c={c} past={past} onOpen={setSheet} onDelete={onDelete} />}
       {tab === 'settings' && <Settings c={c} today={today} settings={settings} onOpen={setSheet} onSet={set} onBackUp={backUp} onRestore={restore} />}
@@ -142,6 +152,7 @@ export default function App() {
       {sheet?.type === 'paano' && <Paano c={c} onClose={close} />}
       {sheet?.type === 'lipat' && <Lipat list={mine} now={c?.id} onPick={(id) => { setAct(null); change(resume(state, id)) }} onOld={stopped.length > 0 && (() => setSheet({ type: 'ituloy' }))} onClose={close} />}
       {sheet?.type === 'ituloy' && <Sheet title={LIPAT.old} onClose={close}><Mga list={stopped} onPick={(id) => go(resume(state, id), DONE.resumed)} /></Sheet>}
+      {sheet?.type === 'wika' && <Wika settings={settings} onSet={set} onClose={close} />}
       {sheet?.type === 'tips' && <Tips onClose={() => { set({ tipsDone: true }); close() }} />}
       {sheet?.type === 'backup' && <Alert good title={WARN.backup} text={WARN.backupText(sheet.name)} keep={WARN.backupKeep} act={WARN.backupAct} onClose={close} onAct={backedUp} />}
       {sheet?.type === 'stop' && <Alert title={WARN.stop(c.name)} text={WARN.stopText} keep={WARN.stopKeep} act={WARN.stopAct} onClose={close} onAct={() => go(shelve(state, 'stopped'), DONE.stopped(c.name))} />}
@@ -157,7 +168,7 @@ export default function App() {
         onResume={() => go(resume(state, sheet.id), DONE.resumed)} onDelete={() => setSheet({ type: 'delete', id: sheet.id })} />}
       {sheet?.type === 'delete' && <Alert title={WARN.delete(past.find((x) => x.id === sheet.id).name)} text={WARN.deleteText}
         keep={WARN.deleteKeep} act={WARN.deleteAct} onClose={close} onAct={() => change(forget(state, sheet.id))} />}
-      {sheet?.type === 'restore' && <Alert title={WARN.replace} text={WARN.replaceText(sheet.next.active, sheet.next.active && total(sheet.next.active))}
+      {sheet?.type === 'restore' && <Alert title={WARN.replace} text={kay(sheet.next.active, () => WARN.replaceText(sheet.next.active, sheet.next.active && total(sheet.next.active)))}
         keep={WARN.replaceKeep} act={WARN.replaceAct} onClose={close} onAct={() => change(sheet.next)} />}
     </>
   )
@@ -180,12 +191,14 @@ const FilePick = ({ className, onFile, children }) => (
   </label>
 )
 
-const Welcome = ({ onRestore }) => (
+// The language and the currency are here too, since there is no Settings before the first alkansya.
+const Welcome = ({ onOpen, onRestore }) => (
   <main className="simula">
+    <button type="button" className="simula__wika" aria-label={`${WIKA.title} / ${WIKA.both}`} aria-haspopup="dialog" onClick={() => onOpen({ type: 'wika' })}><Icon name="wika" />{wika().toUpperCase()}</button>
     <img className="simula__logo" src={LOGO} alt={APP.name} />
     <div className="simula__pic" role="img" aria-label={APP.heroAlt}>
       {/* she, the fingers behind the coin, the coin, then her hand: the last three move as one arm */}
-      <div className="eksena">
+      <div className={`eksena ${mayTatak() ? '' : 'walang-tatak'}`}>
         <Lila name="babae" />
         <img src={SIMULA} alt="" />
         <img className="braso" src={DALIRI} alt="" />
@@ -220,7 +233,6 @@ function useAddToHome() {
   if (installed()) return null
   return prompt ? async () => { prompt.prompt(); await prompt.userChoice; setInstall(null) } : undefined
 }
-const BY_HAND = /iPhone|iPad/.test(navigator.userAgent) ? TIPS.iphone : TIPS.android
 
 function Tips({ onClose }) {
   const add = useAddToHome()
@@ -229,8 +241,8 @@ function Tips({ onClose }) {
       <div className="ip-alert">
         <img className="icon" src="/icon-192.png" alt="" />
         <h2 className="pangalan">{TIPS.title}</h2>
-        <p>{TIPS.text}.</p>
-        {add ? <Button wide onClick={async () => { await add(); onClose() }}>{TIPS.add}</Button> : <p className="ip-note">{BY_HAND}</p>}
+        <p>{TIPS.text}{COMMON.dot}</p>
+        {add ? <Button wide onClick={async () => { await add(); onClose() }}>{TIPS.add}</Button> : <p className="ip-note">{/iPhone|iPad/.test(navigator.userAgent) ? TIPS.iphone : TIPS.android}</p>}
         <Button look="quiet" wide onClick={onClose}>{TIPS.later}</Button>
       </div>
     </Dialog>
@@ -253,6 +265,9 @@ function pitik(e, got) {
   else cap.animate({ rotate: ['0deg', '-9deg', '8deg', '-6deg', '3deg', '0deg'] }, 380)
 }
 
+// about how wide words are, in letter heights: a Chinese or Japanese letter is as wide as it is high
+const lapad = (text) => [...text].reduce((a, x) => a + (x > '\u2e80' ? 1.02 : .56), 0)
+
 function Caps({ c, today, caps }) {
   const next = c && nextTansan(caps)
   const row = c && endDate(c) ? streak(c, today) : 0
@@ -262,7 +277,7 @@ function Caps({ c, today, caps }) {
       <h1 className="ip-title" tabIndex={-1}>{TANSAN.title}</h1>
       <p>{TANSAN.line}</p>
       {(next || row > 1) && <section className={`banda hugis kulay--${c.kind}`}>
-        {row > 1 && <div><span className="halaga" style={{ '--n': 4.9 }}>{TANSAN.row(row)}</span><p>{TANSAN.rowLine}</p></div>}
+        {row > 1 && <div><span className="halaga salita" style={{ '--n': Math.max(4.9, lapad(TANSAN.row(row))) }}>{TANSAN.row(row)}</span><p>{TANSAN.rowLine}</p></div>}
         {next && <Next t={next} />}
       </section>}
       <section>
@@ -309,7 +324,7 @@ function Stacks({ c }) {
       {months.map(([key, sum]) => (
         <li key={key}>
           <span aria-hidden="true">{Array.from({ length: Math.max(1, Math.round((sum / most) * 8)) }, (_, i) => <i key={i} />)}</span>
-          <b>{brief(sum)}</b><small>{month(key).slice(0, 3)}</small>
+          <b>{brief(sum)}</b><small>{buwan(key)}</small>
         </li>
       ))}
     </ul>
@@ -354,7 +369,7 @@ function Settings({ c, today, settings, onOpen, onSet, onBackUp, onRestore }) {
       <Lila name="sulok" from={2} />
       <h1 className="ip-title" tabIndex={-1}>{SETTINGS.title}</h1>
       {c && <section>
-        <header className={`banda hugis kulay--${c.kind}`}><h2><Pangalan c={c} onOpen={onOpen} /></h2><p>{LIST.of(total(c), c.goal)}. {HOME.count(nahulog(c), c.circles.length)}.</p></header>
+        <header className={`banda hugis kulay--${c.kind}`}><h2><Pangalan c={c} onOpen={onOpen} /></h2><p>{LIST.of(total(c), c.goal)}{COMMON.dot || ' ·'} {HOME.count(nahulog(c), c.circles.length)}{COMMON.dot}</p></header>
         <ul className="grupo">
           <Row icon="bell" title={REMIND.title} sub={REMIND.row(c.paalala)} onClick={() => onOpen({ type: 'reminder' })} />
           {missed(c, today).length > 0 && <Row icon="usog" title={MOVE.title} sub={MOVE.row} onClick={() => onOpen({ type: 'move' })} />}
@@ -363,6 +378,7 @@ function Settings({ c, today, settings, onOpen, onSet, onBackUp, onRestore }) {
         </ul>
       </section>}
       <ul className="grupo">
+        <Row icon="wika" title={`${WIKA.title} / ${WIKA.both}`} sub={`${LANGUAGES[wika()].name}${kuwit()}${nameOf(peraOf(settings).code)}`} onClick={() => onOpen({ type: 'wika' })} />
         <li>
           <button type="button" className="row" role="switch" aria-checked={!settings.tahimik} aria-label={SETTINGS.sound} data-tunog="" onClick={() => onSet({ tahimik: !settings.tahimik })}>
             <Tile icon="tunog" /><span><b>{SETTINGS.sound}</b><small>{settings.tahimik ? SETTINGS.soundOff : SETTINGS.soundOn}</small></span><i className="switch" />

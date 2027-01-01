@@ -1,55 +1,35 @@
 // The money rules. No screens here: every function takes a challenge and returns a new one.
 // A circle counts as filled when a "drop" entry points at its number, so entries are the only record of money.
 // A drop that was taken out again becomes an "extra" that remembers its number in `was`.
-import { MONEY } from './words.js'
+import { MONEY } from './wika.js'
+import { PERA } from './pera.js'
+import { COUNT, addDays, dateAt, dueOf, toISO } from './petsa.js'
 
-const DAY = 864e5
-const parts = (s) => s.split('-').map(Number)
-const utc = (s) => { const [y, m, d] = parts(s); return Date.UTC(y, m - 1, d) }
-const iso = (t) => new Date(t).toISOString().slice(0, 10)
-const lastDay = (y, m) => new Date(Date.UTC(y, m + 1, 0)).getUTCDate()
-
-export const toISO = (d) => iso(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()))
-export const addDays = (s, n) => iso(utc(s) + n * DAY)
-
-export const COUNT = { daily: 365, weekly: 52, biweekly: 26, semi: 24, monthly: 12 }
-const DAYS = { daily: 1, weekly: 7, biweekly: 14 }
-
-// The k-th due date of a schedule, counting from 0. It has no end, so moved dates can run past the last one.
-export function dateAt(freq, start, k) {
-  if (DAYS[freq]) return addDays(start, DAYS[freq] * k)
-  const [y, m, d] = parts(start)
-  const half = (d <= 15 ? 0 : 1) + k
-  const months = m - 1 + (freq === 'semi' ? Math.floor(half / 2) : k)
-  const yy = y + Math.floor(months / 12)
-  const mm = months % 12
-  const end = lastDay(yy, mm)
-  const day = freq === 'semi' ? (half % 2 ? end : 15) : Math.min(d, end)
-  return iso(Date.UTC(yy, mm, day))
-}
+export { COUNT, addDays, dateAt, dueOf, toISO }
 
 const sum = (amounts) => Math.round(amounts.reduce((a, b) => a + b * 100, 0)) / 100
 
 // The calendar covers whole months, from the first day up to the day before that same date comes round again.
 export const mayPetsa = (kind) => ['same', 'growing', 'dates'].includes(kind) // each hulog has its own date
-const daysIn = (start, months) => (utc(dateAt('monthly', start, months)) - utc(start)) / DAY
+const daysIn = (start, months) => (Date.parse(dateAt('monthly', start, months)) - Date.parse(start)) / 864e5
 
 // order: small first, big first, or mix. A mix deals every step out once, in the order of the luck numbers.
 // months: how long a calendar runs. goal: what a bottle is for. A bottle has no circles, so all of its money lies loose.
-export function makeChallenge({ name, kind, freq, amount, order = 'small', luck, start, months, goal }, id = Date.now()) {
-  if (kind === 'bottle') return { id, name, kind, freq, amount: null, order, start, goal, status: 'active', circles: [], entries: [] }
+// pera: the code of its currency, kept only when it is not the peso, so a record in pesos stays the way it always was.
+export function makeChallenge({ name, kind, freq, amount, order = 'small', luck, start, months, goal, pera = 'PHP' }, id = Date.now()) {
+  if (kind === 'bottle') return { id, name, kind, freq, amount: null, order, start, ...(pera !== 'PHP' && { pera }), goal, status: 'active', circles: [], entries: [] }
   const dated = mayPetsa(kind)
   const count = kind === 'dates' ? daysIn(start, months) : dated ? COUNT[freq] : 100
   const steps = Array.from({ length: count }, (_, i) => (order === 'big' ? count - i : i + 1))
   if (order === 'mix') steps.sort((a, b) => luck[a - 1] - luck[b - 1])
   const circles = Array.from({ length: count }, (_, i) => ({
     n: i + 1,
-    amount: { same: amount, bill: amount, dates: amount, board: i + 1, growing: sum([amount * steps[i]]) }[kind],
+    amount: { same: amount, bill: amount, dates: amount, board: (i + 1) * PERA[pera].step, growing: sum([amount * steps[i]]) }[kind],
     slot: dated ? i : null,
   }))
   return {
     id, name, kind, freq, amount: kind === 'board' ? null : amount, order, start,
-    goal: sum(circles.map((c) => c.amount)), status: 'active', circles, entries: [],
+    goal: sum(circles.map((c) => c.amount)), status: 'active', circles, entries: [], ...(pera !== 'PHP' && { pera }),
   }
 }
 
@@ -60,7 +40,6 @@ export const everFilled = (c) => new Set(c.entries.map((e) => e.n ?? e.was).filt
 // How many times money went in: a bottle has no numbers, so there every handful of coins counts.
 export const hulogCount = (c) => (c.kind === 'bottle' ? c.entries.filter((e) => e.type === 'extra').length : everFilled(c).size)
 export const nahulog = (c) => (c.kind === 'bottle' ? hulogCount(c) : filled(c).size)
-export const dueOf = (c, circle) => (circle.slot === null ? null : dateAt(c.freq, c.start, circle.slot))
 const walangPetsa = (c) => (c.circles[0]?.slot ?? null) === null
 export const endDate = (c) => (walangPetsa(c) ? null : dateAt(c.freq, c.start, Math.max(...c.circles.map((x) => x.slot))))
 

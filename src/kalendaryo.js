@@ -60,3 +60,12 @@ export function araw(date) {
   const d = Math.round((at - Date.parse(moon(k))) / DAY) + 1
   return d <= 10 ? '初' + ISA[d - 1] : d < 20 ? '十' + ISA[d - 11] : d === 20 ? '二十' : d < 30 ? '廿' + ISA[d - 21] : '三十'
 }
+
+// What is printed on the kalendaryo, in English as on the one on the wall. It is part of the picture, so it is the same in every language.
+export const KALENDARYO = {
+  araw: ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'],
+  buwan: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'],
+  langit: ['NEW MOON', 'FIRST QUARTER', 'FULL MOON', 'LAST QUARTER'], pistaNg: 'LEGAL HOLIDAYS', espesyal: 'SPECIAL DAYS', tala: 'MEMORANDUM',
+  pista: { bago: ['New Year’s', 'Day'], huwebes: ['Maundy', 'Thursday'], biyernes: ['Good', 'Friday'], kagitingan: ['Araw ng', 'Kagitingan'], manggagawa: ['Labor', 'Day'], kalayaan: ['Independence', 'Day'], bayani: ['National', 'Heroes Day'], bonifacio: ['Bonifacio', 'Day'], pasko: ['Christmas', 'Day'], rizal: ['Rizal', 'Day'], fitr: ['Eid’l', 'Fitr'], adha: ['Eid’l', 'Adha'],
+    intsik: ['Chinese', 'New Year'], edsa: ['EDSA People', 'Power'], sabado: ['Black', 'Saturday'], ninoy: ['Ninoy', 'Aquino Day'], undas: ['All Saints’', 'Day'], kaluluwa: ['All Souls’', 'Day'], imakulada: ['Immaculate', 'Conception'], bisperas: ['Christmas', 'Eve'], huli: ['Last Day of', 'the Year'] },
+}

@@ -3,8 +3,8 @@ import AT from './eksena.js'
 import { barya } from './barya.js'
 import { peso } from './format.js'
 import { dueOf, filled, total } from './money.js'
-import { BUKAS } from './words.js'
-import { ABOT, LAMAN, SAYA, eksena, mayPapel, papel } from './art.js'
+import { BUKAS } from './wika.js'
+import { ABOT, LAMAN, SAYA, eksena, isPaper, mayPapel, papel } from './art.js'
 import { bukasNg, hina, tunog } from './tunog.js'
 import { Likod, Mukha, TAAS as LAPAD, lugarNg } from './Kalendaryo.jsx'
 import { Barya, DAMI } from './Bote.jsx'
@@ -72,7 +72,7 @@ export function Bukas({ c, early, onOpen, onEnd }) {
   done.current = { onOpen, onEnd }
   if (mga.length) k.lugar = longestOf(mga.map((p) => p.bills)).map((b) => [...sheet(b.x, b.y), b.liit])
   useLayoutEffect(() => palabas(el.current, { c, k, level, early, onOpen: () => done.current.onOpen(), onEnd: () => done.current.onEnd() }), [])
-  const paper = mayPapel(c), dates = c.kind === 'dates', bottle = c.kind === 'bottle', mixed = bottle ? [] : barya(c).filter((p) => p.v >= 20)
+  const paper = mayPapel(c), dates = c.kind === 'dates', bottle = c.kind === 'bottle', mixed = bottle ? [] : barya(c).filter((p) => isPaper(p.v))
   const piece = (i) => (paper ? i % 6 !== 5 : mixed.length > 0 && i % 5 === 4) ? `lilipad--papel ${papel(paper ? c.amount : mixed[i % mixed.length].v)}` : `mukha-${(i % 4) + 1}`
   const [dx, dy] = k.dulo, [ax, ay, aw] = AT[k.gamit] ?? []
   return (

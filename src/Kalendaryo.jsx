@@ -1,7 +1,6 @@
 import { memo } from 'react'
 import { addDays, dateAt } from './money.js'
-import { KALENDARYO as K } from './words.js'
-import { ESPESYAL, MAY_PASOK, REGULAR, araw, buwanSaLangit, pista } from './kalendaryo.js'
+import { KALENDARYO as K, ESPESYAL, MAY_PASOK, REGULAR, araw, buwanSaLangit, pista } from './kalendaryo.js'
 
 // One page of the wall calendar that hangs in every Filipino kitchen. It is all one drawing, so it looks the same on every phone.
 // A page is 420 wide: seven days of 60. The 29th to the 31st share a box with the week before when the month needs a sixth row.

@@ -1,6 +1,7 @@
-import { BABOY, PISO } from './art.js'
+import { BABOY, piso, tulad } from './art.js'
 
 // The pig on its own setup page, in parts, so it can react to the bill that is picked: the bigger the bill, the bigger the reaction.
+// The poses are named after the peso bills, and other currencies use the one in the same place.
 // Units are the 390 of a phone's width. The poses are here and hold without motion; what moves is in style.css.
 const INK = '#2a1420', DEEP = '#5e1230', TONGUE = '#ff8fab'
 const Eyes = ({ children }) => [55.2, 104.8].map((x) => <g key={x} transform={`translate(${x} 67.8)`}>{children}</g>)
@@ -48,14 +49,14 @@ const SAYA = {
       <g key={x} transform={`translate(${x} ${y}) rotate(${r})`}><g style={{ animationDelay: `${.25 + i * .12}s` }}><path d="M-17 -11 H17 V11 H-17 Z" fill="#7ccbf3" /><path d="M0 -11 H17 V11 H-3 Z" fill="#54b2e4" /><path d="M-13.5 -7.5 H13.5 V7.5 H-13.5 Z" fill="none" stroke="#ddf4ff" strokeWidth="1.6" /></g></g>
     ))}</g>,
     face: <>
-      <Eyes><image className="barya-mata" href={PISO} x="-17" y="-17" width="34" height="34" /></Eyes>
+      <Eyes><image className="barya-mata" href={piso()} x="-17" y="-17" width="34" height="34" /></Eyes>
       <path d="M57 109 H105 C107 134 95 143 81 143 C67 143 55 134 57 109 Z" fill={DEEP} /><path d="M60 109 H102 L100 116 H62 Z" fill="#fff" /><path d="M66 133 C71 124 91 124 96 133 C92 141 87 143 81 143 C75 143 70 141 66 133 Z" fill={TONGUE} />
     </>,
   },
 }
 
 export function Baboy({ bill }) {
-  const { head, ears, back, face } = SAYA[bill]
+  const { head, ears, back, face } = SAYA[tulad(bill)]
   const ear = (n, x, y) => <g transform={`rotate(${ears[n - 1]} ${x} ${y})`}><image className={`tainga tainga--${n}`} href={BABOY[`tainga-${n}`]} x={n === 1 ? 8 : 92} width="68" height="68" /></g>
   return (
     <>
