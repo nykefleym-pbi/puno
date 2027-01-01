@@ -2,8 +2,9 @@
 import HIMIG from './tunog/himig.mp3?url'
 
 const FILES = Object.entries(import.meta.glob(['./tunog/*.mp3', '!./tunog/himig.mp3'], { eager: true, query: '?url', import: 'default' }))
-const TELA = { same: 'lata', growing: 'kawayan', board: 'kahon', bill: 'baboy', tansan: 'tansan', history: 'papel', settings: 'pihit' } // what a page is made of
+const TELA = { same: 'lata', growing: 'kawayan', board: 'kahon', bill: 'baboy', dates: 'papel', bottle: 'kahon', tansan: 'tansan', history: 'papel', settings: 'pihit' } // what a page is made of
 export const tela = (page) => TELA[page] ?? 'barya'
+export const bukasNg = (kind) => (kind === 'dates' ? 'pahina' : `${tela(kind)}-bukas`) // as it opens: the calendar comes off the wall
 export const OINK = { 20: 'oink-antok', 50: 'oink-amoy', 100: 'oink-1', 500: 'oink-2', 1000: 'oink-3' } // the bigger the bill, the louder the pig
 
 const loob = {} // the recordings, ready to play
@@ -80,7 +81,7 @@ export function tigil() { for (const stop of later.splice(0)) stop() }
 let page
 export function pahina(now) {
   page = now
-  if (now === 'pick') ['lata', 'kawayan', 'kahon', 'baboy'].forEach((x, i) => tunog(x, i * 140, .6))
+  if (now === 'pick') ['lata', 'kawayan', 'kahon', 'baboy', 'papel', 'kahon'].forEach((x, i) => tunog(x, i * 140, .6))
   else if (now === 'tansan' || now === 'history') tunog(now === 'tansan' ? 'tansan-3' : 'pahina', 0, 1.3) // thin sounds, so louder
   else tunog(tela(now), 0, .8)
   if (now === 'bill') tunog('oink-1', 160, .7)

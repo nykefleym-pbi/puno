@@ -1,6 +1,6 @@
 // A web app can't ring by itself, so the reminder is a repeating event in the phone's own calendar.
 import { dueOf, missed, openCount, target } from './money.js'
-import { REMIND } from './words.js'
+import { REMIND } from './wika.js'
 
 export function schedule(c, today) {
   const next = target(c, today)

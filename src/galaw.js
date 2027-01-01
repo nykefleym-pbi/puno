@@ -19,7 +19,7 @@ export function uga(alk, { kind, percent, coins, bills }) {
   navigator.vibrate?.(30)
   if (!alk.animate || still()) return
   alk.animate([[0, 0], [-7, -2.6], [7, 2.4], [-5, -1.7], [4, 1.1], [-2, -.5], [0, 0]].map(([x, turn]) => ({ translate: px(x, 0), rotate: `${turn}deg` })), { duration: 560, easing: 'ease-in-out' })
-  for (const [i, el] of alk.querySelectorAll('.numero.is-done, .bunton > li').entries()) {
+  for (const [i, el] of alk.querySelectorAll('.numero.is-done:not(.is-ilalim), .bunton > li').entries()) {
     const up = (6 + ((i * 7) % 5) * 2.5) * loud, side = (((i * 5) % 7) - 3) * loud
     el.animate([{ translate: px(0, 0), easing: 'ease-out' }, { translate: px(side, -up), easing: 'ease-in' }, { translate: px(0, 0), easing: 'ease-out' }, { translate: px(-side / 2, -up * .5), easing: 'ease-in' }, { translate: px(0, 0) }], { duration: 430, delay: (i % 4) * 35 })
   }
@@ -27,6 +27,7 @@ export function uga(alk, { kind, percent, coins, bills }) {
 
 // Where nothing moves on the page, it is still heard.
 export function rinig(kind, { out, paper, into, bill }) {
+  if (kind === 'dates' && into) { tunog('dikit'); return tunog('papel', 80, .7) }
   if (out) tunog(paper ? 'dikit' : 'magnet')
   if (into) { tunog('barya'); tunog(tela(kind), 80, .6) }
   if (bill) tunog(OINK[bill], 200, .9)
@@ -133,6 +134,50 @@ export function galaw(alk, { kind, bill, resting, again, papel, hold, fell, rain
     return at + end
   }
 
+  // ---------- the calendar: no slot, so the hand does it all. Where it has to be to have its bill on a date:
+  const [hw, hh, hx, hy] = kind === 'dates' ? [hand.offsetWidth, hand.offsetHeight, hand.offsetLeft + held.offsetLeft + held.offsetWidth / 2, hand.offsetTop + held.offsetTop + held.offsetHeight / 2] : []
+  const over = (t, up = 0) => { const b = box(t); return [b.x + b.w / 2 - hx, b.y + b.h / 2 - hy - up] }, to = ([x, y], more = '') => ({ transform: `translate(${x}px, ${y}px) ${more}` }), out = [hw * .78, hh * -.64]
+  const path = (el, at, keys) => { // [when, how it looks then, how it goes on]
+    const end = keys.at(-1)[0]
+    run(el, keys.map(([ms, look, easing = 'linear']) => ({ ...look, visibility: 'visible', offset: ms / end, easing })), { duration: end, delay: at, fill: 'backwards' })
+  }
+  // it brings the bill, tape at the back, presses it on its date, and goes for the next one
+  const dikit = (list, at) => {
+    const [t, ...others] = list, come = resting ? 0 : 380, there = come + 560, stuck = there + 130, let_go = stuck + 190, away = let_go + 520, end = away + (again ? 460 : 1), swift = 'cubic-bezier(.35, .1, .25, 1)'
+    path(hand, at, [
+      ...(come ? [[0, to(out), 'cubic-bezier(.2, .8, .3, 1)']] : []), [come, to([0, 0]), swift], [there, to(over(t, 7), 'scale(1.05)'), 'ease-in'],
+      [stuck, to(over(t), 'scale(.97)'), 'linear'], [let_go - 60, to(over(t), 'scale(.97)'), 'ease-in'], [let_go + 90, to(over(t, 12)), 'cubic-bezier(.5, 0, .8, .4)'], [away, to(out), 'cubic-bezier(.2, .8, .3, 1)'], [end, to(again ? [0, 0] : out)],
+    ])
+    const usual = held.className, back = () => { held.className = usual }
+    held.className = `hawak ${papel}`
+    runs.push({ cancel: back })
+    run(held, { opacity: [0, 0] }, { duration: away - let_go, delay: at + let_go, fill: 'none' }).onfinish = back
+    run(t.el, { opacity: [0, 0] }, { duration: at + stuck, fill: 'none' })
+    run(t.el, { scale: [1.14, .95, 1.03, 1] }, { duration: 300, delay: at + stuck, easing: 'ease-out', fill: 'none' }) // pressed flat
+    tunog('papel', at + come + 200, .5); tunog('dikit', at + stuck); tunog('papel', at + stuck + 60, .7)
+    at += stuck
+    navigator.vibrate?.([0, at, 14])
+    others.forEach((x, i) => { // more than one: the rest follow it
+      const ms = 160 + i * 70
+      run(x.el, { opacity: [0, 0] }, { duration: at + ms, fill: 'none' }); run(x.el, { scale: [1.3, .94, 1] }, { duration: 260, delay: at + ms, fill: 'none', easing: 'ease-out' }); tunog('dikit', at + ms, .6)
+    })
+    return at + 300 + others.length * 70
+  }
+  // it peels them off again, one after the other, and takes them along
+  const kuha = () => {
+    const come = 420, each = Math.min(260, 1100 / gone.length), go = come + each * gone.length + 80, away = go + 520, end = away + (again && !rain.length ? 460 : 1), spots = gone.map((g) => over(g))
+    path(hand, 0, [[0, resting ? to([0, 0]) : to(out), 'cubic-bezier(.35, .1, .25, 1)'], ...spots.map((s, i) => [come + i * each, to(s), 'ease-in-out']), [go, to(spots.at(-1)), 'cubic-bezier(.5, 0, .8, .4)'], [away, to(out), 'cubic-bezier(.2, .8, .3, 1)'], [end, to(again ? [0, 0] : out)]])
+    run(held, { opacity: [0, 0] }, { duration: away, fill: 'none' })
+    gone.forEach((g, i) => {
+      const [outer] = double(slot, g.el, box(g)), from = come + i * each, [x0, y0] = spots[i], off = ([x, y]) => ({ translate: px(x - x0 + ((i % 3) - 1) * 5, y - y0 - i * 2) })
+      hand.before(outer) // under its fingers
+      run(outer, [{ translate: px(0, 0), offset: 0 }, { translate: px(0, 0), offset: from / away }, ...spots.slice(i + 1).map((s, j) => ({ ...off(s), offset: (from + (j + 1) * each) / away, easing: 'ease-in-out' })), { ...off(spots.at(-1)), offset: go / away, easing: 'cubic-bezier(.5, 0, .8, .4)' }, { ...off(out), offset: 1 }], { duration: away })
+      tunog('dikit', from, .7); tunog(isPaper(g) ? 'papel' : 'barya', from + 60, .7)
+    })
+    navigator.vibrate?.([0, come, 15])
+    return away
+  }
+
   // ---------- a magnet on a string, or a sticky stick when there is paper: down through the slot, everything jumps to it, and out
   const pull = () => {
     const paper = gone.some(isPaper)
@@ -149,8 +194,8 @@ export function galaw(alk, { kind, bill, resting, again, papel, hold, fell, rain
       tool.innerHTML = '<i></i><b></b>'
       if (parent === slot) { // its reel or knob held by the same fingers that put the money in
         const h = hand.cloneNode(true), w = o.width * .58
-        h.className = 'kamay'; h.lastChild.className = `ikid ${paper ? 'ikid--bola' : ''}`; h.prepend(h.lastChild); tool.append(h)
-        Object.assign(h.style, { width: `${w}px`, left: `${w * -.28}px`, bottom: `${long - w * .13}px` })
+        h.className = `kamay ${kind === 'bottle' ? 'kamay--haba' : ''}`; h.lastChild.className = `ikid ${paper ? 'ikid--bola' : ''}`; h.prepend(h.lastChild); tool.append(h)
+        Object.assign(h.style, { width: `${w * (kind === 'bottle' ? 2.36 : 1)}px`, left: `${w * -.28}px`, bottom: `${long - w * .13}px` })
       }
       run(tool, rig, { duration: end })
       gone.forEach((g, i) => {
@@ -172,13 +217,14 @@ export function galaw(alk, { kind, bill, resting, again, papel, hold, fell, rain
 
   let at = 0
   if (gone.length) {
-    at = pull()
-    run(hand, { opacity: [0, 0] }, { duration: at, fill: 'none' })
+    if (kind === 'dates') at = kuha()
+    else { at = pull(); run(hand, { opacity: [0, 0] }, { duration: at, fill: 'none' }) }
     if (rain.length) at -= 120
-  } else if (fell.length) at = give(0, papel)
+  } else if (kind === 'dates') at = fell.length ? dikit(fell, 0) : 0 // loose money just drops behind the page
+  else if (fell.length) at = give(0, papel)
   else if (rain.length) at = give(0, hold)
-  const ends = [...fell.map((t) => fall(t, at)), ...rain.map((t, i) => fall(t, at + i * 85, i % 2 ? 1 : -1))]
-  if (ends.length) {
+  const ends = [...(kind === 'dates' ? [] : fell).map((t, i) => fall(t, at + i * 70, i % 2 ? -1 : 1)), ...rain.map((t, i) => fall(t, at + i * 85, i % 2 ? 1 : -1))]
+  if (ends.length && kind !== 'dates') {
     const lands = at + (ends[0] - at) * .74
     tunog(tela(kind), lands, .55) // what it falls on
     if (bill) tunog(OINK[bill], lands + 150, .9)

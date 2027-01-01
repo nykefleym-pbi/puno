@@ -18,6 +18,8 @@ Every sound is cut and layered from recordings in the public domain (CC0 1.0): n
 | `dikit-*` | something wet that is squeezed | OpenGameArt |
 | `pahina`, `pihit` | a page that is turned, a metal click | Kenney, RPG Audio |
 
+The calendar has no recordings of its own: it uses `papel-*`, and `pahina` when it is opened. The plastic bottle uses `kahon-*` and `kahon-bukas`. **Not plastic**: that is still to be recorded.
+
 Kenney is at kenney.nl, VCSL at github.com/sgossner/VCSL. The recordings were taken from the npm packages `game-sound-effects` 0.2.6 and `@nice2dev/assets-audio` 1.1.0, which list the license of each file.
 
 ## The music

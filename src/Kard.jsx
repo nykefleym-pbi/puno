@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { LAPAD, TAAS, larawan, pintahan } from './kard.js'
 import { download } from './store.js'
 import { papel } from './art.js'
-import { KARD } from './words.js'
+import { KARD } from './wika.js'
 import { Button, Sheet } from './ui.jsx'
 
 // A card to share: of the first day (start), or of the day it was opened, with a selfie if they want one.
