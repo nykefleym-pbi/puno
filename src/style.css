@@ -617,6 +617,39 @@ dialog::backdrop { background: rgba(29, 25, 27, .66); }
 .ip-sheet header .ip-title { font-size: 1.875rem; }
 .ip-sheet header .ip-btn { margin-top: -4px; }
 .ip-sheet .halaga { margin-bottom: 12px; }
+/* Punô Unlimited: its price is money too, so it is yellow */
+/* the Punô Unlimited pop-up: two pictures, edge to edge, and what to press stays in view under them */
+.unli { background: var(--papel); border-radius: 22px 22px 0 0; }
+.unli[open] { display: flex; flex-direction: column; }
+.unli > :not(.unli__salo) { flex: none; }
+.unli header { display: flex; align-items: center; gap: 4px; padding-block: 10px 2px; padding-inline: 16px 12px; }
+.unli header .ip-title { flex: 1; font-size: 1.5rem; }
+.unli .alam { position: relative; top: auto; right: auto; flex: none; }
+.unli figure { position: relative; margin: 0; }
+.unli img { display: block; width: 100%; height: auto; }
+.unli__ipon figcaption { background: #4b2579; color: var(--krema); text-align: center; padding: 2px 16px 12px; font: var(--bigat) 1.375rem/1.15 var(--display); letter-spacing: -.02em; text-wrap: balance; overflow-wrap: anywhere; }
+.unli__salo figcaption { position: absolute; right: 10px; bottom: 12px; transform: rotate(-4deg); background: var(--krema); color: var(--ink); padding: 5px 12px 6px; border-radius: 99px; font-weight: 700; line-height: 1.2; box-shadow: 0 2px 4px rgba(60, 20, 10, .35); }
+.unli footer { position: sticky; bottom: 0; display: grid; gap: 2px; padding: 8px 16px calc(6px + env(safe-area-inset-bottom)); background: var(--papel); }
+.unli footer .ip-btn + .ip-btn--second { margin: 8px 0; }
+.unli__ipon figcaption:only-child { padding-top: 10px; }
+/* a short phone takes the height off the Salò picture from below, so that its sticker is in view before anyone pays */
+.unli__salo { flex: 0 1 auto; aspect-ratio: 1080 / 648; min-height: 150px; overflow: hidden; }
+.unli__salo img { position: absolute; inset: 0; height: 100%; object-fit: cover; object-position: top; }
+@media (max-height: 700px) {
+  .unli header { padding-block: 2px 0; }
+  .unli__ipon img { aspect-ratio: 1080 / 510; object-fit: cover; object-position: top; }
+  .unli__ipon figcaption { font-size: 1.125rem; padding: 4px 12px 9px; }
+  .unli__salo figcaption { bottom: 7px; font-size: .9375rem; padding: 3px 10px 4px; }
+  .unli footer { padding-top: 4px; }
+}
+.unli__presyo { display: flex; align-items: center; justify-content: center; gap: 12px; margin: 0 0 6px; line-height: 1.15; }
+.unli__presyo .halaga { margin: 0; font-size: 2.75rem; }
+.unli .note { margin: 6px 16px 14px; }
+.unli .note .ip-btn { margin: 12px 0 0; }
+.ip-sheet .note { margin: 0; padding-bottom: 13px; }
+.ip-sheet .note .ip-btn { margin: 12px 0 0; }
+.mali { color: var(--pula); font-weight: 700; }
+.susi { padding: 18px 14px; background: var(--krema); border-radius: var(--bilog); box-shadow: inset 0 0 0 1.5px var(--linya); font: 400 1.5rem/1.35 var(--display); text-align: center; overflow-wrap: anywhere; -webkit-user-select: text; user-select: text; }
 .alert { width: calc(100% - 32px); max-width: 360px; margin: auto; }
 .ip-alert { display: grid; gap: 12px; padding: 22px 18px 10px; background: var(--papel); border-radius: 22px; }
 .ip-alert .ip-btn--second { margin-top: 6px; }

@@ -25,6 +25,46 @@ export const LIPAT = {
   old: 'Ituloy natin ang dating ipon?',
 }
 
+// ---------- Punô Unlimited ----------
+// The price itself is in unlimited.js. It is in Philippine pesos whatever currency is picked in Settings, and every language says so.
+export const UNLIMITED = {
+  title: 'Punô Unlimited', what: 'Walang limit na alkansya', once: 'Isang bayad lang, sa piso ng Pilipinas.',
+  soon: 'Malapit na', isa: 'Isang bayad lang', more: 'Alamin pa',
+  full: 'Sagad na ang tatlo mong sabay na alkansya.',
+  why: [
+    ['alkansya', 'Kahit ilang alkansya', 'Sabay-sabay, para sa bawat pangarap. Libre pa rin ang unang tatlo.'],
+    ['salo', 'Salò: Pinoy Paluwagan', 'Salitang ipon kasama ang mga kakilala mo, dito rin sa Punô. Ginagawa pa namin ito. Paglabas nito, host lang ang kailangang may Unlimited, walang dagdag na bayad. Libreng sumali ang mga inimbitahan.'],
+    ['pahinga', 'Walang monthly subscription', 'Bayad ngayon, tapos na. Walang susunod na singil.'],
+    ['listahan', 'Walang magbabago sa ipon mo', 'Nandito pa rin ang lahat ng hulog, total at listahan mo.'],
+  ],
+  buy: (a) => `Bayaran ang ${peso(a)}`, opening: 'Binubuksan ang bayaran…', again: 'Ituloy ang bayad',
+  how: 'GCash, Maya, QR Ph o card, sa page ng PayMongo. Hindi nakikita ng Punô ang card o e-wallet mo. Bayad ito para sa app, hindi hulog sa ipon mo.',
+  have: 'May recovery code ako',
+  waiting: 'Hinihintay ang bayad mo', waitingText: 'Bubukas ito agad kapag nakumpirma. Puwede mo itong isara, tuloy pa rin ang ipon mo.', unpaid: 'Hindi pa ako nakapagbayad',
+  elsewhere: 'Wala rito ang bayad na hinahanap', elsewhereText: 'Kung nagbayad ka na, bumalik sa Punô kung saan mo pinindot ang bayad. Doon ito bubukas.',
+  failed: 'Hindi pumasok ang bayad', failedText: 'Puwede mong subukan ulit, o gumamit ng ibang paraan ng pagbabayad.',
+  cancelled: 'Hindi natuloy ang bayad', cancelledText: 'Ayos lang. Nandito lang ito kapag handa ka na.', cancel: 'Kanselahin ang bayad',
+  refunded: 'Na-refund na ang bayad mo', refundedText: 'Walang nabura: tuloy ang lahat ng alkansya mo. Tatlo na ulit ang puwedeng sabay kapag nagdagdag.',
+  lost: 'Ibalik natin ang Unlimited mo', lostText: 'Hindi na kilala ang phone na ito. Ilagay ang recovery code mo para bumukas ulit.',
+  stale: 'Matagal nang walang signal', staleText: 'Kumonekta sandali para masilip ulit ang Unlimited mo. Tuloy pa rin ang mga alkansya mo.', retry: 'Subukan ulit',
+  done: 'Unlimited na!', doneText: 'Salamat! Magdagdag ka ng alkansya kahit ilan.', add: 'Magdagdag ng alkansya',
+  doneToast: 'Bukas na ang Punô Unlimited!',
+  row: (a) => `${peso(a)}, isang bayad lang`, rowOwned: 'Bukas na. Salamat!',
+  problem: { slow: 'Ang dami nang subok. Magpahinga muna ng isang oras.', other: 'Hindi maabot ang server. Tingnan ang signal at subukan ulit.' },
+}
+export const CODE = {
+  title: 'Recovery code', make: 'Gumawa ng recovery code', makeAgain: 'Gumawa ng bagong recovery code',
+  why: 'Ito lang ang susi mo kapag nagpalit ka ng phone o nabura ang app. Walang email o password ang Punô.',
+  row: 'Para sa bagong phone', rowNone: 'Wala ka pa nito. Gumawa na ngayon.',
+  replace: 'Kapag gumawa ng bago, hindi na gagana ang luma.', act: 'Gumawa ng code', making: 'Ginagawa…',
+  once: 'Isang beses lang itong ipapakita. Itago sa lugar na ikaw lang ang nakakakita: ang may hawak nito, may hawak ng Unlimited mo.',
+  copy: 'Kopyahin', copied: 'Nakopya na!', save: 'I-save bilang file', kept: 'Naitago ko na',
+  fileText: (code) => `Punô Unlimited recovery code\n\n${code}\n\nSa bagong phone: buksan ang Punô, ${SETTINGS.title}, ${UNLIMITED.have}.\nHuwag itong ibigay sa iba.\n`,
+  enter: 'Ilagay ang recovery code', label: 'Recovery code mo', hint: 'Nagsisimula sa PUNO. Ayos lang ang maliit na letra o walang gitling.', restore: 'Ibalik ang Unlimited', restoring: 'Sinusuri…',
+  notRecord: 'Ang Unlimited lang ang ibinabalik nito. Para sa mga ipon mo, gamitin ang backup file.',
+  wrong: 'Hindi tugma ang code. Pakitingnan ulit.', refunded: 'Na-refund na ang Unlimited ng code na ito.', slow: 'Ang dami nang maling subok. Subukan ulit makalipas ang isang oras.',
+}
+
 // ---------- the six alkansyas ----------
 export const PICK = 'Pumili ng alkansya'
 export const KINDS = {
@@ -80,7 +120,7 @@ export const HOME = {
 // Behind the i: how the page works, so the alkansya itself stays clean.
 export const PAANO = {
   title: 'Paano ito?', open: 'Paano gamitin ang alkansya',
-  steps: (c, paged) => [
+  steps: (c, paged, many) => [
     ['alkansya', 'Maghulog', {
       board: `I‑tap ang numero kapag naihulog mo na ang ganoong ${piso()}.`,
       dates: 'I‑tap ang dilaw na button kapag naitago mo na ang pera, at ididikit ang papel sa petsa. Puwede ring i‑tap ang mismong petsa.',
@@ -88,7 +128,7 @@ export const PAANO = {
     }[c.kind] ?? 'I‑tap ang dilaw na button kapag naihulog mo na ang pera. Puwede ring i‑tap ang mismong numero.'],
     paged && (c.kind === 'dates' ? ['buklat', 'Buklatin', 'Pataas para sa susunod na buwan, pababa para bumalik.'] : ['swipe', 'Mag-swipe', `Pakaliwa o pakanan, para makita ang ibang ${unitOf(c)}.`]),
     ['dagdag', 'Dagdag', { dates: 'May sobrang barya? Babagsak ito sa ilalim ng mga petsa.', bottle: 'May papel, o may natipid? Dito ilagay, at sasama rin sa laman ng bote.' }[c.kind] ?? 'May sobrang barya? Babagsak ito sa ilalim ng mga numero.'],
-    ['listahan', 'Iba pang alkansya', 'I‑tap ang pangalan sa itaas para lumipat o magdagdag, hanggang tatlo.'],
+    ['listahan', 'Iba pang alkansya', 'I‑tap ang pangalan sa itaas para lumipat o magdagdag' + (many ? ', kahit ilan.' : ', hanggang tatlo.')],
     ['magnet', 'Sungkit', { dates: 'Kapag may kinuha ka, uunahin ang mga dagdag. Kapag kulang, isusunod ang mga huling hulog, at magbubukas ulit ang petsa nila.', bottle: 'Kapag may kinuha ka, bababa ang laman ng bote.' }[c.kind] ?? 'Kapag may kinuha ka, uunahin ang mga dagdag. Kapag kulang, isusunod ang mga huling hulog, at magbubukas ulit ang numero nila.'],
   ].filter(Boolean),
 }

@@ -24,6 +24,45 @@ export const LIPAT = {
   old: 'Go on with an old one?',
 }
 
+// ---------- Punô Unlimited ----------
+export const UNLIMITED = {
+  title: 'Punô Unlimited', what: 'As many alkansyas as you like', once: 'One payment. Charged in Philippine pesos.',
+  soon: 'Coming soon', isa: 'One payment only', more: 'Learn more',
+  full: 'All three of your free alkansyas are in use.',
+  why: [
+    ['alkansya', 'Any number of alkansyas', 'All at the same time, one for every dream. The first three stay free.'],
+    ['salo', 'Salò: Pinoy Paluwagan', 'Saving in turns with people you know, right here in Punô. We are still making it. Once it is out, only the host needs Unlimited, at no extra cost. Invited friends join free.'],
+    ['pahinga', 'No monthly subscription', 'You pay now, and that is it. Nothing is charged later.'],
+    ['listahan', 'Your savings stay as they are', 'Every drop, total and record is still here.'],
+  ],
+  buy: (a) => `Pay ${peso(a)}`, opening: 'Opening the payment page…', again: 'Go on with the payment',
+  how: 'By GCash, Maya, QR Ph or card, on PayMongo’s page. Punô never sees your card or e-wallet. This pays for the app and is not a drop into your savings.',
+  have: 'I have a recovery code',
+  waiting: 'Waiting for your payment', waitingText: 'It opens as soon as the payment is confirmed. You can close this and keep saving.', unpaid: 'I have not paid yet',
+  elsewhere: 'That payment is not here', elsewhereText: 'If you have paid, go back to the Punô where you tapped Pay. It opens there.',
+  failed: 'The payment did not go through', failedText: 'You can try again, or pay another way.',
+  cancelled: 'The payment was not finished', cancelledText: 'That is fine. It is here whenever you are ready.', cancel: 'Cancel the payment',
+  refunded: 'Your payment was refunded', refundedText: 'Nothing was deleted, and all your alkansyas go on. To add one, you can have up to three going again.',
+  lost: 'Let’s bring back your Unlimited', lostText: 'This phone is not recognized anymore. Put in your recovery code to open it again.',
+  stale: 'It has been a while without a signal', staleText: 'Go online for a moment so we can check your Unlimited again. Your alkansyas still work.', retry: 'Try again',
+  done: 'You have Unlimited!', doneText: 'Thank you! Add as many alkansyas as you like.', add: 'Add an alkansya',
+  doneToast: 'Punô Unlimited is open!',
+  row: (a) => `${peso(a)}, one payment only`, rowOwned: 'It’s open. Thank you!',
+  problem: { slow: 'That was a lot of tries. Take a break for an hour.', other: 'The server can’t be reached. Check your signal and try again.' },
+}
+export const CODE = {
+  title: 'Recovery code', make: 'Make a recovery code', makeAgain: 'Make a new recovery code',
+  why: 'This is your only key if you change phones or the app gets deleted. Punô has no email or password.',
+  row: 'For a new phone', rowNone: 'You don’t have one yet. Make it now.',
+  replace: 'Once you make a new one, the old one stops working.', act: 'Make the code', making: 'Making it…',
+  once: 'It is shown only once. Keep it where only you can see it: whoever has it, has your Unlimited.',
+  copy: 'Copy', copied: 'Copied!', save: 'Save as a file', kept: 'I have put it away',
+  fileText: (code) => `Punô Unlimited recovery code\n\n${code}\n\nOn a new phone: open Punô, ${SETTINGS.title}, ${UNLIMITED.have}.\nDo not give it to anyone.\n`,
+  enter: 'Put in your recovery code', label: 'Your recovery code', hint: 'It starts with PUNO. Small letters are fine, and so is leaving out the dashes.', restore: 'Bring back Unlimited', restoring: 'Checking…',
+  notRecord: 'This brings back Unlimited only. For your savings, use your backup file.',
+  wrong: 'That code does not match. Please check it again.', refunded: 'The Unlimited of this code was refunded.', slow: 'Too many wrong tries. Try again after an hour.',
+}
+
 export const PICK = 'Pick an alkansya'
 export const KINDS = {
   same: { title: 'Tin can', what: 'The same amount, every single time.', open: 'Open the can!' },
@@ -74,7 +113,7 @@ export const HOME = {
 }
 export const PAANO = {
   title: 'How does this work?', open: 'How to use the alkansya',
-  steps: (c, paged) => [
+  steps: (c, paged, many) => [
     ['alkansya', 'Drop', {
       board: 'Tap a number once you have put away that amount.',
       dates: 'Tap the yellow button once you have put the money away, and the bill gets stuck on its date. Tapping the date itself works too.',
@@ -82,7 +121,7 @@ export const PAANO = {
     }[c.kind] ?? 'Tap the yellow button once you have put the money away. Tapping the number itself works too.'],
     paged && (c.kind === 'dates' ? ['buklat', 'Turn the page', 'Up for the next month, down to go back.'] : ['swipe', 'Swipe', 'Left or right, to see the rest of your drops.']),
     ['dagdag', 'Add', { dates: 'Got spare change? It falls to the bottom, under the dates.', bottle: 'Got a bill, or money you didn’t spend? Put it here, and it fills the bottle too.' }[c.kind] ?? 'Got spare change? It falls to the bottom, under the numbers.'],
-    ['listahan', 'Other alkansyas', 'Tap the name at the top to switch or add one, up to three.'],
+    ['listahan', 'Other alkansyas', 'Tap the name at the top to switch or ' + (many ? 'add one, as many as you like.' : 'add one, up to three.')],
     ['magnet', 'Fish out', { dates: 'If you take some out, the extras go first. If that is not enough, your latest drops go next, and their dates open up again.', bottle: 'If you take some out, the bottle goes down.' }[c.kind] ?? 'If you take some out, the extras go first. If that is not enough, your latest drops go next, and their numbers open up again.'],
   ].filter(Boolean),
 }

@@ -21,6 +21,44 @@ export const LIPAT = {
   old: 'Fortsette med en gammel?',
 }
 
+export const UNLIMITED = {
+  title: 'Punô Unlimited', what: 'Så mange alkansyaer du vil', once: 'Betal én gang, i filippinske pesos.',
+  soon: 'Kommer snart', isa: 'Betal bare én gang', more: 'Les mer',
+  full: 'Alle de tre gratis alkansyaene dine er i bruk.',
+  why: [
+    ['alkansya', 'Ubegrenset antall alkansyaer', 'Alle på én gang, én for hver drøm. De tre første er fortsatt gratis.'],
+    ['salo', 'Salò: Pinoy Paluwagan', 'Spar på omgang med folk du kjenner, rett her i Punô. Vi holder fortsatt på å lage den. Når den er klar, trenger bare verten Unlimited, uten ekstra kostnad. De inviterte blir med gratis.'],
+    ['pahinga', 'Ikke noe månedsabonnement', 'Du betaler nå, og så er det gjort. Ingenting trekkes senere.'],
+    ['listahan', 'Sparingen din er som før', 'Alle innskudd, summer og oppføringer er fortsatt her.'],
+  ],
+  buy: (a) => `Betal ${peso(a)}`, opening: 'Åpner betalingssiden…', again: 'Fortsett betalingen',
+  how: 'Med GCash, Maya, QR Ph eller kort, på siden til PayMongo. Punô ser aldri kortet eller e-lommeboken din. Dette er betaling for appen, ikke et innskudd i sparingen din.',
+  have: 'Jeg har en gjenopprettingskode',
+  waiting: 'Venter på betalingen din', waitingText: 'Det åpner seg så snart betalingen er bekreftet. Du kan lukke dette og spare videre.', unpaid: 'Jeg har ikke betalt ennå',
+  elsewhere: 'Den betalingen er ikke her', elsewhereText: 'Hvis du har betalt, gå tilbake til den Punô der du trykket på Betal. Der åpner det seg.',
+  failed: 'Betalingen gikk ikke gjennom', failedText: 'Du kan prøve igjen, eller betale på en annen måte.',
+  cancelled: 'Betalingen ble ikke fullført', cancelledText: 'Det er helt greit. Den er her når du er klar.', cancel: 'Avbryt betalingen',
+  refunded: 'Betalingen er refundert', refundedText: 'Ingenting er slettet, og alle alkansyaene dine fortsetter. Skal du legge til en ny, er grensen igjen tre samtidig.',
+  lost: 'La oss hente tilbake Unlimited', lostText: 'Denne telefonen blir ikke gjenkjent lenger. Skriv inn gjenopprettingskoden for å åpne igjen.',
+  stale: 'Lenge siden sist på nett', staleText: 'Gå på nett et øyeblikk, så vi kan sjekke Unlimited igjen. Alkansyaene dine virker fortsatt.', retry: 'Prøv igjen',
+  done: 'Du har Unlimited!', doneText: 'Takk! Legg til så mange alkansyaer du vil.', add: 'Legg til en alkansya',
+  doneToast: 'Punô Unlimited er åpnet!',
+  row: (a) => `${peso(a)}, bare én betaling`, rowOwned: 'Den er åpen. Takk!',
+  problem: { slow: 'Det var mange forsøk. Ta en times pause.', other: 'Får ikke kontakt med serveren. Sjekk nettet og prøv igjen.' },
+}
+export const CODE = {
+  title: 'Gjenopprettingskode', make: 'Lag en gjenopprettingskode', makeAgain: 'Lag en ny gjenopprettingskode',
+  why: 'Dette er den eneste nøkkelen din hvis du bytter telefon eller appen blir slettet. Punô har verken e-post eller passord.',
+  row: 'Til en ny telefon', rowNone: 'Du har ingen ennå. Lag den nå.',
+  replace: 'Når du lager en ny, slutter den gamle å virke.', act: 'Lag koden', making: 'Lager den…',
+  once: 'Den vises bare én gang. Ta vare på den et sted bare du ser: Den som har koden, har Unlimited.',
+  copy: 'Kopier', copied: 'Kopiert!', save: 'Lagre som fil', kept: 'Jeg har tatt vare på den',
+  fileText: (code) => `Gjenopprettingskode for Punô Unlimited\n\n${code}\n\nPå en ny telefon: åpne Punô, ${SETTINGS.title}, ${UNLIMITED.have}.\nIkke gi den til noen.\n`,
+  enter: 'Skriv inn koden', label: 'Gjenopprettingskoden din', hint: 'Den begynner med PUNO. Små bokstaver går fint, og du kan droppe bindestrekene.', restore: 'Hent tilbake Unlimited', restoring: 'Sjekker…',
+  notRecord: 'Dette henter bare tilbake Unlimited. Til sparingen din bruker du sikkerhetskopien.',
+  wrong: 'Koden stemmer ikke. Sjekk den en gang til.', refunded: 'Betalingen for denne koden er refundert.', slow: 'For mange feil forsøk. Prøv igjen om en time.',
+}
+
 export const PICK = 'Velg en alkansya'
 export const KINDS = {
   same: { title: 'Blikkboks', what: 'Samme beløp hver eneste gang.', open: 'Åpne boksen!' },
@@ -71,7 +109,7 @@ export const HOME = {
 }
 export const PAANO = {
   title: 'Hvordan virker det?', open: 'Slik bruker du alkansyaen',
-  steps: (c, paged) => [
+  steps: (c, paged, many) => [
     ['alkansya', 'Legg i', {
       board: 'Trykk på et tall når du har lagt til side så mye.',
       dates: 'Trykk på den gule knappen når du har lagt pengene til side, så festes seddelen på datoen. Du kan også trykke på selve datoen.',
@@ -79,7 +117,7 @@ export const PAANO = {
     }[c.kind] ?? 'Trykk på den gule knappen når du har lagt pengene til side. Du kan også trykke på selve tallet.'],
     paged && (c.kind === 'dates' ? ['buklat', 'Bla om', 'Opp for neste måned, ned for å gå tilbake.'] : ['swipe', 'Sveip', 'Til venstre eller høyre for å se resten av innskuddene.']),
     ['dagdag', 'Legg til', { dates: 'Småpenger til overs? De faller til bunns, under datoene.', bottle: 'En seddel, eller penger du sparte? Legg dem til her, så fyller de flasken også.' }[c.kind] ?? 'Småpenger til overs? De faller til bunns, under tallene.'],
-    ['listahan', 'Andre alkansyaer', 'Trykk på navnet øverst for å bytte eller legge til en ny. Du kan ha opptil tre.'],
+    ['listahan', 'Andre alkansyaer', 'Trykk på navnet øverst for å bytte eller legge til en ny. ' + (many ? 'Du kan ha så mange du vil.' : 'Du kan ha opptil tre.')],
     ['magnet', 'Ta ut', { dates: 'Tar du ut noe, går det ekstra først. Er det ikke nok, går de siste innskuddene, og datoene deres åpnes igjen.', bottle: 'Tar du ut noe, synker nivået i flasken.' }[c.kind] ?? 'Tar du ut noe, går det ekstra først. Er det ikke nok, går de siste innskuddene, og tallene deres åpnes igjen.'],
   ].filter(Boolean),
 }

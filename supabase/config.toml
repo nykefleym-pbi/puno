@@ -1,0 +1,28 @@
+# Para sa Supabase CLI. Ang mga sikretong susi ay hindi inilalagay dito.
+project_id = "puno"
+
+[db]
+major_version = 17
+
+[auth]
+site_url = "http://localhost:5173"
+# Walang email, walang password: isang anonymous na user lang bawat telepono.
+enable_anonymous_sign_ins = true
+
+[auth.rate_limit]
+# Ganito rin ang default sa cloud: 30 bawat oras, bawat IP.
+anonymous_users = 30
+
+[functions.create-purchase]
+verify_jwt = true
+
+[functions.check-purchase]
+verify_jwt = true
+
+[functions.recovery]
+verify_jwt = true
+
+# Ang gateway ang tumatawag dito, kaya walang Supabase token.
+# Ang pirma ng gateway ang sinusuri sa loob.
+[functions.payment-webhook]
+verify_jwt = false

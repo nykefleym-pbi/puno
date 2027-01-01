@@ -24,6 +24,44 @@ export const LIPAT = {
   old: 'Eine alte weiterführen?',
 }
 
+export const UNLIMITED = {
+  title: 'Punô Unlimited', what: 'So viele Alkansyas, wie du willst', once: 'Einmal zahlen. Abgerechnet in philippinischen Pesos.',
+  soon: 'Bald', isa: 'Nur einmal zahlen', more: 'Mehr erfahren',
+  full: 'Deine drei kostenlosen Alkansyas sind alle im Einsatz.',
+  why: [
+    ['alkansya', 'Beliebig viele Alkansyas', 'Alle gleichzeitig, eine für jeden Traum. Die ersten drei bleiben kostenlos.'],
+    ['salo', 'Salò: Pinoy Paluwagan', 'Reihum sparen mit Leuten, die du kennst, direkt hier in Punô. Daran arbeiten wir noch. Sobald es da ist, braucht nur der Host Unlimited, ohne Aufpreis. Eingeladene machen kostenlos mit.'],
+    ['pahinga', 'Kein Monatsabo', 'Du zahlst jetzt, und das war’s. Später wird nichts abgebucht.'],
+    ['listahan', 'Dein Erspartes bleibt, wie es ist', 'Alle Einwürfe, Summen und Einträge sind weiter da.'],
+  ],
+  buy: (a) => `${peso(a)} bezahlen`, opening: 'Zahlungsseite wird geöffnet…', again: 'Zahlung fortsetzen',
+  how: 'Mit GCash, Maya, QR Ph oder Karte, auf der Seite von PayMongo. Punô sieht deine Karte oder dein E-Wallet nie. Das ist der Preis für die App, kein Einwurf in dein Erspartes.',
+  have: 'Ich habe einen Code',
+  waiting: 'Wir warten auf deine Zahlung', waitingText: 'Sobald sie bestätigt ist, geht es auf. Du kannst das hier schließen und weitersparen.', unpaid: 'Ich habe noch nicht bezahlt',
+  elsewhere: 'Diese Zahlung ist nicht hier', elsewhereText: 'Wenn du bezahlt hast, geh zurück zu dem Punô, in dem du auf Bezahlen getippt hast. Dort geht es auf.',
+  failed: 'Die Zahlung hat nicht geklappt', failedText: 'Du kannst es noch einmal versuchen oder anders bezahlen.',
+  cancelled: 'Die Zahlung wurde nicht abgeschlossen', cancelledText: 'Kein Problem. Es wartet hier, bis du so weit bist.', cancel: 'Zahlung abbrechen',
+  refunded: 'Deine Zahlung wurde erstattet', refundedText: 'Nichts wurde gelöscht, alle deine Alkansyas laufen weiter. Neue gehen wieder nur, solange weniger als drei laufen.',
+  lost: 'Holen wir dein Unlimited zurück', lostText: 'Dieses Handy wird nicht mehr erkannt. Gib deinen Wiederherstellungscode ein, um es wieder zu öffnen.',
+  stale: 'Schon lange kein Netz', staleText: 'Geh kurz online, damit wir dein Unlimited wieder prüfen können. Deine Alkansyas funktionieren weiter.', retry: 'Noch einmal versuchen',
+  done: 'Du hast Unlimited!', doneText: 'Danke! Leg so viele Alkansyas an, wie du willst.', add: 'Alkansya hinzufügen',
+  doneToast: 'Punô Unlimited ist offen!',
+  row: (a) => `${peso(a)}, nur einmal zahlen`, rowOwned: 'Ist offen. Danke!',
+  problem: { slow: 'Das waren viele Versuche. Mach eine Stunde Pause.', other: 'Der Server ist nicht erreichbar. Prüf dein Netz und versuch es noch einmal.' },
+}
+export const CODE = {
+  title: 'Wiederherstellungscode', make: 'Code zum Wiederherstellen erstellen', makeAgain: 'Neuen Code erstellen',
+  why: 'Das ist dein einziger Schlüssel, wenn du das Handy wechselst oder die App gelöscht wird. Punô hat keine E-Mail und kein Passwort.',
+  row: 'Für ein neues Handy', rowNone: 'Du hast noch keinen. Erstell ihn jetzt.',
+  replace: 'Wenn du einen neuen erstellst, gilt der alte nicht mehr.', act: 'Code erstellen', making: 'Wird erstellt…',
+  once: 'Er wird nur einmal gezeigt. Bewahr ihn dort auf, wo nur du ihn siehst: Wer ihn hat, hat dein Unlimited.',
+  copy: 'Kopieren', copied: 'Kopiert!', save: 'Als Datei speichern', kept: 'Ich habe ihn aufbewahrt',
+  fileText: (code) => `Punô Unlimited: Wiederherstellungscode\n\n${code}\n\nAuf einem neuen Handy: Punô öffnen, ${SETTINGS.title}, ${UNLIMITED.have}.\nGib ihn niemandem.\n`,
+  enter: 'Code eingeben', label: 'Dein Wiederherstellungscode', hint: 'Er beginnt mit PUNO. Kleinbuchstaben gehen auch, die Striche kannst du weglassen.', restore: 'Unlimited zurückholen', restoring: 'Wird geprüft…',
+  notRecord: 'Damit kommt nur Unlimited zurück. Für dein Erspartes nimm deine Sicherungsdatei.',
+  wrong: 'Dieser Code passt nicht. Bitte prüf ihn noch einmal.', refunded: 'Das Unlimited zu diesem Code wurde erstattet.', slow: 'Zu viele falsche Versuche. Versuch es in einer Stunde wieder.',
+}
+
 export const PICK = 'Wähle eine Alkansya'
 export const KINDS = {
   same: { title: 'Blechdose', what: 'Jedes Mal der gleiche Betrag.', open: 'Dose öffnen!' },
@@ -74,7 +112,7 @@ export const HOME = {
 }
 export const PAANO = {
   title: 'Wie geht das?', open: 'So funktioniert die Alkansya',
-  steps: (c, paged) => [
+  steps: (c, paged, many) => [
     ['alkansya', 'Einwerfen', {
       board: 'Tippe eine Zahl an, sobald du so viel weggelegt hast.',
       dates: 'Tippe auf den gelben Knopf, sobald du das Geld weggelegt hast. Dann klebt der Schein auf seinem Datum. Du kannst auch direkt das Datum antippen.',
@@ -82,7 +120,7 @@ export const PAANO = {
     }[c.kind] ?? 'Tippe auf den gelben Knopf, sobald du das Geld weggelegt hast. Du kannst auch direkt die Zahl antippen.'],
     paged && (c.kind === 'dates' ? ['buklat', 'Umblättern', 'Nach oben zum nächsten Monat, nach unten zurück.'] : ['swipe', 'Wischen', 'Nach links oder rechts, um die übrigen Einwürfe zu sehen.']),
     ['dagdag', 'Dazulegen', { dates: 'Kleingeld übrig? Es fällt nach unten, unter die Tage.', bottle: 'Ein Schein, oder etwas gespart? Leg es hier dazu, dann füllt es auch die Flasche.' }[c.kind] ?? 'Kleingeld übrig? Es fällt nach unten, unter die Zahlen.'],
-    ['listahan', 'Weitere Alkansyas', 'Tippe oben auf den Namen, um zu wechseln oder eine neue anzulegen. Bis zu drei gehen.'],
+    ['listahan', 'Weitere Alkansyas', 'Tippe oben auf den Namen, um zu wechseln oder eine neue anzulegen. ' + (many ? 'So viele, wie du willst.' : 'Bis zu drei gehen.')],
     ['magnet', 'Herausnehmen', { dates: 'Wenn du etwas herausnimmst, gehen zuerst die Extras weg. Reicht das nicht, folgen die letzten Einwürfe, und ihre Tage sind wieder offen.', bottle: 'Wenn du etwas herausnimmst, sinkt der Stand in der Flasche.' }[c.kind] ?? 'Wenn du etwas herausnimmst, gehen zuerst die Extras weg. Reicht das nicht, folgen die letzten Einwürfe, und ihre Zahlen sind wieder offen.'],
   ].filter(Boolean),
 }

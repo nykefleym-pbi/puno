@@ -22,6 +22,44 @@ export const LIPAT = {
   old: 'Sambung yang lama?',
 }
 
+export const UNLIMITED = {
+  title: 'Punô Unlimited', what: 'Seberapa banyak alkansya pun boleh', once: 'Bayar sekali. Dicaj dalam peso Filipina.',
+  soon: 'Akan datang', isa: 'Bayar sekali sahaja', more: 'Ketahui lagi',
+  full: 'Ketiga-tiga alkansya percuma anda sedang digunakan.',
+  why: [
+    ['alkansya', 'Bilangan alkansya tanpa had', 'Semuanya serentak, satu untuk setiap impian. Tiga yang pertama kekal percuma.'],
+    ['salo', 'Salò: Pinoy Paluwagan', 'Main kutu dengan orang yang anda kenal, di sini juga dalam Punô. Kami masih membuatnya. Apabila siap, hanya hos perlu ada Unlimited, tanpa bayaran tambahan. Kawan yang dijemput menyertai secara percuma.'],
+    ['pahinga', 'Tiada langganan bulanan', 'Bayar sekarang, selesai. Tiada caj selepas ini.'],
+    ['listahan', 'Tabungan anda tidak berubah', 'Semua simpanan, jumlah dan rekod anda masih di sini.'],
+  ],
+  buy: (a) => `Bayar ${peso(a)}`, opening: 'Membuka halaman bayaran…', again: 'Teruskan bayaran',
+  how: 'Dengan GCash, Maya, QR Ph atau kad, di halaman PayMongo. Punô tidak pernah melihat kad atau e-dompet anda. Ini bayaran untuk aplikasi, bukan simpanan dalam tabungan anda.',
+  have: 'Saya ada kod pemulihan',
+  waiting: 'Menunggu bayaran anda', waitingText: 'Ia terbuka sebaik sahaja bayaran disahkan. Anda boleh tutup ini dan terus menabung.', unpaid: 'Saya belum bayar',
+  elsewhere: 'Bayaran itu tiada di sini', elsewhereText: 'Jika sudah bayar, kembali ke Punô tempat anda mengetik Bayar. Ia akan terbuka di sana.',
+  failed: 'Bayaran tidak berjaya', failedText: 'Anda boleh cuba lagi, atau bayar dengan cara lain.',
+  cancelled: 'Bayaran tidak diselesaikan', cancelledText: 'Tidak mengapa. Ia ada di sini apabila anda bersedia.', cancel: 'Batalkan bayaran',
+  refunded: 'Bayaran anda telah dipulangkan', refundedText: 'Tiada apa yang dipadam, dan semua alkansya anda diteruskan. Untuk menambah, hadnya kembali kepada tiga serentak.',
+  lost: 'Mari pulihkan Unlimited anda', lostText: 'Telefon ini tidak lagi dikenali. Masukkan kod pemulihan anda untuk membukanya semula.',
+  stale: 'Sudah lama tiada isyarat', staleText: 'Sambung ke internet sebentar supaya kami dapat menyemak Unlimited anda. Alkansya anda masih berfungsi.', retry: 'Cuba lagi',
+  done: 'Anda ada Unlimited!', doneText: 'Terima kasih! Tambah seberapa banyak alkansya yang anda mahu.', add: 'Tambah alkansya',
+  doneToast: 'Punô Unlimited sudah dibuka!',
+  row: (a) => `${peso(a)}, bayar sekali sahaja`, rowOwned: 'Sudah dibuka. Terima kasih!',
+  problem: { slow: 'Sudah banyak kali cuba. Berehat sejam dahulu.', other: 'Pelayan tidak dapat dihubungi. Semak isyarat dan cuba lagi.' },
+}
+export const CODE = {
+  title: 'Kod pemulihan', make: 'Buat kod pemulihan', makeAgain: 'Buat kod pemulihan baharu',
+  why: 'Inilah satu-satunya kunci anda jika menukar telefon atau aplikasi dipadam. Punô tiada e-mel atau kata laluan.',
+  row: 'Untuk telefon baharu', rowNone: 'Anda belum ada. Buat sekarang.',
+  replace: 'Apabila anda membuat yang baharu, yang lama tidak lagi berfungsi.', act: 'Buat kod', making: 'Sedang dibuat…',
+  once: 'Ia ditunjukkan sekali sahaja. Simpan di tempat yang hanya anda nampak: sesiapa yang memegangnya memegang Unlimited anda.',
+  copy: 'Salin', copied: 'Sudah disalin!', save: 'Simpan sebagai fail', kept: 'Sudah saya simpan',
+  fileText: (code) => `Kod pemulihan Punô Unlimited\n\n${code}\n\nPada telefon baharu: buka Punô, ${SETTINGS.title}, ${UNLIMITED.have}.\nJangan beri kepada sesiapa.\n`,
+  enter: 'Masukkan kod pemulihan', label: 'Kod pemulihan anda', hint: 'Bermula dengan PUNO. Huruf kecil atau tanpa sengkang pun boleh.', restore: 'Pulihkan Unlimited', restoring: 'Menyemak…',
+  notRecord: 'Ini hanya memulihkan Unlimited. Untuk tabungan anda, gunakan fail sandaran.',
+  wrong: 'Kod itu tidak sepadan. Sila semak semula.', refunded: 'Bayaran Unlimited untuk kod ini telah dipulangkan.', slow: 'Terlalu banyak cubaan yang salah. Cuba lagi selepas sejam.',
+}
+
 export const PICK = 'Pilih alkansya'
 export const KINDS = {
   same: { title: 'Tin', what: 'Jumlah yang sama setiap kali.', open: 'Buka tin!' },
@@ -72,7 +110,7 @@ export const HOME = {
 }
 export const PAANO = {
   title: 'Bagaimana caranya?', open: 'Cara guna alkansya',
-  steps: (c, paged) => [
+  steps: (c, paged, many) => [
     ['alkansya', 'Simpan', {
       board: 'Ketik satu nombor selepas anda mengasingkan jumlah itu.',
       dates: 'Ketik butang kuning selepas anda mengasingkan wang, dan wang kertas itu ditampal pada tarikhnya. Anda juga boleh ketik tarikh itu sendiri.',
@@ -80,7 +118,7 @@ export const PAANO = {
     }[c.kind] ?? 'Ketik butang kuning selepas anda mengasingkan wang. Anda juga boleh ketik nombor itu sendiri.'],
     paged && (c.kind === 'dates' ? ['buklat', 'Selak', 'Ke atas untuk bulan seterusnya, ke bawah untuk kembali.'] : ['swipe', 'Leret', 'Ke kiri atau kanan untuk melihat simpanan yang lain.']),
     ['dagdag', 'Tambah', { dates: 'Ada duit lebih? Ia jatuh ke bawah, di bawah tarikh.', bottle: 'Ada wang kertas, atau wang yang dijimatkan? Tambah di sini, botol pun ikut terisi.' }[c.kind] ?? 'Ada duit lebih? Ia jatuh ke bawah, di bawah nombor.'],
-    ['listahan', 'Alkansya lain', 'Ketik nama di atas untuk bertukar atau menambah, sehingga tiga.'],
+    ['listahan', 'Alkansya lain', 'Ketik nama di atas untuk bertukar atau ' + (many ? 'menambah, seberapa banyak pun.' : 'menambah, sehingga tiga.')],
     ['magnet', 'Keluarkan', { dates: 'Kalau anda keluarkan wang, tambahan diambil dahulu. Kalau tidak cukup, simpanan terakhir pula, dan tarikhnya dibuka semula.', bottle: 'Kalau anda keluarkan wang, isi botol berkurang.' }[c.kind] ?? 'Kalau anda keluarkan wang, tambahan diambil dahulu. Kalau tidak cukup, simpanan terakhir pula, dan nombornya dibuka semula.'],
   ].filter(Boolean),
 }

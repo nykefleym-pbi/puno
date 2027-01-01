@@ -21,6 +21,44 @@ export const LIPAT = {
   old: 'Eskisine devam edelim mi?',
 }
 
+export const UNLIMITED = {
+  title: 'Punô Unlimited', what: 'İstediğin kadar alkansya', once: 'Tek ödeme. Filipin pesosu olarak alınır.',
+  soon: 'Yakında', isa: 'Tek ödeme', more: 'Daha fazla bilgi',
+  full: 'Ücretsiz üç alkansya’nın hepsi kullanımda.',
+  why: [
+    ['alkansya', 'Sınırsız sayıda alkansya', 'Hepsi aynı anda, her hayale bir tane. İlk üçü hep ücretsiz.'],
+    ['salo', 'Salò: Pinoy Paluwagan', 'Tanıdıklarınla altın günü gibi sırayla biriktirme, hem de burada, Punô’da. Hâlâ hazırlıyoruz. Çıktığında yalnızca ev sahibinin Unlimited’ı olması yeterli, ek ücret yok. Davet edilenler ücretsiz katılır.'],
+    ['pahinga', 'Aylık abonelik yok', 'Şimdi ödersin, biter. Sonradan hiçbir şey çekilmez.'],
+    ['listahan', 'Birikimin olduğu gibi kalır', 'Attığın her para, toplamın ve geçmişin burada.'],
+  ],
+  buy: (a) => `${peso(a)} öde`, opening: 'Ödeme sayfası açılıyor…', again: 'Ödemeye devam et',
+  how: 'GCash, Maya, QR Ph ya da kartla, PayMongo’nun sayfasında. Punô kartını ya da e-cüzdanını hiç görmez. Bu ödeme uygulama içindir, birikimine eklenmez.',
+  have: 'Kurtarma kodum var',
+  waiting: 'Ödemen bekleniyor', waitingText: 'Ödeme onaylanır onaylanmaz açılır. Burayı kapatıp biriktirmeye devam edebilirsin.', unpaid: 'Henüz ödemedim',
+  elsewhere: 'O ödeme burada değil', elsewhereText: 'Ödediysen, ödemeye dokunduğun Punô’ya geri dön. Orada açılacak.',
+  failed: 'Ödeme geçmedi', failedText: 'Yeniden deneyebilir ya da başka bir yolla ödeyebilirsin.',
+  cancelled: 'Ödeme tamamlanmadı', cancelledText: 'Sorun değil. Hazır olduğunda burada.', cancel: 'Ödemeyi iptal et',
+  refunded: 'Ödemen iade edildi', refundedText: 'Hiçbir şey silinmedi, bütün alkansya’ların sürüyor. Yenisini eklemek için sınır yine aynı anda üç.',
+  lost: 'Unlimited’ını geri getirelim', lostText: 'Bu telefon artık tanınmıyor. Yeniden açmak için kurtarma kodunu gir.',
+  stale: 'Uzun süredir internet yok', staleText: 'Unlimited’ını yeniden denetleyebilmemiz için bir anlığına bağlan. Alkansya’ların çalışmaya devam ediyor.', retry: 'Yeniden dene',
+  done: 'Unlimited artık senin!', doneText: 'Teşekkürler! İstediğin kadar alkansya ekle.', add: 'Alkansya ekle',
+  doneToast: 'Punô Unlimited açıldı!',
+  row: (a) => `${peso(a)}, tek ödeme`, rowOwned: 'Açık. Teşekkürler!',
+  problem: { slow: 'Çok fazla deneme oldu. Bir saat ara ver.', other: 'Sunucuya ulaşılamıyor. Bağlantını kontrol edip yeniden dene.' },
+}
+export const CODE = {
+  title: 'Kurtarma kodu', make: 'Kurtarma kodu oluştur', makeAgain: 'Yeni kurtarma kodu oluştur',
+  why: 'Telefon değiştirirsen ya da uygulama silinirse tek anahtarın bu. Punô’da e-posta ya da şifre yok.',
+  row: 'Yeni telefon için', rowNone: 'Henüz yok. Şimdi oluştur.',
+  replace: 'Yenisini oluşturunca eskisi çalışmaz.', act: 'Kodu oluştur', making: 'Oluşturuluyor…',
+  once: 'Yalnızca bir kez gösterilir. Yalnız senin gördüğün bir yerde sakla: kod kimdeyse Unlimited onda.',
+  copy: 'Kopyala', copied: 'Kopyalandı!', save: 'Dosya olarak kaydet', kept: 'Sakladım',
+  fileText: (code) => `Punô Unlimited kurtarma kodu\n\n${code}\n\nYeni telefonda: Punô’yu aç, ${SETTINGS.title}, ${UNLIMITED.have}.\nKimseye verme.\n`,
+  enter: 'Kurtarma kodunu gir', label: 'Kurtarma kodun', hint: 'PUNO ile başlar. Küçük harf olur, tireleri yazmasan da olur.', restore: 'Unlimited’ı geri getir', restoring: 'Kontrol ediliyor…',
+  notRecord: 'Bu yalnızca Unlimited’ı geri getirir. Birikimin için yedek dosyanı kullan.',
+  wrong: 'Kod uyuşmuyor. Lütfen yeniden kontrol et.', refunded: 'Bu kodun Unlimited ödemesi iade edildi.', slow: 'Çok fazla yanlış deneme. Bir saat sonra yeniden dene.',
+}
+
 export const PICK = 'Bir alkansya seç'
 export const KINDS = {
   same: { title: 'Teneke kutu', what: 'Her seferinde aynı tutar.', open: 'Kutuyu aç!' },
@@ -71,7 +109,7 @@ export const HOME = {
 }
 export const PAANO = {
   title: 'Nasıl çalışır?', open: 'Alkansya nasıl kullanılır',
-  steps: (c, paged) => [
+  steps: (c, paged, many) => [
     ['alkansya', 'At', {
       board: 'O kadar parayı kenara koyduktan sonra sayıya dokun.',
       dates: 'Parayı kenara koyduktan sonra sarı düğmeye dokun, banknot gününe yapışsın. Doğrudan güne de dokunabilirsin.',
@@ -79,7 +117,7 @@ export const PAANO = {
     }[c.kind] ?? 'Parayı kenara koyduktan sonra sarı düğmeye dokun. Doğrudan sayıya da dokunabilirsin.'],
     paged && (c.kind === 'dates' ? ['buklat', 'Sayfayı çevir', 'Sonraki ay için yukarı, geri dönmek için aşağı.'] : ['swipe', 'Kaydır', 'Öteki atışları görmek için sola ya da sağa.']),
     ['dagdag', 'Ekle', { dates: 'Fazla bozukluğun mu var? Dibe, günlerin altına düşer.', bottle: 'Banknotun ya da harcamadığın para mı var? Buradan ekle, şişeyi o da doldurur.' }[c.kind] ?? 'Fazla bozukluğun mu var? Dibe, sayıların altına düşer.'],
-    ['listahan', 'Öteki alkansya’lar', 'Değiştirmek ya da yenisini eklemek için üstteki ada dokun. En çok üç tane olabilir.'],
+    ['listahan', 'Öteki alkansya’lar', 'Değiştirmek ya da yenisini eklemek için üstteki ada dokun. ' + (many ? 'İstediğin kadar olabilir.' : 'En çok üç tane olabilir.')],
     ['magnet', 'Al', { dates: 'İçinden para alırsan önce ekler gider. Yetmezse sıra son atışlarına gelir ve günleri yeniden açılır.', bottle: 'İçinden para alırsan şişenin seviyesi düşer.' }[c.kind] ?? 'İçinden para alırsan önce ekler gider. Yetmezse sıra son atışlarına gelir ve sayıları yeniden açılır.'],
   ].filter(Boolean),
 }

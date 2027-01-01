@@ -52,7 +52,7 @@ const every = (c, visit) => {
   const args = {
     APP: { movedText: ['puno.app'] }, KARD: { startLine: ['Baguio'], line: [c, x], line2: [c], first: [c], fullLine: ['Baguio'] },
   }
-  const byName = { a: 1250, b: 14, c, d: '2027-01-02', e, n: 2, x, all: 52, goal: 1378, done: true, due: '2027-01-02', name: 'Baguio', note: '', time: '20:00', url: 'puno.app', file: 'puno.json', list: '5, 6', often: '', what: 'x', title: 'x', paged: true, first: x }
+  const byName = { many: true, code: 'PUNO-AAAAA', a: 1250, b: 14, c, d: '2027-01-02', e, n: 2, x, all: 52, goal: 1378, done: true, due: '2027-01-02', name: 'Baguio', note: '', time: '20:00', url: 'puno.app', file: 'puno.json', list: '5, 6', often: '', what: 'x', title: 'x', paged: true, first: x }
   const walk = (own, base, at) => {
     for (const key of Object.keys(base)) {
       const f = own[key], path = `${at}.${key}`

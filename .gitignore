@@ -5,3 +5,6 @@ android/app/build
 android/labas
 android/subok.apk*
 android/subok.p12
+supabase/.temp
+supabase/.branches
+.env*

@@ -1,18 +1,20 @@
 import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { addMoney, amend, endDate, fill, isFull, missed, nahulog, peak, streak, toISO, total } from './money.js'
-import { APP, BADGES, COMMON, DONE, ENTRY, HOME, KINDS, LIPAT, LIST, MONEY, MOVE, REMIND, SETTINGS, TABS, TANSAN, TIPS, WARN, WIKA, LANGUAGES, dropped, handa, kuwit, reached, setWika, wika } from './wika.js'
+import { APP, BADGES, COMMON, DONE, ENTRY, HOME, KINDS, LIPAT, LIST, MONEY, MOVE, REMIND, SETTINGS, TABS, TANSAN, TIPS, UNLIMITED, CODE, WARN, WIKA, LANGUAGES, dropped, handa, kuwit, reached, setWika, wika } from './wika.js'
 import { brief, buwan, kay, nameOf, now, peso, setMoney } from './format.js'
 import { peraOf } from './pera.js'
 import { schedule } from './calendar.js'
 import { BRASO, DALIRI, LOGO, LOLA, SIMULA, TUBO, mayTatak, tansanPic } from './art.js'
 import { MAX, forget, keep, load, parse, resume, running, save, shelve, start } from './store.js'
 import { nextTansan, tansan } from './tansan.js'
+import { PRICE, configured, forSale, useUnlimited, watch } from './unlimited.js'
 import { pahina, payag, tahimik, tigil, tunog } from './tunog.js'
 import { Alert, Button, Dialog, Icon, Lila, Note, Sheet } from './ui.jsx'
 import { Kard } from './Kard.jsx'
 import { Pick, Setup } from './Setup.jsx'
 import { Amount, Drop, Full, Home, Next, Pangalan } from './Home.jsx'
 import { Barya, Earlier, Entries, Entry, Lipat, Mga, Money, Move, Paano, Reminder, Wika, byMonth } from './Sheets.jsx'
+import { Code, Recover, Unlimited, inPiso } from './Unlimited.jsx'
 
 const listen = (event, target = window) => (run) => { target.addEventListener(event, run); return () => target.removeEventListener(event, run) }
 const onHash = listen('hashchange')
@@ -43,8 +45,24 @@ export default function App() {
   const { active: c, past, settings } = state
   const mine = running(state)
   setWika(settings.wika) // before anything below is drawn, since all of it reads its words and its money sign from there
+  const unlimited = useUnlimited()
+  const max = unlimited.owned ? Infinity : MAX
+  const toUnlimited = forSale() && (() => setSheet({ type: 'unlimited' }))
 
   useEffect(() => setKept(save(state)), [state])
+  useEffect(watch, [])
+  // Back from the gateway's page. What the address says only decides which screen to show: the server decides if it was paid.
+  useEffect(() => {
+    const back = new URLSearchParams(location.search).get('bayad')
+    if (!back) return
+    history.replaceState(null, '', location.pathname + location.hash)
+    if (forSale()) setSheet({ type: 'unlimited', back })
+  }, [])
+  const had = useRef(unlimited.owned)
+  useEffect(() => {
+    if (unlimited.owned && !had.current && !sheet) setToast(UNLIMITED.doneToast)
+    had.current = unlimited.owned
+  }, [unlimited.owned])
   useEffect(() => listen('storage')((e) => { if (e.key === 'puno') setState(load()) }), [])
   useEffect(() => {
     if (!toast) return
@@ -101,7 +119,7 @@ export default function App() {
     setSheet({ type: 'burahin', next, entry: c.entries.find((e) => e.id === id) })
   }
 
-  const setup = mine.length < MAX && (view === 'pick' ? <Pick /> : KINDS[view] ? <Setup key={view} kind={view} today={today} onStart={begin} /> : null)
+  const setup = mine.length < max && (view === 'pick' ? <Pick /> : KINDS[view] ? <Setup key={view} kind={view} today={today} onStart={begin} /> : null)
   const tab = ['tansan', 'history', 'settings'].includes(view) && (c || past.length) ? view : 'home'
   const caps = tansan(state, today)
   setMoney(setup ? settings : (tab === 'home' && early) || c || settings)
@@ -138,7 +156,7 @@ export default function App() {
         : past.length > 0 ? <Again paused={stopped.length > 0} onOpen={setSheet} /> : <Welcome onOpen={setSheet} onRestore={restore} />)}
       {tab === 'tansan' && <Caps c={c} today={today} caps={caps} />}
       {tab === 'history' && <History c={c} past={past} onOpen={setSheet} onDelete={onDelete} />}
-      {tab === 'settings' && <Settings c={c} today={today} settings={settings} onOpen={setSheet} onSet={set} onBackUp={backUp} onRestore={restore} />}
+      {tab === 'settings' && <Settings unlimited={unlimited} c={c} today={today} settings={settings} onOpen={setSheet} onSet={set} onBackUp={backUp} onRestore={restore} />}
 
       <div className="dock">
         {toast && <div className="ip-toast" role="status" key={toast}>{toast}</div>}
@@ -149,9 +167,12 @@ export default function App() {
       {sheet?.type === 'money' && <Money c={c} today={today} onChange={moveMoney} onClose={close} />}
       {sheet?.type === 'barya' && <Barya onDrop={onBarya} onClose={close} />}
       {sheet?.type === 'kard' && <Kard c={sheet.c} start={sheet.start} early={sheet.early} onClose={close} />}
-      {sheet?.type === 'paano' && <Paano c={c} onClose={close} />}
-      {sheet?.type === 'lipat' && <Lipat list={mine} now={c?.id} onPick={(id) => { setAct(null); change(resume(state, id)) }} onOld={stopped.length > 0 && (() => setSheet({ type: 'ituloy' }))} onClose={close} />}
-      {sheet?.type === 'ituloy' && <Sheet title={LIPAT.old} onClose={close}><Mga list={stopped} onPick={(id) => go(resume(state, id), DONE.resumed)} /></Sheet>}
+      {sheet?.type === 'paano' && <Paano c={c} many={unlimited.owned} onClose={close} />}
+      {sheet?.type === 'lipat' && <Lipat list={mine} now={c?.id} full={mine.length >= max} onUnlimited={toUnlimited} onPick={(id) => { setAct(null); change(resume(state, id, max)) }} onOld={stopped.length > 0 && (() => setSheet({ type: 'ituloy' }))} onClose={close} />}
+      {sheet?.type === 'ituloy' && <Sheet title={LIPAT.old} onClose={close}><Mga list={stopped} onPick={(id) => go(resume(state, id, max), DONE.resumed)} /></Sheet>}
+      {sheet?.type === 'unlimited' && <Unlimited s={unlimited} full={mine.length >= MAX} back={sheet.back} onOpen={setSheet} onClose={close} />}
+      {sheet?.type === 'code' && <Code again={unlimited.code} onClose={close} />}
+      {sheet?.type === 'recover' && <Recover onDone={() => setSheet({ type: 'unlimited' })} onClose={close} />}
       {sheet?.type === 'wika' && <Wika settings={settings} onSet={set} onClose={close} />}
       {sheet?.type === 'tips' && <Tips onClose={() => { set({ tipsDone: true }); close() }} />}
       {sheet?.type === 'backup' && <Alert good title={WARN.backup} text={WARN.backupText(sheet.name)} keep={WARN.backupKeep} act={WARN.backupAct} onClose={close} onAct={backedUp} />}
@@ -164,8 +185,8 @@ export default function App() {
       {sheet?.type === 'move' && <Move c={c} today={today} onChange={changeActive} onClose={close} />}
       {sheet?.type === 'reminder' && <Reminder c={c} today={today} time={settings.time} must={sheet.must} onClose={close}
         onSet={(time) => change({ ...state, active: { ...c, paalala: time }, settings: { ...settings, time } })} />}
-      {sheet?.type === 'earlier' && <Earlier c={past.find((x) => x.id === sheet.id)} busy={mine.length >= MAX} onClose={close}
-        onResume={() => go(resume(state, sheet.id), DONE.resumed)} onDelete={() => setSheet({ type: 'delete', id: sheet.id })} />}
+      {sheet?.type === 'earlier' && <Earlier c={past.find((x) => x.id === sheet.id)} busy={mine.length >= max} onUnlimited={toUnlimited} onClose={close}
+        onResume={() => go(resume(state, sheet.id, max), DONE.resumed)} onDelete={() => setSheet({ type: 'delete', id: sheet.id })} />}
       {sheet?.type === 'delete' && <Alert title={WARN.delete(past.find((x) => x.id === sheet.id).name)} text={WARN.deleteText}
         keep={WARN.deleteKeep} act={WARN.deleteAct} onClose={close} onAct={() => change(forget(state, sheet.id))} />}
       {sheet?.type === 'restore' && <Alert title={WARN.replace} text={kay(sheet.next.active, () => WARN.replaceText(sheet.next.active, sheet.next.active && total(sheet.next.active)))}
@@ -362,7 +383,7 @@ const Row = ({ icon, title, sub, red, onClick }) => (
 
 const Tile = ({ icon }) => <span className="tile"><Icon name={icon} /></span>
 
-function Settings({ c, today, settings, onOpen, onSet, onBackUp, onRestore }) {
+function Settings({ unlimited, c, today, settings, onOpen, onSet, onBackUp, onRestore }) {
   const add = useAddToHome()
   return (
     <main className="screen">
@@ -393,6 +414,20 @@ function Settings({ c, today, settings, onOpen, onSet, onBackUp, onRestore }) {
           {add !== null && <Row icon="phone" title={TIPS.title} sub={TIPS.text} onClick={add ?? (() => onOpen({ type: 'tips' }))} />}
         </ul>
       </section>
+      {configured() && <section>
+        <h2 className="ip-title2">{UNLIMITED.title}</h2>
+        <ul className="grupo">
+          {unlimited.owned
+            ? <>
+              <Row icon="alkansya" title={UNLIMITED.what} sub={UNLIMITED.rowOwned} onClick={() => onOpen({ type: 'unlimited' })} />
+              <Row icon="lapis" title={unlimited.code ? CODE.makeAgain : CODE.make} sub={unlimited.code ? CODE.row : CODE.rowNone} onClick={() => onOpen({ type: 'code' })} />
+            </>
+            : <>
+              {forSale() && <Row icon="alkansya" title={UNLIMITED.what} sub={inPiso(() => UNLIMITED.row(PRICE))} onClick={() => onOpen({ type: 'unlimited' })} />}
+              <Row icon="balik" title={UNLIMITED.have} sub={CODE.row} onClick={() => onOpen({ type: 'recover' })} />
+            </>}
+        </ul>
+      </section>}
       <p className="ip-note">{SETTINGS.note}</p>
       <a className="pribado" href="/privacy.html">{SETTINGS.privacy}</a>
     </main>

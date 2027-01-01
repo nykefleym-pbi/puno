@@ -23,6 +23,44 @@ export const LIPAT = {
   old: 'Reprendre une ancienne\u00a0?',
 }
 
+export const UNLIMITED = {
+  title: 'Punô Unlimited', what: 'Autant d’alkansyas que tu veux', once: 'Un seul paiement, débité en pesos philippins.',
+  soon: 'Bientôt', isa: 'Un seul paiement', more: 'En savoir plus',
+  full: 'Tes trois alkansyas gratuites sont toutes en cours.',
+  why: [
+    ['alkansya', 'Un nombre illimité d’alkansyas', 'Toutes en même temps, une pour chaque rêve. Les trois premières restent gratuites.'],
+    ['salo', 'Salò\u00a0: Pinoy Paluwagan', 'Épargner à tour de rôle avec des gens que tu connais, ici même dans Punô. Nous y travaillons encore. Dès sa sortie, seul l’hôte aura besoin d’Unlimited, sans supplément. Les invités participent gratuitement.'],
+    ['pahinga', 'Pas d’abonnement mensuel', 'Tu paies maintenant, et c’est tout. Rien ne sera débité ensuite.'],
+    ['listahan', 'Ton épargne ne change pas', 'Tous tes dépôts, tes totaux et ton historique restent là.'],
+  ],
+  buy: (a) => `Payer ${peso(a)}`, opening: 'Ouverture du paiement…', again: 'Continuer le paiement',
+  how: 'Par GCash, Maya, QR Ph ou carte, sur la page de PayMongo. Punô ne voit jamais ta carte ni ton portefeuille électronique. Tu paies l’application, ce n’est pas un dépôt dans ton épargne.',
+  have: 'J’ai un code de récupération',
+  waiting: 'En attente de ton paiement', waitingText: 'Tout s’ouvre dès que le paiement est confirmé. Tu peux fermer ceci et continuer à épargner.', unpaid: 'Je n’ai pas encore payé',
+  elsewhere: 'Ce paiement n’est pas ici', elsewhereText: 'Si tu as payé, retourne dans le Punô où tu as touché Payer. C’est là que tout s’ouvre.',
+  failed: 'Le paiement n’est pas passé', failedText: 'Tu peux réessayer, ou payer autrement.',
+  cancelled: 'Le paiement n’a pas été terminé', cancelledText: 'Pas de souci. Tout reste ici pour quand tu voudras.', cancel: 'Annuler le paiement',
+  refunded: 'Ton paiement a été remboursé', refundedText: 'Rien n’a été supprimé, et toutes tes alkansyas continuent. Pour en ajouter, la limite est de nouveau de trois en cours.',
+  lost: 'Récupérons ton Unlimited', lostText: 'Ce téléphone n’est plus reconnu. Entre ton code de récupération pour le rouvrir.',
+  stale: 'Longtemps sans connexion', staleText: 'Connecte-toi un instant pour que nous vérifiions ton Unlimited. Tes alkansyas fonctionnent toujours.', retry: 'Réessayer',
+  done: 'Tu as Unlimited\u00a0!', doneText: 'Merci\u00a0! Ajoute autant d’alkansyas que tu veux.', add: 'Ajouter une alkansya',
+  doneToast: 'Punô Unlimited est ouvert\u00a0!',
+  row: (a) => `${peso(a)}, un seul paiement`, rowOwned: 'C’est ouvert. Merci\u00a0!',
+  problem: { slow: 'Ça fait beaucoup d’essais. Fais une pause d’une heure.', other: 'Le serveur ne répond pas. Vérifie ta connexion et réessaie.' },
+}
+export const CODE = {
+  title: 'Code de récupération', make: 'Créer un code de récupération', makeAgain: 'Créer un nouveau code',
+  why: 'C’est ta seule clé si tu changes de téléphone ou si l’application est supprimée. Punô n’a ni e-mail ni mot de passe.',
+  row: 'Pour un nouveau téléphone', rowNone: 'Tu n’en as pas encore. Crée-le maintenant.',
+  replace: 'Dès que tu en crées un nouveau, l’ancien ne marche plus.', act: 'Créer le code', making: 'Création…',
+  once: 'Il ne s’affiche qu’une fois. Garde-le dans un endroit que personne d’autre ne voit\u00a0: qui a le code a ton Unlimited.',
+  copy: 'Copier', copied: 'Copié\u00a0!', save: 'Enregistrer un fichier', kept: 'Je l’ai mis de côté',
+  fileText: (code) => `Code de récupération Punô Unlimited\n\n${code}\n\nSur un nouveau téléphone\u00a0: ouvre Punô, ${SETTINGS.title}, ${UNLIMITED.have}.\nNe le donne à personne.\n`,
+  enter: 'Entrer le code', label: 'Ton code de récupération', hint: 'Il commence par PUNO. Les minuscules passent, et les tirets sont facultatifs.', restore: 'Récupérer Unlimited', restoring: 'Vérification…',
+  notRecord: 'Ceci ne récupère qu’Unlimited. Pour ton épargne, utilise ton fichier de sauvegarde.',
+  wrong: 'Ce code ne correspond pas. Vérifie-le encore une fois.', refunded: 'L’Unlimited de ce code a été remboursé.', slow: 'Trop d’essais ratés. Réessaie dans une heure.',
+}
+
 export const PICK = 'Choisis une alkansya'
 export const KINDS = {
   same: { title: 'Boîte de conserve', what: 'La même somme à chaque fois.', open: 'Ouvrir la boîte\u00a0!' },
@@ -73,7 +111,7 @@ export const HOME = {
 }
 export const PAANO = {
   title: 'Comment ça marche\u00a0?', open: 'Comment utiliser l’alkansya',
-  steps: (c, paged) => [
+  steps: (c, paged, many) => [
     ['alkansya', 'Mettre', {
       board: 'Touche un nombre une fois que tu as mis cette somme de côté.',
       dates: 'Touche le bouton jaune une fois que tu as mis l’argent de côté, et le billet se colle sur sa date. Tu peux aussi toucher la date elle-même.',
@@ -81,7 +119,7 @@ export const PAANO = {
     }[c.kind] ?? 'Touche le bouton jaune une fois que tu as mis l’argent de côté. Tu peux aussi toucher le numéro lui-même.'],
     paged && (c.kind === 'dates' ? ['buklat', 'Tourner la page', 'Vers le haut pour le mois suivant, vers le bas pour revenir.'] : ['swipe', 'Glisser', 'Vers la gauche ou la droite, pour voir les autres dépôts.']),
     ['dagdag', 'Ajouter', { dates: 'De la monnaie en trop\u00a0? Elle tombe au fond, sous les dates.', bottle: 'Un billet, ou de l’argent non dépensé\u00a0? Ajoute-le ici, il remplit aussi la bouteille.' }[c.kind] ?? 'De la monnaie en trop ? Elle tombe au fond, sous les numéros.'],
-    ['listahan', 'Autres alkansyas', 'Touche le nom en haut pour changer d’alkansya ou en ajouter une, jusqu’à trois.'],
+    ['listahan', 'Autres alkansyas', 'Touche le nom en haut pour changer d’alkansya ou ' + (many ? 'en ajouter une, autant que tu veux.' : 'en ajouter une, jusqu’à trois.')],
     ['magnet', 'Retirer', { dates: 'Si tu en retires, les ajouts partent d’abord. Si ça ne suffit pas, ce sont tes derniers dépôts, et leurs dates s’ouvrent de nouveau.', bottle: 'Si tu en retires, le niveau de la bouteille baisse.' }[c.kind] ?? 'Si tu en retires, les ajouts partent d’abord. Si ça ne suffit pas, ce sont tes derniers dépôts, et leurs numéros s’ouvrent de nouveau.'],
   ].filter(Boolean),
 }

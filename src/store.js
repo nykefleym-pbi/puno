@@ -59,7 +59,7 @@ export function save(state) {
   try { localStorage.setItem(KEY, JSON.stringify(state)); return true } catch { return false }
 }
 
-// Up to three alkansyas run at once. The one on the screen is `active`; the others wait in `past` with the status "active",
+// Up to three alkansyas run at once, or any number with Punô Unlimited (unlimited.js). The one on the screen is `active`; the others wait in `past` with the status "active",
 // so an older version of the app can still open a record that has several.
 export const MAX = 3
 export const everyone = (s) => [s.active, ...s.past].filter(Boolean)
@@ -71,9 +71,9 @@ const front = (s) => { // while one is running, one is on the screen
 export const start = (s, c) => ({ ...s, active: c, past: s.active ? [s.active, ...s.past] : s.past })
 export const shelve = (s, status) => front({ ...s, active: null, past: [{ ...s.active, status }, ...s.past] })
 // Brings one to the screen: another that is running, or a stopped one if there is room for it.
-export const resume = (s, id) => {
+export const resume = (s, id, max = MAX) => {
   const c = s.past.find((x) => x.id === id)
-  return !c || (c.status !== 'active' && running(s).length >= MAX) ? s : start({ ...s, past: s.past.filter((x) => x !== c) }, { ...c, status: 'active' })
+  return !c || (c.status !== 'active' && running(s).length >= max) ? s : start({ ...s, past: s.past.filter((x) => x !== c) }, { ...c, status: 'active' })
 }
 export const forget = (s, id) => ({ ...s, past: s.past.filter((x) => x.id !== id) })
 
@@ -94,7 +94,7 @@ export async function keep(name, type, text) {
   const changedMind = (e) => e.name === 'AbortError'
   if (window.showSaveFilePicker) {
     try {
-      const file = await (await showSaveFilePicker({ suggestedName: name, types: [{ accept: { [type]: ['.json'] } }] })).createWritable()
+      const file = await (await showSaveFilePicker({ suggestedName: name, types: [{ accept: { [type]: [name.slice(name.lastIndexOf('.'))] } }] })).createWritable()
       await file.write(text)
       await file.close()
       return true

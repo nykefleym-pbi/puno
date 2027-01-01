@@ -9,6 +9,7 @@ export const TOP = each('*-top'), OPEN = each('*-open'), KONTI = each('*-konti')
 export const BABOY = Object.fromEntries(['likod', 'ulo', 'tainga-1', 'tainga-2', 'nguso'].map((part) => [part, pic(`baboy-${part}`)])) // the pig in parts
 export const LOLA = pic('lola'), LILAC = pic('lila')
 export const LOGO = pic('logo'), SIMULA = pic('simula'), DALIRI = pic('daliri'), BRASO = pic('braso'), TUBO = pic('tubo') // the starting page
+export const UNLI = { ipon: pic('unli-ipon'), salo: pic('unli-salo') } // the two pictures in the Punô Unlimited pop-up
 
 // Every bill has its own colour, in every place it shows. The pictures hold all five side by side, and style.css finds the right one.
 // They are named after the peso bills, and the bills of another currency take the same places, from the smallest up.

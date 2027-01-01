@@ -21,6 +21,44 @@ export const LIPAT = {
   old: 'Folytatnál egy régit?',
 }
 
+export const UNLIMITED = {
+  title: 'Punô Unlimited', what: 'Annyi alkansya, amennyit csak akarsz', once: 'Egyszer fizetsz, Fülöp-szigeteki pesóban.',
+  soon: 'Hamarosan', isa: 'Csak egyszer fizetsz', more: 'További információ',
+  full: 'Mind a három ingyenes alkansyád használatban van.',
+  why: [
+    ['alkansya', 'Korlátlan számú alkansya', 'Mind egyszerre, minden álmodra egy. Az első három ingyenes marad.'],
+    ['salo', 'Salò: Pinoy Paluwagan', 'Közös spórolás ismerősökkel, itt a Punôban, ahol sorban mindenki megkapja az összeget. Még dolgozunk rajta. Ha elkészül, csak a szervezőnek kell Unlimited, felár nélkül. A meghívottak ingyen csatlakoznak.'],
+    ['pahinga', 'Nincs havi előfizetés', 'Most fizetsz, és kész. Később nem vonunk le semmit.'],
+    ['listahan', 'A megtakarításod nem változik', 'Minden befizetésed, összeged és bejegyzésed megmarad.'],
+  ],
+  buy: (a) => `${peso(a)} kifizetése`, opening: 'Nyílik a fizetési oldal…', again: 'Fizetés folytatása',
+  how: 'GCash, Maya, QR Ph vagy kártya, a PayMongo oldalán. A Punô soha nem látja a kártyádat vagy az e-pénztárcádat. Ez az app ára, nem a megtakarításodba kerül.',
+  have: 'Van helyreállító kódom',
+  waiting: 'Várjuk a fizetésedet', waitingText: 'Amint megerősítik, rögtön megnyílik. Ezt nyugodtan bezárhatod, és spórolhatsz tovább.', unpaid: 'Még nem fizettem',
+  elsewhere: 'Ez a fizetés nincs itt', elsewhereText: 'Ha már fizettél, menj vissza abba a Punôba, ahol a fizetésre koppintottál. Ott nyílik meg.',
+  failed: 'Nem sikerült a fizetés', failedText: 'Megpróbálhatod újra, vagy fizethetsz más módon.',
+  cancelled: 'A fizetés félbemaradt', cancelledText: 'Semmi gond. Itt megtalálod, amikor készen állsz.', cancel: 'Fizetés törlése',
+  refunded: 'Visszatérítettük a fizetésedet', refundedText: 'Semmi sem törlődött, minden alkansyád fut tovább. Újat megint csak akkor kezdhetsz, ha háromnál kevesebb fut.',
+  lost: 'Hozzuk vissza az Unlimitedet', lostText: 'Ezt a telefont már nem ismerjük fel. Írd be a helyreállító kódodat, hogy újra megnyíljon.',
+  stale: 'Rég nem volt internet', staleText: 'Csatlakozz egy pillanatra, hogy újra ellenőrizhessük az Unlimitedet. Az alkansyáid továbbra is működnek.', retry: 'Újra',
+  done: 'Tiéd az Unlimited!', doneText: 'Köszönjük! Annyi alkansyát indíthatsz, amennyit csak akarsz.', add: 'Új alkansya',
+  doneToast: 'Megnyílt a Punô Unlimited!',
+  row: (a) => `${peso(a)}, egyszeri fizetés`, rowOwned: 'Nyitva van. Köszönjük!',
+  problem: { slow: 'Ez sok próbálkozás volt. Pihenj egy órát.', other: 'A szerver nem érhető el. Nézd meg az internetet, és próbáld újra.' },
+}
+export const CODE = {
+  title: 'Helyreállító kód', make: 'Helyreállító kód készítése', makeAgain: 'Új helyreállító kód készítése',
+  why: 'Ez az egyetlen kulcsod, ha telefont cserélsz, vagy törlődik az app. A Punôhoz nincs e-mail és jelszó.',
+  row: 'Új telefonhoz', rowNone: 'Még nincs kódod. Készíts egyet most.',
+  replace: 'Ha újat készítesz, a régi nem működik többé.', act: 'Kód készítése', making: 'Készül…',
+  once: 'Csak egyszer mutatjuk meg. Olyan helyre tedd, ahol csak te látod: akié a kód, azé az Unlimited.',
+  copy: 'Másolás', copied: 'Kimásolva!', save: 'Mentés fájlba', kept: 'Eltettem',
+  fileText: (code) => `Punô Unlimited helyreállító kód\n\n${code}\n\nÚj telefonon: nyisd meg a Punôt, ${SETTINGS.title}, ${UNLIMITED.have}.\nNe add oda senkinek.\n`,
+  enter: 'Írd be a kódot', label: 'A helyreállító kódod', hint: 'PUNO az eleje. Kisbetűvel is jó, a kötőjelek el is maradhatnak.', restore: 'Unlimited visszahozása', restoring: 'Ellenőrzés…',
+  notRecord: 'Ez csak az Unlimitedet hozza vissza. A megtakarításodhoz a mentett fájlt használd.',
+  wrong: 'Ez a kód nem egyezik. Nézd meg még egyszer.', refunded: 'Az ehhez a kódhoz tartozó Unlimitedet visszatérítettük.', slow: 'Túl sok hibás próbálkozás. Próbáld újra egy óra múlva.',
+}
+
 export const PICK = 'Válassz alkansyát'
 export const KINDS = {
   same: { title: 'Konzervdoboz', what: 'Minden alkalommal ugyanannyi.', open: 'Nyissuk ki!' },
@@ -71,7 +109,7 @@ export const HOME = {
 }
 export const PAANO = {
   title: 'Hogyan működik?', open: 'Az alkansya használata',
-  steps: (c, paged) => [
+  steps: (c, paged, many) => [
     ['alkansya', 'Bedobás', {
       board: 'Koppints egy számra, ha már félretettél annyit.',
       dates: 'Koppints a sárga gombra, ha már félretetted a pénzt, és a bankjegy a napjára ragad. Magára a napra is koppinthatsz.',
@@ -79,7 +117,7 @@ export const PAANO = {
     }[c.kind] ?? 'Koppints a sárga gombra, ha már félretetted a pénzt. Magára a számra is koppinthatsz.'],
     paged && (c.kind === 'dates' ? ['buklat', 'Lapozás', 'Felfelé a következő hónap, lefelé vissza.'] : ['swipe', 'Lapozás', 'Húzd balra vagy jobbra, hogy lásd a többi bedobást.']),
     ['dagdag', 'Ráadás', { dates: 'Maradt aprópénzed? Az aljára esik, a napok alá.', bottle: 'Van egy bankjegyed, vagy megspóroltál valamit? Add hozzá itt, az is a palackot tölti.' }[c.kind] ?? 'Maradt aprópénzed? Az aljára esik, a számok alá.'],
-    ['listahan', 'Más alkansyák', 'Koppints felül a névre, ha váltanál vagy újat kezdenél. Három lehet egyszerre.'],
+    ['listahan', 'Más alkansyák', 'Koppints felül a névre, ha váltanál vagy újat kezdenél. ' + (many ? 'Annyi lehet, amennyit csak akarsz.' : 'Három lehet egyszerre.')],
     ['magnet', 'Kivétel', { dates: 'Ha kiveszel belőle, először a ráadás megy el. Ha az nem elég, az utolsó bedobások következnek, és a napjaik újra megnyílnak.', bottle: 'Ha kiveszel belőle, a palack szintje csökken.' }[c.kind] ?? 'Ha kiveszel belőle, először a ráadás megy el. Ha az nem elég, az utolsó bedobások következnek, és a számaik újra megnyílnak.'],
   ].filter(Boolean),
 }

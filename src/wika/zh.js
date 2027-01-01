@@ -21,6 +21,44 @@ export const LIPAT = {
   old: '繼續以前的？',
 }
 
+export const UNLIMITED = {
+  title: 'Punô Unlimited', what: '撲滿數量無上限', once: '只付一次，以菲律賓披索計價。',
+  soon: '即將推出', isa: '只付一次', more: '了解更多',
+  full: '三個免費撲滿都在使用中。',
+  why: [
+    ['alkansya', '想要幾個撲滿都可以', '可以同時進行，一個夢想一個撲滿。前三個永遠免費。'],
+    ['salo', 'Salò: Pinoy Paluwagan', '和認識的人輪流存錢、輪流領，類似標會，就在 Punô 裡。我們還在製作中。推出之後，只有發起人需要 Unlimited，不另收費。受邀的朋友免費加入。'],
+    ['pahinga', '沒有月費', '現在付清就好，之後不會再扣款。'],
+    ['listahan', '你存的錢不會變', '每一筆、總額和紀錄都還在。'],
+  ],
+  buy: (a) => `付款 ${peso(a)}`, opening: '正在打開付款頁面…', again: '繼續付款',
+  how: '在 PayMongo 的頁面用 GCash、Maya、QR Ph 或信用卡付款。Punô 看不到你的卡片或電子錢包。這是 App 的費用，不會存進你的撲滿。',
+  have: '我有復原碼',
+  waiting: '正在等待你的付款', waitingText: '付款確認後會立刻開通。你可以先關掉這裡，繼續存錢。', unpaid: '我還沒付款',
+  elsewhere: '這裡找不到那筆付款', elsewhereText: '如果你已經付款，請回到你按下付款的那個 Punô，會在那裡開通。',
+  failed: '付款沒有成功', failedText: '你可以再試一次，或換一種付款方式。',
+  cancelled: '付款沒有完成', cancelledText: '沒關係，準備好了再來就行。', cancel: '取消付款',
+  refunded: '你的付款已經退回', refundedText: '沒有刪除任何東西，所有撲滿都會繼續。之後要新增時，同時進行的上限又是三個。',
+  lost: '把你的 Unlimited 找回來吧', lostText: '系統認不出這支手機了。請輸入復原碼，重新開通。',
+  stale: '已經很久沒有連線', staleText: '請連線一下，讓我們再確認你的 Unlimited。你的撲滿照常可以使用。', retry: '再試一次',
+  done: '你有 Unlimited 了！', doneText: '謝謝你！想加幾個撲滿都可以。', add: '新增撲滿',
+  doneToast: 'Punô Unlimited 開通了！',
+  row: (a) => `${peso(a)}，只付一次`, rowOwned: '已開通，謝謝你！',
+  problem: { slow: '試太多次了，請休息一小時。', other: '連不上伺服器。請檢查訊號後再試一次。' },
+}
+export const CODE = {
+  title: '復原碼', make: '建立復原碼', makeAgain: '建立新的復原碼',
+  why: '換手機或 App 被刪除時，這是你唯一的鑰匙。Punô 沒有電子郵件或密碼。',
+  row: '換新手機時使用', rowNone: '你還沒有復原碼，現在就建立吧。',
+  replace: '建立新的之後，舊的就不能用了。', act: '建立復原碼', making: '建立中…',
+  once: '只會顯示一次。請收在只有你看得到的地方：誰有這組碼，誰就有你的 Unlimited。',
+  copy: '複製', copied: '已複製！', save: '存成檔案', kept: '我收好了',
+  fileText: (code) => `Punô Unlimited 復原碼\n\n${code}\n\n在新手機上：打開 Punô，${SETTINGS.title}，${UNLIMITED.have}。\n請不要給任何人。\n`,
+  enter: '輸入復原碼', label: '你的復原碼', hint: '以 PUNO 開頭。用小寫字母或省略連字號都可以。', restore: '找回 Unlimited', restoring: '確認中…',
+  notRecord: '這只會找回 Unlimited。存錢紀錄請用備份檔案還原。',
+  wrong: '復原碼不符，請再檢查一次。', refunded: '這組碼的 Unlimited 已經退款。', slow: '輸入錯誤太多次。請一小時後再試。',
+}
+
 export const PICK = '選一個撲滿'
 export const KINDS = {
   same: { title: '鐵罐', what: '每次都存一樣的金額。', open: '打開罐子！' },
@@ -71,7 +109,7 @@ export const HOME = {
 }
 export const PAANO = {
   title: '怎麼用？', open: '撲滿的用法',
-  steps: (c, paged) => [
+  steps: (c, paged, many) => [
     ['alkansya', '存入', {
       board: '把那個金額收好以後，點那個數字。',
       dates: '把錢收好以後，點黃色按鈕，鈔票就會貼到那個日期上。直接點日期也可以。',
@@ -79,7 +117,7 @@ export const PAANO = {
     }[c.kind] ?? '把錢收好以後，點黃色按鈕。直接點數字也可以。'],
     paged && (c.kind === 'dates' ? ['buklat', '翻頁', '往上滑看下個月，往下滑回上個月。'] : ['swipe', '滑動', '向左或向右滑，看其他幾次。']),
     ['dagdag', '加錢', { dates: '有多的零錢？它會掉到底部，在日期下面。', bottle: '有鈔票，或是省下來的錢？在這裡加進去，瓶子也會變滿。' }[c.kind] ?? '有多的零錢？它會掉到底部，在數字下面。'],
-    ['listahan', '其他撲滿', '點上方的名稱可以切換或新增，最多三個。'],
+    ['listahan', '其他撲滿', '點上方的名稱可以切換或' + (many ? '新增，數量不限。' : '新增，最多三個。')],
     ['magnet', '取出', { dates: '拿錢出來時，會先扣額外的錢。不夠的話，再從最近存的扣，那些日期也會重新打開。', bottle: '拿錢出來時，瓶子裡的錢會變少。' }[c.kind] ?? '拿錢出來時，會先扣額外的錢。不夠的話，再從最近存的扣，那些數字也會重新打開。'],
   ].filter(Boolean),
 }

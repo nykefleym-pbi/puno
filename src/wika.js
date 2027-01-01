@@ -45,7 +45,7 @@ export const handa = async (code) => { if (isWika(code) && !ready[code]) ready[c
 // These change when the language does, so read them while drawing and never keep one in a constant.
 export let {
   APP, TABS, LIPAT, PICK, KINDS, SETUP, HOW_OFTEN, isa, HOME, PAANO, shake, dropped, reached, TANSAN, BADGES, FULL, BUKAS, KARD,
-  COMMON, MONEY, ENTRY, MOVE, REMIND, TIPS, LIST, SETTINGS, WIKA, DONE, WARN,
+  COMMON, MONEY, ENTRY, MOVE, REMIND, TIPS, LIST, SETTINGS, WIKA, DONE, WARN, UNLIMITED, CODE,
 } = ready.tl
 let now = 'tl'
 export const wika = () => now
@@ -57,7 +57,7 @@ export function setWika(code) {
   setLocale(LANGUAGES[now].dates, LANGUAGES[now].numbers, pakaliwa());
   ({
     APP, TABS, LIPAT, PICK, KINDS, SETUP, HOW_OFTEN, isa, HOME, PAANO, shake, dropped, reached, TANSAN, BADGES, FULL, BUKAS, KARD,
-    COMMON, MONEY, ENTRY, MOVE, REMIND, TIPS, LIST, SETTINGS, WIKA, DONE, WARN,
+    COMMON, MONEY, ENTRY, MOVE, REMIND, TIPS, LIST, SETTINGS, WIKA, DONE, WARN, UNLIMITED, CODE,
   } = ready[now])
 }
 
